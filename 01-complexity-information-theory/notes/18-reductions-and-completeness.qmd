@@ -1,0 +1,334 @@
+---
+title: "Space Complementation, Reductions, and Completeness"
+subtitle: "Lecture 18 - 1 December 2026"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+---
+
+```{=html}
+<style>
+.theorem-box {
+  border: 2px solid #b02a37;
+  border-left: 0.55rem solid #b02a37;
+  border-radius: 0.45rem;
+  padding: 1rem 1.15rem 0.85rem;
+  margin: 1.25rem 0;
+  background: rgba(176, 42, 55, 0.07);
+}
+.theorem-box > :first-child { margin-top: 0; }
+.theorem-box > :last-child { margin-bottom: 0; }
+.theorem-title {
+  color: #b02a37;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+@media (prefers-color-scheme: dark) {
+  .theorem-box {
+    background: rgba(255, 107, 122, 0.10);
+    border-color: #ff6b7a;
+  }
+  .theorem-title { color: #ff8a96; }
+}
+</style>
+```
+
+# Closing Nondeterministic Space Under Complement
+
+A central question for nondeterministic computation is whether the absence of an accepting computation can itself be verified within the same space bound. The reachability-counting result provides the key: a nondeterministic logarithmic-space procedure can count all vertices reachable from a given vertex.
+
+::: {.theorem-box}
+<div class="theorem-title">Immerman–Szelepcsényi Reachability-Counting Theorem</div>
+
+Let $G=(V,E)$ be a directed graph and let $uin V$. The number of vertices reachable from $u$ can be computed in nondeterministic space $O(log m)$, where $m=|V|$.
+:::
+
+Here, reachability includes a path of length zero, so $u$ itself is counted. The graph need not be stored as a table of all its vertices and edges; the procedure uses logarithmic space in the number of vertices while working with the graph representation.
+
+Alongside this result, the space-simulation bound gives, for a proper space bound $f(n)geqlog n$,
+
+$$
+\mathrm{NSPACE}(f(n))\subseteq\mathrm{SPACE}(f(n)^2)
+\quad\text{and}\quad
+\mathrm{coNSPACE}(f(n))\subseteq\mathrm{SPACE}(f(n)^2).
+$$
+
+The next corollary strengthens the relationship between a nondeterministic space class and its complement class: for these bounds, the two classes are equal.
+
+::: {.theorem-box}
+<div class="theorem-title">Corollary: Nondeterministic Space Is Closed Under Complement</div>
+
+For every proper space bound $f(n)geq\log n$,
+
+$$
+\mathrm{coNSPACE}(f(n))=\mathrm{NSPACE}(f(n)).
+$$
+:::
+
+## Proof
+
+By definition, $L\in\mathrm{coNSPACE}(f(n))$ means that the complement $\overline{L}$ has a nondeterministic machine using space $O(f(n))$. Fix such a machine $N$. On input $x$, form its configuration graph $G_{N,x}$:
+
+- each vertex is a configuration of $N$ on input $x$;
+- an edge joins two configurations when one legal machine step takes the first to the second;
+- the initial configuration is the start vertex, and accepting configurations are yes vertices.
+
+The machine accepts exactly when an accepting configuration is reachable from the initial configuration. Therefore,
+
+$$
+x\in\overline{L}
+\Longleftrightarrow
+\text{a yes configuration is reachable in }G_{N,x},
+$$
+
+and hence
+
+$$
+x\in L
+\Longleftrightarrow
+\text{no yes configuration is reachable in }G_{N,x}.
+$$
+
+Run the nondeterministic reachability-counting procedure from the initial configuration. During the procedure, reject a branch if it encounters a yes configuration. A branch can finish the count correctly only after accounting for every reachable configuration. Thus, if a yes configuration is reachable, a branch cannot certify the complete reachable set while avoiding it. If no yes configuration is reachable, the counting procedure can finish without encountering one, and that branch accepts.
+
+It remains to check the space. A configuration records the machine state, head positions, and work-tape contents. Since $N$ uses $O(f(n))$ work space, the number of configurations is bounded by
+
+$$
+|V(G_{N,x})|\leq 2^{O(f(n)+\log n)}.
+$$
+
+The $\log n$ term accounts for the input-head position. The reachability-counting procedure uses logarithmic space in the number of graph vertices, so its space is
+
+$$
+O\bigl(\log |V(G_{N,x})|\bigr)
+=O(f(n)+\log n)
+=O(f(n)),
+$$
+
+where the last equality uses $f(n)\geq\log n$. The graph is generated on the fly: the machine stores a configuration and generates its possible next configurations as needed, instead of storing the exponentially large graph. This proves $\mathrm{coNSPACE}(f(n))\subseteq\mathrm{NSPACE}(f(n))$. Taking complements gives the reverse inclusion, and therefore equality.
+
+For logarithmic space, define $\mathrm{NL}=\mathrm{NSPACE}(\log n)$ and $\mathrm{coNL}=\mathrm{coNSPACE}(\log n)$. The corollary gives
+
+$$
+\mathrm{NL}=\mathrm{coNL}.
+$$
+
+# Reductions
+
+The course now turns from relations between complexity classes to comparisons between individual decision problems. The class hierarchy under discussion includes
+
+$$
+\mathrm{L}\subseteq\mathrm{NL}\subseteq\mathrm{P}\subseteq\mathrm{NP}
+\subseteq\mathrm{PSPACE}\subseteq\mathrm{EXP}\subseteq\mathrm{NEXP}\subseteq\cdots.
+$$
+
+A decision problem can be represented as a language: the set of encoded inputs whose answer is yes. A reduction transforms instances of one language into instances of another while preserving the answer. If we can solve the target problem efficiently, the transformation lets us reuse that algorithm to solve the source problem.
+
+## Logspace reductions
+
+Let $A\subseteq\Sigma_A^*$ and $B\subseteq\Sigma_B^*$ be languages over finite alphabets. A reduction from $B$ to $A$ is a function
+
+$$
+R:\Sigma_B^*\longrightarrow\Sigma_A^*
+$$
+
+such that, for every input string $x$,
+
+$$
+x\in B\Longleftrightarrow R(x)\in A.
+$$
+
+The direction matters: an instance of $B$ is transformed into an instance of $A$, so that an algorithm for $A$ decides membership in $B$ after the transformation.
+
+::: {.theorem-box}
+<div class="theorem-title">Definition: Logspace Reduction</div>
+
+The function $R$ is a logspace reduction if a deterministic machine computes $R(x)$ using $O(\log |x|)$ work space. The input tape is read-only and the output tape is write-only; the output is produced sequentially and is not read back.
+:::
+
+This definition imposes no requirement that $R$ be one-to-one or onto. Several yes instances of $B$ may map to the same yes instance of $A$, and some strings over $\Sigma_A$ may never be produced. What matters for decision problems is the yes/no equivalence.
+
+The reduction must be efficient enough for the class being studied. If $R$ were too costly to compute, its cost could overwhelm the algorithm for $A$. Here the course uses logarithmic-space reductions because it studies classes as small as $\mathrm{L}$ and $\mathrm{NL}$. A polynomial-time reduction followed by a logarithmic-space algorithm would in general give only a polynomial-time algorithm for the source problem; it would not preserve the low-space bound.
+
+A logarithmic-space computation can also be performed in polynomial time. Consequently, the output of $R$ has polynomial length:
+
+$$
+|R(x)|\leq |x|^{O(1)}.
+$$
+
+A machine running in polynomial time cannot write more than polynomially many output symbols. Thus logspace reductions are among the polynomial-time reductions used for larger classes, while imposing a stronger space restriction.
+
+The reduction process can be pictured as follows:
+
+```{mermaid}
+%%| fig-cap: "A reduction turns a B-instance into an equivalent A-instance so an algorithm for A can decide B."
+flowchart LR
+    Bx["Input x for B"] --> R["Compute R(x) in log space"]
+    R --> Ax["Instance R(x) for A"]
+    Ax --> Dec["Run the decision procedure for A"]
+    Dec --> Ans["Return the same yes or no answer"]
+```
+
+## Composition of reductions
+
+Suppose $C$, $B$, and $A$ are languages, with logspace reductions $R_1$ from $C$ to $B$ and $R_2$ from $B$ to $A$. The composed function is $R_2\circ R_1$, which first computes $R_1(x)$ and then applies $R_2$.
+
+::: {.theorem-box}
+<div class="theorem-title">Theorem: Logspace Reductions Compose</div>
+
+If $C\leq_{\mathrm{L}}B$ and $B\leq_{\mathrm{L}}A$, then $C\leq_{\mathrm{L}}A$.
+:::
+
+Correctness follows directly from the two equivalences:
+
+$$
+x\in C
+\Longleftrightarrow R_1(x)\in B
+\Longleftrightarrow R_2(R_1(x))\in A.
+$$
+
+The space bound requires care because $R_1(x)$ may be polynomial in length, too long to store in logarithmic space. Instead, simulate the machine for $R_2$ on the intermediate string and provide each requested input symbol as needed. To provide a particular symbol of $R_1(x)$, rerun the machine for $R_1$ from the beginning until that output position is produced. The position counters need $O(\log |R_1(x)|)=O(\log |x|)$ bits because $R_1(x)$ has polynomial length. The two simulations therefore use only $O(\log |x|)$ work space in total. The intermediate string is never stored in full.
+
+Write $L_1\leq_{\mathrm{L}}L_2$ when there is a logspace reduction from $L_1$ to $L_2$. The identity function shows that every language reduces to itself, and composition shows that this relation is transitive.
+
+## Examples of decision languages
+
+The Boolean satisfiability language is
+
+$$
+\mathrm{SAT}
+=
+\{\varphi:\varphi\text{ is a satisfiable Boolean formula}\}.
+$$
+
+For example,
+
+$$
+\varphi=(x\land\neg y)\lor(x\land z)\lor(\neg x\land w)
+$$
+
+is satisfiable: setting $x=1$ and $z=1$ makes the middle disjunct true. In contrast, $x\land\neg x$ is not satisfiable.
+
+The three-coloring language, denoted $\mathrm{3\text{-}COL}$, contains encodings of undirected graphs that admit a coloring with three colors. For a graph $G=(V,E)$, a coloring is a function
+
+$$
+c:V\longrightarrow\{0,1,2\}
+$$
+
+such that the endpoints of every edge receive different colors:
+
+$$
+\{u,v\}\in E\Longrightarrow c(u)\neq c(v).
+$$
+
+A graph belongs to $\mathrm{3\text{-}COL}$ exactly when such a function exists.
+
+The lecture illustrates the definition with two triangles sharing a vertex. The shared vertex receives color $2$, and the other vertices can be assigned colors $0$ and $1$. A complete graph on four vertices, $K_4$, is not three-colorable because every pair of vertices is adjacent and four distinct colors would be needed.
+
+```{mermaid}
+%%| fig-cap: "Two triangles sharing a vertex admit a 3-coloring, while K4 requires four colors."
+flowchart LR
+  subgraph good["3-colorable"]
+    v1["v1: 0"] --- v2["v2: 1"]
+    v2 --- v3["shared: 2"]
+    v3 --- v1
+    v3 --- v4["v4: 0"]
+    v4 --- v5["v5: 1"]
+    v5 --- v3
+  end
+  subgraph bad["K4: not 3-colorable"]
+    k1["v1"] --- k2["v2"]
+    k1 --- k3["v3"]
+    k1 --- k4["v4"]
+    k2 --- k3
+    k2 --- k4
+    k3 --- k4
+  end
+```
+
+## Reducing three-coloring to satisfiability
+
+We now construct a logspace reduction from $\mathrm{3\text{-}COL}$ to $\mathrm{SAT}$. Let $G=(V,E)$, with $V=\{1,2,\ldots,n\}$. Name the three colors $a,b,c$ for the formula. For each vertex $i$ and color $q\in\{a,b,c\}$, introduce a Boolean variable $x_{i,q}$. The intended meaning of $x_{i,q}=1$ is that vertex $i$ receives color $q$.
+
+For each vertex $i$, include a formula that requires at least one color and prevents it from receiving more than one:
+
+$$
+\begin{aligned}
+\Phi_i={}&(x_{i,a}\lor x_{i,b}\lor x_{i,c})\\
+&\land\bigl(x_{i,a}\Longrightarrow(\neg x_{i,b}\land\neg x_{i,c})\bigr)\\
+&\land\bigl(x_{i,b}\Longrightarrow(\neg x_{i,a}\land\neg x_{i,c})\bigr)\\
+&\land\bigl(x_{i,c}\Longrightarrow(\neg x_{i,a}\land\neg x_{i,b})\bigr).
+\end{aligned}
+$$
+
+For each edge $\{i,j\}\in E$, include one constraint for each color:
+
+$$
+\Psi_{i,j}
+=
+\bigwedge_{q\in\{a,b,c\}}
+\bigl(x_{i,q}\Longrightarrow\neg x_{j,q}\bigr).
+$$
+
+These edge constraints forbid both endpoints from receiving the same color. Combining all vertex and edge constraints gives the formula
+
+$$
+R(G)=
+\left(\bigwedge_{i\in V}\Phi_i\right)
+\land
+\left(\bigwedge_{\{i,j\}\in E}\Psi_{i,j}\right).
+$$
+
+The formula is satisfiable exactly when $G$ is three-colorable:
+
+- If $G$ has a valid coloring, set $x_{i,q}=1$ for the unique color $q$ assigned to each vertex $i$. Every vertex constraint and edge constraint is then satisfied.
+- If $R(G)$ has a satisfying assignment, each vertex has exactly one true color variable. Assign that color to the vertex. The edge constraints ensure that adjacent vertices receive different colors, giving a valid three-coloring.
+
+Thus,
+
+$$
+G\in\mathrm{3\text{-}COL}
+\Longleftrightarrow
+R(G)\in\mathrm{SAT}.
+$$
+
+For this construction, valid colorings correspond one-to-one with satisfying assignments of the formula. Such a correspondence is useful for understanding the example, but the definition of a reduction requires only that yes instances map to yes instances and no instances map to no instances.
+
+The function $R$ is computable in logarithmic space. Assume the graph is given in an explicit encoding with its vertices numbered $1,\ldots,n$. A transducer can print the vertex constraints by looping over vertex indices, then print the edge constraints by looping over pairs of indices and checking whether the corresponding edge is present. It stores only the current indices and a constant amount of control information. Each index requires $O(\log n)$ bits, and the formula is written sequentially to the output tape. Therefore the construction uses $O(\log n)$ work space.
+
+# Closed Classes and Complete Problems
+
+The reduction relation organizes languages by how efficiently one can transform their instances. Its transitivity means that a chain of transformations can be combined into one.
+
+A complexity class $\mathcal{C}$ is **closed under logspace reductions** if, whenever $L_2\in\mathcal{C}$ and $L_1\leq_{\mathrm{L}}L_2$, then $L_1\in\mathcal{C}$. The direction is useful: if the target problem $L_2$ can be solved within the class, and $L_1$ reduces to it, then $L_1$ can also be solved within the class.
+
+The standard classes in the hierarchy under study, including $\mathrm{L}$, $\mathrm{NL}$, $\mathrm{P}$, $\mathrm{NP}$, $\mathrm{PSPACE}$, and $\mathrm{EXP}$, are closed under logspace reductions. Fixed time bounds such as $\mathrm{TIME}(n)$ and $\mathrm{TIME}(n^2)$ are not closed under this reduction notion: a logspace reduction may produce an output of polynomial length, so the target algorithm's time bound is measured on an input longer than the original one.
+
+A language is **complete** for a class when it belongs to that class and every language in the class reduces to it.
+
+::: {.theorem-box}
+<div class="theorem-title">Definition: Completeness for a Class</div>
+
+A language $L$ is complete for a complexity class $\mathcal{C}$ (under logspace reductions) if
+
+$$
+L\in\mathcal{C}
+\quad\text{and}\quad
+\forall L'\in\mathcal{C},\;L'\leq_{\mathrm{L}}L.
+$$
+:::
+
+The two conditions have different roles. Membership says that $L$ can be solved within $\mathcal{C}$. The reduction condition says that every problem in $\mathcal{C}$ can be transformed into $L$. For a class closed under these reductions, a complete problem is therefore one of the hardest problems in the class, relative to the chosen reduction.
+
+The lecture uses $\mathrm{NP}$ to illustrate why completeness matters. If $\mathrm{SAT}$ is complete for $\mathrm{NP}$ and a polynomial-time algorithm for $\mathrm{SAT}$ is found, then every language in $\mathrm{NP}$ can first be reduced to $\mathrm{SAT}$ and then decided in polynomial time. Hence $\mathrm{NP}\subseteq\mathrm{P}$. Since $\mathrm{P}\subseteq\mathrm{NP}$, this would give
+
+$$
+\mathrm{P}=\mathrm{NP}.
+$$
+
+This implication explains why complete problems are useful for comparing complexity classes: an efficient algorithm for one complete problem would yield efficient algorithms for every problem in its class.
+
+The choice of reduction must match the class being studied. Logspace reductions are used here so that the analysis remains meaningful down to logarithmic-space classes. For classes such as $\mathrm{P}$ and $\mathrm{NP}$, polynomial-time reductions are also commonly used; they allow a more expensive transformation while preserving the polynomial-time setting.
+

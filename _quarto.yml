@@ -73,6 +73,9 @@ website:
           - href: 01-complexity-information-theory/notes/17-reachability-and-space-complexity.qmd
             text: "Reachability Methods and Space Complexity"
 
+          - href: 01-complexity-information-theory/notes/18-reductions-and-completeness.qmd
+            text: "Space Complementation, Reductions, and Completeness"
+
       - section: "Automated Reasoning"
         contents:
           - href: 02-automated-reasoning/index.qmd
