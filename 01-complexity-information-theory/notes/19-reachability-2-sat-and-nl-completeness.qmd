@@ -1,0 +1,309 @@
+---
+title: "Reachability, 2-SAT, and NL-Completeness"
+subtitle: "Lecture 19 - 3 December 2026"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+---
+
+```{=html}
+<style>
+.theorem-box {
+  border: 2px solid #b02a37;
+  border-left: 0.55rem solid #b02a37;
+  border-radius: 0.45rem;
+  padding: 1rem 1.15rem 0.85rem;
+  margin: 1.25rem 0;
+  background: rgba(176, 42, 55, 0.07);
+}
+.theorem-box > :first-child { margin-top: 0; }
+.theorem-box > :last-child { margin-bottom: 0; }
+.theorem-title {
+  color: #b02a37;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+@media (prefers-color-scheme: dark) {
+  .theorem-box {
+    background: rgba(255, 107, 122, 0.10);
+    border-color: #ff6b7a;
+  }
+  .theorem-title { color: #ff8a96; }
+}
+</style>
+```
+
+# Logspace-Complete Languages
+
+We first identify a simple source of complete problems for deterministic logarithmic space, then establish directed reachability as the central complete problem for nondeterministic logarithmic space.
+
+## Every nontrivial language in L is L-complete
+
+A language is **nontrivial** when it contains at least one string and excludes at least one string.
+
+::: {.theorem-box}
+<div class="theorem-title">Proposition: Nontrivial Languages in L Are L-Complete</div>
+
+Let $A\subseteq\Sigma^*$ be a nontrivial language in $\mathrm{L}$. Then every language in $\mathrm{L}$ has a logspace many-one reduction to $A$; hence $A$ is $\mathrm{L}$-complete.
+:::
+
+To prove this, choose fixed strings $y_{\mathrm{yes}}\in A$ and $y_{\mathrm{no}}\notin A$. Let $B\subseteq(\Sigma')^*$ be any language in $\mathrm{L}$, and define
+
+$$
+R(x)=
+\begin{cases}
+y_{\mathrm{yes}}, & x\in B,\\
+y_{\mathrm{no}}, & x\notin B.
+\end{cases}
+$$
+
+A deterministic logspace machine decides whether $x\in B$ and then outputs one of the two fixed strings. Therefore $R$ is computable in logarithmic space, and
+
+$$
+x\in B\Longleftrightarrow R(x)\in A.
+$$
+
+This proves the reduction for every $B\in\mathrm{L}$. The target language need not have any special structure: its one fixed yes instance and one fixed no instance are enough.
+
+## Directed reachability is NL-complete
+
+Let $G=(V,E)$ be a directed graph, and let $s,t\in V$. The directed reachability language is
+
+$$
+\mathrm{REACHABILITY}
+=
+\{\langle G,s,t\rangle : \text{there is a directed path from }s\text{ to }t\text{ in }G\}.
+$$
+
+Here an encoding $\langle G,s,t\rangle$ specifies the graph and its two designated vertices. Recall that $\mathrm{NL}=\mathrm{NSPACE}(\log n)$.
+
+::: {.theorem-box}
+<div class="theorem-title">Theorem: Directed Reachability Is NL-Complete</div>
+
+$\mathrm{REACHABILITY}\in\mathrm{NL}$, and every language in $\mathrm{NL}$ has a logspace many-one reduction to $\mathrm{REACHABILITY}$.
+:::
+
+### Reachability is in NL
+
+A nondeterministic machine stores the current vertex, initially $s$, and guesses successive edges. It accepts if it reaches $t$. If a path exists, a simple path exists: repeated vertices can be removed with the cycle between them. A simple path in a graph with $m=|V|$ vertices uses at most $m-1$ edges. The machine therefore needs to count at most $m$ steps and store a vertex identifier, using $O(\log m)$ space. It rejects a branch that has not reached $t$ within this bound.
+
+### Every NL language reduces to reachability
+
+Let $B\in\mathrm{NL}$, and let $N$ be a nondeterministic Turing machine that decides $B$ using $O(\log n)$ space. For an input $x$ of length $n$, form the configuration graph $G_{N,x}$:
+
+- each vertex represents a configuration of $N$ on input $x$;
+- an edge represents one legal transition of $N$;
+- the initial configuration is the start vertex;
+- accepting configurations are connected to a new designated yes vertex.
+
+A configuration uses $O(\log n)$ bits, including the work-tape contents, machine state, and head positions. Consequently, the configuration graph has polynomially many vertices:
+
+$$
+|V(G_{N,x})|
+\leq 2^{O(\log n+\log n)}
+=n^{O(1)}.
+$$
+
+The first logarithmic term accounts for the work-tape configurations; the second accounts for the input-head position. The constants depend on the fixed machine $N$.
+
+Define the reduction
+
+$$
+R(x)=\langle G_{N,x},c_{\mathrm{start}},c_{\mathrm{yes}}\rangle,
+$$
+
+where $c_{\mathrm{start}}$ is the initial configuration and $c_{\mathrm{yes}}$ is the designated yes vertex. By construction,
+
+$$
+x\in B
+\Longleftrightarrow
+c_{\mathrm{yes}}\text{ is reachable from }c_{\mathrm{start}}\text{ in }G_{N,x}.
+$$
+
+The graph can be output in logspace without storing it. The transducer enumerates configuration descriptions and pairs of descriptions, tests whether each pair is a legal one-step transition, and writes the corresponding vertices and edges. Since the graph has polynomial size, a constant number of configuration indices needs only $O(\log n)$ bits. The input $x$ remains available on the read-only input tape when checking transition conditions. Thus $R$ is a logspace reduction, proving NL-hardness.
+
+The construction replaces a computation question with a graph question: an accepting computation exists exactly when some accepting configuration can be reached from the initial configuration.
+
+```{mermaid}
+%%| fig-cap: "The configuration-graph reduction turns acceptance of x into reachability from the initial configuration to a yes vertex."
+flowchart LR
+  X["Input x"] --> G["Configuration graph G(N, x)"]
+  G --> S["Initial configuration"]
+  G --> Y["Yes vertex"]
+  S --> R["Reachability instance"]
+  Y --> R
+```
+
+The complement language is
+
+$$
+\mathrm{UNREACHABILITY}
+=
+\{\langle G,s,t\rangle : t\text{ is not reachable from }s\text{ in }G\}.
+$$
+
+Because $\mathrm{NL}=\mathrm{coNL}$, unreachability also belongs to $\mathrm{NL}$. In fact it is NL-complete: complementing a logspace reduction preserves its mapping, so the complement of an NL-complete language is complete for $\mathrm{coNL}$; here $\mathrm{coNL}=\mathrm{NL}$.
+
+# 2-SAT and NL-Completeness
+
+The next complete problem is satisfiability for formulas whose clauses contain at most two literals.
+
+## CNF formulas and the implication graph
+
+The general satisfiability language is
+$$
+\mathrm{SAT}=\{\varphi:\varphi\text{ is a satisfiable Boolean formula}\}.
+$$
+The notes consider formulas in **conjunctive normal form** (CNF): a conjunction of clauses, each clause being a disjunction of literals. A literal is a variable or its negation. The problem $m\text{-}\mathrm{SAT}$ asks whether a CNF formula is satisfiable when each clause contains at most $m$ literals. For example, the notes display formulas of the forms
+$$
+(x\lor\neg y\lor z)\land(\neg z\lor w\lor\neg y)\land\cdots
+$$
+for $3\text{-}\mathrm{SAT}$, and
+$$
+(x\lor\neg y)\land(\neg z\lor w)\land\cdots
+$$
+for $2\text{-}\mathrm{SAT}$. The notes identify $3\text{-}\mathrm{SAT}$ as NP-complete; the result proved here concerns $2\text{-}\mathrm{SAT}$.
+
+For a clause $(\ell_1\lor\ell_2)$, satisfaction is equivalent to the two implications
+
+$$
+\neg\ell_1\Longrightarrow\ell_2,
+\qquad
+\neg\ell_2\Longrightarrow\ell_1.
+$$
+
+For example, if $\ell_1$ is false, $\ell_2$ must be true. The same reasoning with the two literals exchanged gives the second implication. A one-literal clause $\ell$ can be written as $(\ell\lor\ell)$ and contributes the implication $\neg\ell\Longrightarrow\ell$.
+
+The **implication graph** $G_\varphi=(V_\varphi,E_\varphi)$ of a 2-CNF formula $\varphi$ has one vertex for each literal. For every clause $(\ell_1\lor\ell_2)$, it contains the two directed edges
+
+$$
+\neg\ell_1\longrightarrow\ell_2
+\quad\text{and}\quad
+\neg\ell_2\longrightarrow\ell_1.
+$$
+
+A directed path records a sequence of implications: if its first literal is true, every literal along the path must also be true.
+
+```{mermaid}
+%%| fig-cap: "A two-literal clause contributes both implications from the negation of one literal to the other."
+flowchart LR
+  N1["not l1"] --> L2["l2"]
+  N2["not l2"] --> L1["l1"]
+```
+
+::: {.theorem-box}
+<div class="theorem-title">2-SAT Implication-Graph Criterion</div>
+
+A 2-CNF formula $\varphi$ is satisfiable if and only if, for every variable $x$, the implication graph does not contain both paths
+
+$$
+x\leadsto\neg x
+\quad\text{and}\quad
+\neg x\leadsto x.
+$$
+:::
+
+If both paths exist, assigning $x$ true forces $\neg x$ true, while assigning $x$ false forces $x$ true. Neither value can satisfy the formula. Conversely, when no variable and its negation are mutually reachable, group literals that are mutually reachable and order those groups topologically. Set the literal whose group comes later to true for each variable. This gives consistent truth values that respect every implication edge, and therefore satisfies every clause.
+
+### 2-SAT belongs to NL
+
+The implication-graph criterion can be turned into one unreachability instance. Let $m=|V_\varphi|$, and create a separate product graph for each variable $x$. Its vertices are triples $(x,u,v)$, where $u$ and $v$ are literals. Keep $x$ fixed along every edge. Include an edge
+
+$$
+(x,u,v)\longrightarrow(x,u',v)\quad\text{if }u\longrightarrow u'\text{ is an implication edge},
+$$
+
+and an edge $(x,u,v)\longrightarrow(x,u,v')$ whenever $v\longrightarrow v'$ is an implication edge. A path in one of these graphs can advance either of its two literal coordinates while leaving the other fixed.
+
+Add a new source $s_0$ with an edge to $(x,x,\neg x)$ for every variable $x$, and add a new target $t_0$ with an incoming edge from $(x,\neg x,x)$ for every variable $x$. The first coordinate keeps the two path tests tied to the same variable. There is a path from $s_0$ to $t_0$ exactly when some variable $x$ has both implication paths $x\leadsto\neg x$ and $\neg x\leadsto x$. Hence $\varphi$ is satisfiable exactly when $t_0$ is unreachable from $s_0$ in the product graph.
+
+The disjoint product graphs together have $O(m^3)$ vertices. A logspace transducer can enumerate a variable and a pair of literals, then test the required implication edges using a constant number of $O(\log |\varphi|)$-bit indices. Thus the map from $\varphi$ to this unreachability instance is a logspace many-one reduction. Since $\mathrm{UNREACHABILITY}\in\mathrm{NL}$, composition gives
+
+$$
+2\text{-}\mathrm{SAT}\in\mathrm{NL}.
+$$
+
+## NL-hardness of 2-SAT
+
+We reduce unreachability to $2\text{-}\mathrm{SAT}$. Given a directed graph $G=(V,E)$ and vertices $s,t$, introduce a Boolean variable $x_v$ for each vertex $v\in V$. For every edge $(u,v)\in E$, include the clause
+
+$$
+(\neg x_u\lor x_v).
+$$
+
+This clause expresses the implication $x_u\Longrightarrow x_v$. Add the unit clauses $x_s$ and $\neg x_t$. The resulting formula is
+
+$$
+\varphi_{G,s,t}
+=
+x_s\land\neg x_t
+\land
+\bigwedge_{(u,v)\in E}(\neg x_u\lor x_v).
+$$
+
+If $t$ is reachable from $s$, the edge clauses propagate the truth of $x_s$ along the path and force $x_t$ to be true, contradicting $\neg x_t$. If $t$ is not reachable from $s$, set $x_v$ to true exactly for vertices reachable from $s$, and false for all other vertices. Every edge clause is satisfied, as are the two unit clauses. Therefore,
+
+$$
+\langle G,s,t\rangle\in\mathrm{UNREACHABILITY}
+\Longleftrightarrow
+\varphi_{G,s,t}\in 2\text{-}\mathrm{SAT}.
+$$
+
+The mapping is computable in logarithmic space: scan the graph encoding, output one clause per edge, and use counters of $O(\log |V|)$ bits for vertex identifiers. Hence $\mathrm{UNREACHABILITY}\leq_{\mathrm{L}}2\text{-}\mathrm{SAT}$. Since unreachability is NL-complete, $2\text{-}\mathrm{SAT}$ is NL-hard. Together with its membership in NL, this proves the result.
+
+::: {.theorem-box}
+<div class="theorem-title">Theorem: 2-SAT Is NL-Complete</div>
+
+$$
+2\text{-}\mathrm{SAT}\text{ is complete for }\mathrm{NL}
+$$
+
+under logspace many-one reductions.
+:::
+
+# Completeness and Complement Classes
+
+For a complexity class $\mathcal{C}$ closed under logspace reductions, define its complement class by
+
+$$
+\mathrm{co}\mathcal{C}
+=
+\{L : \overline{L}\in\mathcal{C}\}.
+$$
+
+A language is $\mathcal{C}$-complete under logspace reductions if it belongs to $\mathcal{C}$ and every language in $\mathcal{C}$ reduces to it. Completeness therefore combines an upper bound (membership) with a lower-bound property (hardness for the entire class).
+
+::: {.theorem-box}
+<div class="theorem-title">Complementation of Complete Languages</div>
+
+If $\mathcal{C}$ is closed under logspace reductions, then
+
+$$
+L\text{ is }\mathcal{C}\text{-complete}
+\Longleftrightarrow
+\overline{L}\text{ is }\mathrm{co}\mathcal{C}\text{-complete}.
+$$
+:::
+
+For the forward direction, $L\in\mathcal{C}$ implies $\overline L\in\mathrm{co}\mathcal{C}$. Let $A\in\mathrm{co}\mathcal{C}$, so $\overline A\in\mathcal{C}$. Since $L$ is complete, there is a logspace reduction $R$ with
+
+$$
+x\in\overline A\Longleftrightarrow R(x)\in L.
+$$
+
+Negating both sides gives
+
+$$
+x\in A\Longleftrightarrow R(x)\in\overline L,
+$$
+
+so $A\leq_{\mathrm{L}}\overline L$. Thus $\overline L$ is complete for $\mathrm{co}\mathcal{C}$. The reverse implication follows by applying the same argument to $\overline L$.
+
+In particular, if $\mathcal{C}=\mathrm{co}\mathcal{C}$, then the complement of every $\mathcal{C}$-complete language is also $\mathcal{C}$-complete. For $\mathrm{NL}=\mathrm{coNL}$, this explains why reachability and unreachability are both NL-complete.
+
+# L-Complete Languages
+
+The same simple reduction from the beginning of the lecture answers the final question about complete problems for deterministic logarithmic space. If $A\in\mathrm{L}$ is nonempty and is not all of $\Sigma^*$, choose one string in $A$ and one outside it. A logspace transducer decides any source language $B\in\mathrm{L}$ and outputs the fixed yes string when $x\in B$, or the fixed no string otherwise. Therefore every nontrivial language in $\mathrm{L}$ is $\mathrm{L}$-complete under logspace reductions.
+

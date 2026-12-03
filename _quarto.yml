@@ -75,6 +75,8 @@ website:
 
           - href: 01-complexity-information-theory/notes/18-reductions-and-completeness.qmd
             text: "Space Complementation, Reductions, and Completeness"
+          - href: 01-complexity-information-theory/notes/19-reachability-2-sat-and-nl-completeness.qmd
+            text: "Reachability, 2-SAT, and NL-Completeness"
 
       - section: "Automated Reasoning"
         contents:
