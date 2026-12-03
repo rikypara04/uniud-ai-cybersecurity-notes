@@ -1,0 +1,345 @@
+---
+title: "Nondeterministic Automata, Epsilon Transitions, and Regular Expressions"
+subtitle: "Module 2 - Lecture 02 - 3 December 2026"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+---
+
+```{=html}
+<style>
+.definition-box,
+.formula-box,
+.theorem-box {
+  border-radius: 0.45rem;
+  padding: 1rem 1.15rem 0.85rem;
+  margin: 1.15rem 0;
+}
+.definition-box {
+  border: 1px solid #3f718e;
+  border-left: 0.55rem solid #3f718e;
+  background: rgba(63, 113, 142, 0.08);
+}
+.formula-box {
+  border: 1px solid #aab4bf;
+  border-left: 0.45rem solid #748596;
+  background: rgba(127, 127, 127, 0.06);
+}
+.theorem-box {
+  border: 2px solid #b02a37;
+  border-left: 0.55rem solid #b02a37;
+  background: rgba(176, 42, 55, 0.07);
+}
+.definition-box > :first-child,
+.formula-box > :first-child,
+.theorem-box > :first-child { margin-top: 0; }
+.definition-box > :last-child,
+.formula-box > :last-child,
+.theorem-box > :last-child { margin-bottom: 0; }
+.definition-title,
+.formula-title,
+.theorem-title {
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+.definition-title { color: #285d78; }
+.formula-title { color: #526475; }
+.theorem-title { color: #b02a37; }
+@media (prefers-color-scheme: dark) {
+  .definition-box {
+    border-color: #79b6d4;
+    background: rgba(121, 182, 212, 0.10);
+  }
+  .definition-title { color: #9bd1eb; }
+  .formula-box {
+    border-color: #8999aa;
+    background: rgba(170, 185, 200, 0.08);
+  }
+  .formula-title { color: #c2ced9; }
+  .theorem-box {
+    border-color: #ff6b7a;
+    background: rgba(255, 107, 122, 0.10);
+  }
+  .theorem-title { color: #ff8a96; }
+}
+</style>
+```
+
+# From an NFA to a DFA
+
+The previous lecture established that deterministic finite automata (DFAs) are a special case of nondeterministic finite automata (NFAs). The question now is whether an NFA can recognize a language that no DFA recognizes. The construction below shows how to simulate every NFA by a DFA.
+
+The two models recognize the same class of languages. Their practical difference is representation: an NFA can be more compact or convenient, while the direct deterministic construction may use many more states.
+
+## The subset construction
+
+Let the NFA be
+
+$$
+\mathcal{A}=(Q,A,\delta,q_0,F),
+\qquad
+\delta:Q\times A\longrightarrow 2^Q,
+$$
+
+where $Q$ is its finite state set, $A$ is its input alphabet, $q_0$ is its initial state, and $F$ is its set of final states. The transition function returns a set of possible next states. The notation $2^Q$ denotes the set of all subsets of $Q$.
+
+The deterministic automaton keeps track of the entire set of NFA states that could be current after reading the same input prefix. Its states are therefore subsets of $Q$.
+
+::: {.definition-box}
+<div class="definition-title">Subset construction</div>
+
+Construct the DFA
+
+$$
+\mathcal{A}'=(Q',A,\delta',q_0',F')
+$$
+
+by setting
+
+$$
+Q'=2^Q,
+\qquad
+q_0'=\{q_0\},
+\qquad
+F'=\{P\in Q'\mid P\cap F\neq\varnothing\},
+$$
+
+and, for every $P\in Q'$ and $a\in A$,
+
+$$
+\delta'(P,a)=\bigcup_{q\in P}\delta(q,a).
+$$
+
+Thus a DFA state is a set $P$ of possible NFA states. On symbol $a$, the new set collects every state that the NFA could reach on $a$ from any member of $P$. A subset is final exactly when it contains at least one NFA final state.
+:::
+
+The set $Q'=2^Q$ includes the empty subset. It is the deterministic state reached when no NFA state is possible after an input prefix. If the NFA has $n$ states, there are $2^n$ subsets, so this construction has at most $2^n$ states.
+
+The diagram shows how the outgoing NFA transitions from each state in the current subset are combined into one deterministic transition.
+
+```{mermaid}
+%%| fig-cap: "The subset construction unions the NFA successors of every state in the current subset."
+%%| fig-alt: "Two example states in a subset each have transitions on a to successor sets; those sets are united to form the next DFA state."
+flowchart LR
+  subgraph cur["Current NFA states in P"]
+    q["q in P"] -->|"a"| d1["delta(q, a)"]
+    r["q prime in P"] -->|"a"| d2["delta(q prime, a)"]
+  end
+  d1 --> u["Union of successor sets"]
+  d2 --> u
+  u --> next["delta prime(P, a)"]
+```
+
+## Why the construction preserves acceptance
+
+For a word $w$, the extended transition function of the NFA, $\widehat{\delta}(q_0,w)$, is the set of states reachable from $q_0$ after reading $w$. The extended transition function of the constructed DFA, $\widehat{\delta'}(\{q_0\},w)$, is itself a subset of $Q$. The key invariant is that these two sets are equal.
+
+::: {.theorem-box}
+<div class="theorem-title">NFA-to-DFA equivalence</div>
+
+For every NFA $\mathcal{A}$, the subset construction gives a DFA $\mathcal{A}'$ such that
+
+$$
+L(\mathcal{A})=L(\mathcal{A}').
+$$
+:::
+
+The invariant is proved by induction on the length of $w$.
+
+- **Base case:** for the empty word, neither automaton has consumed an input symbol. The NFA is in $\{q_0\}$, which is exactly the initial state $q_0'$ of the DFA:
+  $$
+  \widehat{\delta'}(\{q_0\},\varepsilon)
+  =\{q_0\}
+  =\widehat{\delta}(q_0,\varepsilon).
+  $$
+- **Inductive step:** assume the equality holds for $w$, and append a symbol $a\in A$. By the definition of $\delta'$ and the NFA's extended transition function,
+  $$
+  \begin{aligned}
+  \widehat{\delta'}(\{q_0\},wa)
+  &=\delta'\bigl(\widehat{\delta'}(\{q_0\},w),a\bigr)\\
+  &=\bigcup_{p\in\widehat{\delta}(q_0,w)}\delta(p,a)\\
+  &=\widehat{\delta}(q_0,wa).
+  \end{aligned}
+  $$
+
+So the deterministic automaton's current subset is precisely the set of all states the NFA could currently occupy. By the definition of $F'$, this subset is final exactly when it intersects $F$. That is the NFA acceptance condition, so both automata accept the same words.
+
+Conversely, every DFA is an NFA whose transition sets contain one state. Therefore determinism does not change which languages can be recognized by finite-state automata.
+
+# Nondeterministic automata with $\varepsilon$-moves
+
+An NFA may also have transitions labelled by $\varepsilon$. Here $\varepsilon$ is an additional transition label, not a member of the input alphabet $A$. Such a transition changes the state without consuming an input symbol. The same symbol $\varepsilon$ denotes the empty word: it has length zero, so traversing an $\varepsilon$-transition does not advance through the input.
+
+## The $\varepsilon$-closure
+
+An NFA with $\varepsilon$-moves has the same tuple components as an NFA, but its transition function also accepts the label $\varepsilon$.
+
+::: {.definition-box}
+<div class="definition-title">NFA with $\varepsilon$-moves</div>
+
+An NFA with $\varepsilon$-moves is a tuple
+
+$$
+\mathcal{A}=(Q,A,\delta,q_0,F),
+\qquad
+\delta:Q\times(A\cup\{\varepsilon\})\longrightarrow 2^Q.
+$$
+
+For $q\in Q$, an $\varepsilon$-transition is a transition of the form $\delta(q,\varepsilon)$.
+:::
+
+The **$\varepsilon$-closure** of a state $q$ is the set of states reachable from $q$ by taking zero or more $\varepsilon$-transitions. Zero transitions are allowed, so $q$ itself belongs to its $\varepsilon$-closure. For a set $P\subseteq Q$, take the union of the closures of its states:
+
+::: {.formula-box}
+<div class="formula-title">Closure of a set of states</div>
+
+$$
+\varepsilon\text{-closure}(P)
+=\bigcup_{p\in P}\varepsilon\text{-closure}(p).
+$$
+:::
+
+The extended transition function incorporates the closure before any input is read and again after each input symbol. The ordinary transition function $\delta$ is still used for one transition; the hatted function $\widehat{\delta}$ describes the effect of a whole word.
+
+::: {.definition-box}
+<div class="definition-title">Extended transition function with $\varepsilon$-moves</div>
+
+For each state $q\in Q$,
+
+$$
+\widehat{\delta}(q,\varepsilon)
+=\varepsilon\text{-closure}(q).
+$$
+
+For every word $w\in A^*$ and symbol $a\in A$,
+
+$$
+\widehat{\delta}(q,wa)
+=\varepsilon\text{-closure}\!\left(
+  \bigcup_{p\in\widehat{\delta}(q,w)}\delta(p,a)
+\right).
+$$
+:::
+
+After the automaton reads $w$, it may be in any state in $\widehat{\delta}(q,w)$. It then takes an $a$-transition from any such state and includes all states reachable by further $\varepsilon$-moves. This is why the closure is applied after the union in the recursive clause.
+
+## Acceptance and equivalence
+
+A word $w$ is accepted by an NFA with $\varepsilon$-moves when at least one state reachable after reading the whole word is final:
+
+::: {.formula-box}
+<div class="formula-title">Acceptance with $\varepsilon$-moves</div>
+
+$$
+\widehat{\delta}(q_0,w)\cap F\neq\varnothing.
+$$
+:::
+
+The language $L(\mathcal{A})$ consists of all and only the words accepted by $\mathcal{A}$. The lecture states that $\varepsilon$-moves do not change the class of languages recognized by NFAs.
+
+::: {.theorem-box}
+<div class="theorem-title">Removing $\varepsilon$-moves</div>
+
+For every NFA $\mathcal{A}$ with $\varepsilon$-moves, there is an NFA $\mathcal{A}'$ without $\varepsilon$-moves such that
+
+$$
+L(\mathcal{A}')=L(\mathcal{A}).
+$$
+
+Conversely, every NFA without $\varepsilon$-moves is already an NFA with $\varepsilon$-moves.
+:::
+
+Together with the subset construction, this gives the equivalence recorded in the lecture:
+
+::: {.formula-box}
+<div class="formula-title">Equivalent finite-state models</div>
+
+$$
+\mathrm{DFA}\equiv\mathrm{NFA}\equiv\mathrm{NFA}_{\varepsilon}.
+$$
+
+Here $\equiv$ means that the models recognize the same class of languages.
+:::
+
+# Regular expressions
+
+Let $A$ be a finite alphabet. Regular expressions describe languages over $A$ by combining sets of words with language operations. The lecture distinguishes restricted expressions, special expressions, and star-free expressions.
+
+## Restricted regular expressions
+
+Restricted regular expressions are built from finite sets of words over $A$ using union, concatenation, and Kleene star.
+
+- Union, written $\cup$, collects words described by either operand.
+- Concatenation joins a word from the first operand to a word from the second.
+- Kleene star, written $^*$, allows zero or more repetitions of the operand. Zero repetitions produce the empty word $\varepsilon$.
+
+For the alphabet $\{a,b\}$, the example in the lecture is
+
+$$
+\{a,b\}^*
+=\{\varepsilon,a,b,aa,ab,ba,bb,\ldots\}.
+$$
+
+It contains every finite word formed from $a$ and $b$, including the empty word.
+
+## Special and star-free regular expressions
+
+Special regular expressions extend the restricted ones with intersection and complementation. Complementation is relative to all words over the current alphabet, $A^*$. If an expression denotes a language $L\subseteq A^*$, its complement denotes
+
+$$
+A^*\setminus L.
+$$
+
+Star-free regular expressions use the special operations except for Kleene star. Thus, they allow union, concatenation, intersection, and complementation, but do not use $^*$.
+
+| Expression form | Operations available | Kleene star |
+|:--|:--|:--:|
+| Restricted | Union, concatenation, star | Yes |
+| Special | Restricted operations, intersection, complement relative to $A^*$ | Yes |
+| Star-free | Union, concatenation, intersection, complement relative to $A^*$ | No |
+
+## DFA and restricted regular expressions
+
+The lecture states the equivalence between DFAs and restricted regular expressions: each describes exactly the languages described by the other.
+
+Write $L(R)$ for the language defined by a restricted regular expression $R$.
+
+::: {.theorem-box}
+<div class="theorem-title">DFA and restricted regular expressions</div>
+
+For every DFA $\mathcal{A}$, there is a restricted regular expression $R$ such that
+
+$$
+L(\mathcal{A})=L(R).
+$$
+
+Conversely, for every restricted regular expression $R$, there is a DFA $\mathcal{A}$ such that
+
+$$
+L(\mathcal{A})=L(R).
+$$
+:::
+
+The proof begins with the direction from a DFA to a restricted regular expression. Index the DFA's states as
+
+$$
+Q=\{q_1,q_2,\ldots,q_n\},
+$$
+
+with $q_1$ as its initial state in this construction. The preceding automaton notation uses $q_0$ for the initial state; here the states are indexed from $1$ to match the proof setup. For indices $i,j$ and a bound $k$, define $R^k_{i,j}$ to be the set of words that take the DFA from $q_i$ to $q_j$ while keeping the states reached at all intermediate points among $q_1,\ldots,q_k$:
+
+$$
+R^k_{i,j}
+=\left\{x\in A^*\;\middle|\;
+\begin{array}{l}
+\widehat{\delta}(q_i,x)=q_j,\\
+\text{for every proper nonempty prefix }y\text{ of }x,
+\text{ if }\widehat{\delta}(q_i,y)=q_\ell,
+\text{ then }\ell\le k
+\end{array}
+\right\}.
+$$
+
+A proper nonempty prefix excludes both $\varepsilon$ and the whole word $x$, so this condition restricts only the intermediate states. This family of sets begins the construction of expressions for paths through the DFA. The recurrence that completes the construction and the converse proof are left unfinished here.
