@@ -1,0 +1,451 @@
+---
+title: "Neural Networks, Training, and Optimization"
+subtitle: "Lecture 2"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+bibliography: ../references/references.bib
+---
+
+```{=html}
+<style>
+.theorem-box {
+  border: 2px solid #b02a37;
+  border-left: 0.55rem solid #b02a37;
+  border-radius: 0.45rem;
+  padding: 1rem 1.15rem 0.85rem;
+  margin: 1.25rem 0;
+  background: rgba(176, 42, 55, 0.07);
+}
+.theorem-box > :first-child { margin-top: 0; }
+.theorem-box > :last-child { margin-bottom: 0; }
+.theorem-title {
+  color: #b02a37;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+@media (prefers-color-scheme: dark) {
+  .theorem-box {
+    background: rgba(255, 107, 122, 0.10);
+    border-color: #ff6b7a;
+  }
+  .theorem-title { color: #ff8a96; }
+}
+</style>
+```
+# From a perceptron to a neural network
+
+A neural unit first combines its inputs linearly and then applies an activation function. For an input vector $x\in\mathbb{R}^{D}$, weights $w\in\mathbb{R}^{D}$, bias $b\in\mathbb{R}$, and activation $g$, its pre-activation and output are
+
+$$
+z=w^\top x+b,
+\qquad
+h_{w,b}(x)=g(z).
+$$
+
+The dot product $w^\top x$ gives each input a learned influence; the bias shifts the response; and $g$ determines how the unit converts the resulting score into an activation. The lecture uses the sigmoid function for binary classification.
+
+## The AND gate
+
+The AND example sets two weights to $20$ and the bias to $-30$:
+
+$$
+h(x_1,x_2)=\sigma(-30+20x_1+20x_2),
+\qquad
+\sigma(z)=\frac{1}{1+e^{-z}}.
+$$
+
+| $x_1$ | $x_2$ | $z=-30+20x_1+20x_2$ | Sigmoid output |
+|---:|---:|---:|---:|
+| 0 | 0 | -30 | approximately 0 |
+| 0 | 1 | -10 | approximately 0 |
+| 1 | 0 | -10 | approximately 0 |
+| 1 | 1 | 10 | approximately 1 |
+
+Thus the unit behaves like AND after thresholding its output. The large positive weights make the output rise sharply only when both inputs are 1. This is a soft approximation to a Boolean gate: the sigmoid returns values in $(0,1)$, not exactly Boolean values.
+
+# Layers and forward propagation
+
+A layer applies a matrix of weights, adds biases, and then applies an activation function componentwise. The professor's notation uses square-bracketed layer indices. For layer $j$,
+
+$$
+z^{[j]}=W^{[j]}a^{[j-1]}+b^{[j]},
+\qquad
+a^{[j]}=g^{[j]}(z^{[j]}),
+$$
+
+where $a^{[0]}=x$ is the input, $z^{[j]}$ is the vector of pre-activations, and $a^{[j]}$ is the vector of outputs (activations). The entries of $W^{[j]}$ and $b^{[j]}$ are trainable parameters.
+
+For the illustrated network, the input has three coordinates, the first hidden layer has four units, and the output has one unit. The dimensions are
+
+| Quantity | Shape |
+|---|---:|
+| $x$ | $3\times 1$ |
+| $W^{[1]}$ | $4\times 3$ |
+| $b^{[1]},z^{[1]},a^{[1]}$ | $4\times 1$ |
+| $W^{[2]}$ | $1\times 4$ |
+| $b^{[2]},z^{[2]},a^{[2]}$ | $1\times 1$ |
+
+The first matrix maps three input values to four hidden pre-activations. The second maps the four hidden activations to one output. Checking dimensions at each multiplication is a useful way to catch notation and implementation errors.
+
+A **feed-forward** network sends values from input through successive layers to output, with no cycle that sends a later activation back to an earlier one. A **fully connected** (or dense) layer connects each unit to every value in the preceding layer. The units between the input and output are hidden units. A network with one hidden layer is called shallow in the lecture; a network with more hidden layers is deep.
+
+The forward pass computes every $z^{[j]}$ and $a^{[j]}$ in order. The output may be interpreted as a probability. For a binary classifier, let $\hat y=a^{[K]}$ be the estimated probability that $y=1$. The lecture's threshold rule predicts class 1 if $\hat y\geq 0.5$ and class 0 otherwise.
+
+# Activation functions and nonlinear models
+
+The activation function controls how a unit responds to its pre-activation. The lecture compares the following choices.
+
+| Function | Definition | Derivative or slope | Lecture observation |
+|---|---|---|---|
+| Sigmoid | $\sigma(z)=1/(1+e^{-z})$ | $\sigma(z)(1-\sigma(z))$ | Smooth probability output; saturates for large positive or negative $z$. |
+| Tanh | $\tanh(z)$ | $1-\tanh^2(z)$ | Zero-centred; the slides note it can perform better than sigmoid in hidden layers. |
+| ReLU | $\max(0,z)$ | 0 for $z<0$, 1 for $z>0$ | Simple and commonly used; the derivative at 0 is not defined, but implementations choose a convention there. |
+| Leaky ReLU | $z$ for $z\geq0$, $az$ for $z<0$ | 1 for $z>0$, $a$ for $z<0$ | A small negative-side slope can keep negative inputs from receiving exactly zero gradient. |
+
+For sigmoid, saturation means that its output is close to 0 or 1 and its derivative is close to zero. If many hidden layers pass gradients through saturated sigmoid units, the gradient can become very small, making learning slow. ReLU avoids saturation on the positive side, although a unit that remains on the negative side has zero gradient under the ordinary ReLU definition.
+
+The attendance example introduces two features: $x_1$, the number of lectures attended, and $x_2$, hours spent on laboratory activities. A single linear boundary might be too restrictive for the pass/fail pattern, whereas a hidden layer can combine several units to form a nonlinear boundary.
+
+Why is a nonlinear activation important? If every layer were affine, two layers would still be just one affine map:
+
+$$
+W^{[2]}(W^{[1]}x+b^{[1]})+b^{[2]}
+=
+(W^{[2]}W^{[1]})x+(W^{[2]}b^{[1]}+b^{[2]}).
+$$
+
+So stacking linear layers would not create a more expressive function class. Nonlinear hidden activations make the composition genuinely nonlinear. A linear output activation can still be appropriate for a regression target that is not restricted to the interval $(0,1)$.
+
+# Shallow and deep networks
+
+A one-hidden-layer network with ReLU units can be written, for a scalar output, as a sum of weighted shifted ReLUs:
+
+$$
+f(x)=c+\sum_{j=1}^{D}v_j\max(0,w_j^\top x+b_j).
+$$
+
+Each ReLU changes slope across a hyperplane. In one input dimension, the resulting function is piecewise linear. The parameters choose one function from the family represented by the architecture; training searches for parameter values that fit the data. Evaluating a trained function on new inputs is inference.
+
+For a scalar input and output, three hidden ReLU units give 10 parameters: three input weights, three hidden biases, three output weights, and one output bias. The lecture also contrasts handwritten MNIST digits with simplified one-dimensional template patterns to illustrate fitting a model to examples.
+
+The lecture's example compares a composition of two small networks with one wider hidden layer. Its drawing shows that composing two layers, each with three units, can produce at least nine linear regions using 20 parameters, while a single layer with six units uses 19 parameters and has at most seven regions in the displayed construction. The point is that composition can create more pieces without a proportional increase in the number of units. Linear regions are not themselves a measure of predictive accuracy; they illustrate representational capacity.
+
+The slides state the following one-dimensional region-count comparison for width $D>2$ and $K$ hidden layers:
+
+$$
+\begin{aligned}
+\text{shallow:}\quad &D+1 \text{ regions with } 3D+1 \text{ parameters},\\
+\text{deep:}\quad &(D+1)^K \text{ regions with } 3D+1+(K-1)D(D+1) \text{ parameters}.
+\end{aligned}
+$$
+
+The parameter counts include weights and biases under the slide's one-input, one-output setup. For example, with $D=10$ and $K=5$, the parameter expression gives
+
+$$
+3(10)+1+4(10)(11)=471.
+$$
+
+The region expression gives $11^5=161{,}051$. The slide labels this value as 161,501; the displayed formula evaluates to 161,051, so the latter is the arithmetic result of the formula. A separate slide compares width 50 and a ten-dimensional input and reports 10,801 parameters and more than $10^{40}$ regions. Those labels concern a different input-dimensional setting and do not follow from the one-dimensional formula above; they are retained as the slide's separate illustration rather than derived from that formula.
+
+A universal-approximation result explains why one hidden layer can already be expressive in principle. It does not say that the required network is small, that training will find the right parameters, or that it will generalize from finite data.
+
+::: {.theorem-box}
+<div class="theorem-title">Universal approximation for one hidden layer</div>
+
+For a continuous non-polynomial activation such as sigmoid or ReLU, a one-hidden-layer feed-forward network with sufficiently many hidden units can approximate any continuous function on a compact subset of $\mathbb{R}^{D}$ arbitrarily well, in the uniform sense [@Aggarwal2023, pp. 73--113].
+:::
+
+Both shallow and deep networks can approximate broad classes of functions. The lecture's comparison is about efficiency of representation: depth can exploit compositional structure and create many linear regions with relatively few parameters. Approximation capacity alone does not determine the quality of a trained model.
+
+# Training examples, predictions, and loss
+
+A training set of $m$ examples is written
+
+$$
+\{(x^{(i)},y^{(i)})\}_{i=1}^{m},
+$$
+
+where $x^{(i)}$ is the $i$-th input and $y^{(i)}$ its target. The superscript $(i)$ indexes an example; it is not an exponent. A hypothesis parameterised by weights and biases produces a prediction $\hat y^{(i)}$.
+
+A **loss** $\mathcal{L}(\hat y,y)$ measures the cost of one prediction. The empirical loss averages that cost over the observed training examples:
+
+$$
+J(W,b)=\frac{1}{m}\sum_{i=1}^{m}\mathcal{L}(\hat y^{(i)},y^{(i)}).
+$$
+
+The same quantity is also called the objective, cost function, or empirical risk in the slides. Training seeks weights $W$ and biases $b$ that make $J$ small. The average gives each training example equal weight in the objective.
+
+## Binary classification and regression losses
+
+For binary classification, the network output $a$ is a probability in $(0,1)$ and the target $y$ is 0 or 1. Binary cross-entropy is
+
+$$
+\mathcal{L}(a,y)=-y\log a-(1-y)\log(1-a).
+$$
+
+When $y=1$, the loss is $-\log a$: it is near zero when $a$ is near 1 and grows without bound as $a$ approaches 0. When $y=0$, the loss is $-\log(1-a)$ and penalises probabilities near 1. Thus the loss strongly penalises a confident prediction of the wrong class.
+
+For regression, the mean squared error over the training set is
+
+$$
+J(W,b)=\frac{1}{m}\sum_{i=1}^{m}\left(\hat y^{(i)}-y^{(i)}\right)^2.
+$$
+
+A linear output is often used when the predicted quantity is continuous and need not lie between 0 and 1. The loss should match the interpretation of the output: a probability is not the same kind of prediction as an unrestricted real-valued quantity.
+
+## Gradient descent
+
+Let $\theta$ denote any scalar model parameter, such as one weight or bias, and let $\alpha>0$ be the learning rate. Gradient descent updates all parameters using the slope of the objective:
+
+$$
+\theta_j \leftarrow \theta_j-\alpha\frac{\partial J}{\partial\theta_j}.
+$$
+
+The derivative tells how the objective changes locally when that parameter changes. If $\partial J/\partial\theta_j$ is positive, a small decrease in $\theta_j$ tends to decrease $J$; if it is negative, a small increase tends to decrease $J$. The factor $\alpha$ controls the step size. Parameters are updated simultaneously using the gradients at the current parameter values.
+
+For the lecture's simple illustration, $f(a)=a^2$ has derivative $f'(a)=2a$. At $a=5$, the slope is 10 and $f(5)=25$. A small increase of $0.001$ gives $f(5.001)\approx25.010$, close to the linear estimate $25+10(0.001)=25.010$. This is the local meaning of a derivative.
+
+A learning rate that is too small makes progress slow. A rate that is too large can overshoot, oscillate, or fail to converge. The slides suggest trying a sequence such as $0.001,0.003,0.01,0.03,0.1,0.3,1$ rather than assuming one value is suitable for every model.
+
+# Backpropagation
+
+Backpropagation computes the derivatives needed by gradient descent by applying the chain rule from the output layer back toward the input. The intermediate derivatives are reused, which makes the computation efficient even when a network has many parameters.
+
+For a two-layer network with a single sigmoid output and binary cross-entropy, write
+
+$$
+z^{[1]}=W^{[1]}x+b^{[1]},\quad
+a^{[1]}=g(z^{[1]}),\quad
+z^{[2]}=W^{[2]}a^{[1]}+b^{[2]},\quad
+a^{[2]}=\sigma(z^{[2]}).
+$$
+
+For one example with target $y$, define the output error
+
+$$
+\delta^{[2]}=\frac{\partial\mathcal{L}}{\partial z^{[2]}}=a^{[2]}-y.
+$$
+
+This simple form follows because the derivative of sigmoid combines with the derivative of binary cross-entropy. The remaining gradients are
+
+$$
+\frac{\partial\mathcal{L}}{\partial W^{[2]}}
+=\delta^{[2]}(a^{[1]})^\top,
+\qquad
+\frac{\partial\mathcal{L}}{\partial b^{[2]}}=\delta^{[2]},
+$$
+
+and
+
+$$
+\frac{\partial\mathcal{L}}{\partial a^{[1]}}
+=(W^{[2]})^\top\delta^{[2]},
+\qquad
+\delta^{[1]}
+=\frac{\partial\mathcal{L}}{\partial z^{[1]}}
+=
+\left((W^{[2]})^\top\delta^{[2]}\right)\odot g'(z^{[1]}),
+$$
+
+$$
+\frac{\partial\mathcal{L}}{\partial W^{[1]}}
+=\delta^{[1]}x^\top,
+\qquad
+\frac{\partial\mathcal{L}}{\partial b^{[1]}}=\delta^{[1]}.
+$$
+
+Here $\odot$ is elementwise multiplication. The outer products have the same shapes as their corresponding weight matrices. The first step propagates the output error through $W^{[2]}$; the activation derivative then accounts for how the hidden activation changes with its pre-activation. For $m$ examples, the gradients are averaged across the examples before applying the parameter update.
+
+The slides also derive this for a single sigmoid neuron. With $z=w^\top x+b$ and $a=\sigma(z)$,
+
+$$
+\frac{\partial\mathcal{L}}{\partial z}=a-y,\qquad
+\frac{\partial\mathcal{L}}{\partial w_j}=(a-y)x_j,\qquad
+\frac{\partial\mathcal{L}}{\partial b}=a-y.
+$$
+
+This follows from the chain rule: $\partial z/\partial w_j=x_j$ and $\partial z/\partial b=1$. The multilayer equations repeat the same pattern at each layer. The textbook develops the chain-rule calculation for neural-network backpropagation in more detail [@Aggarwal2023, pp. 29--67].
+
+# Initialisation and hyperparameters
+
+A parameter is learned from the training data. A **hyperparameter** is a design or training choice made before or around training rather than learned as one of the model's ordinary weights. Examples include the number of hidden layers, units per layer, activation functions, learning rate, number of epochs, batch size, and optimizer settings. The lecture uses $K$ for the number of hidden layers and $D_k$ for the number of units in hidden layer $k$.
+
+Weights should not all start at zero. If all units in the same layer have identical zero weights and biases, they receive identical inputs, produce identical activations, and get identical gradients. They remain indistinguishable and cannot learn different features. Random weight initialisation breaks this symmetry. Zero biases are compatible with random weights. The lecture shows small random values (for example, a scale of $0.01$) as an illustration; this is not a universal prescription. Very large sigmoid-layer weights can put units in saturated regions and make gradients small.
+
+# Multiclass classification and softmax
+
+For $C$ classes, a one-hot target vector has a 1 at the correct class and 0 elsewhere. A softmax layer converts logits $z_1,\ldots,z_C$ to probabilities:
+
+$$
+a_j=\frac{e^{z_j}}{\sum_{k=1}^{C}e^{z_k}}.
+$$
+
+Each $a_j$ is nonnegative, and the outputs sum to 1. For example, logits $(5,2,-1,3)$ yield approximately $(0.842,0.042,0.002,0.114)$. The largest logit receives the largest probability, but softmax also accounts for the values of all other logits.
+
+Categorical cross-entropy for target vector $y$ and predicted probabilities $a$ is
+
+$$
+\mathcal{L}(a,y)=-\sum_{k=1}^{C}y_k\log a_k.
+$$
+
+Because a one-hot target has only one nonzero entry, the loss is the negative logarithm of the probability assigned to the correct class. For example, target $(0,1,0)$ and prediction $(0.228,0.619,0.153)$ give
+
+$$
+\mathcal{L}=-\log(0.619)\approx 0.479.
+$$
+
+| Probability assigned to the correct class | Cross-entropy |
+|---:|---:|
+| 1 | 0 |
+| 0.5 | approximately 0.693 |
+| 0.25 | approximately 1.386 |
+| tending to 0 | tends to infinity |
+
+This explains why the loss focuses on whether the correct class receives adequate probability. For logistic regression, where the logit is affine in the parameters, binary cross-entropy is a differentiable convex objective. Once hidden nonlinear layers are introduced, the neural-network objective is generally non-convex.
+
+# Pairwise ranking loss
+
+Some tasks care about the relative distance between examples rather than a direct class label. In face verification, for instance, a pair may show the same person (positive pair) or different people (negative pair). A network maps each input to a representation $r$; let $d(r_a,r_b)$ be the distance between two representations and let $m>0$ be a margin.
+
+For a positive pair, the lecture uses loss $d(r_a,r_p)$, encouraging the representations to coincide. For a negative pair it uses
+
+$$
+\max(0,m-d(r_a,r_n)).
+$$
+
+A negative pair is penalised only while its distance is smaller than the margin. Once the distance reaches $m$, the loss is zero, so training does not spend effort pushing already-separated negative examples arbitrarily far apart.
+
+With a binary pair indicator $y$, where $y=1$ denotes a positive pair and $y=0$ a negative pair, the two cases can be combined as
+
+$$
+\mathcal{L}
+=
+y\,d(r_0,r_1)
++(1-y)\max\left(0,m-d(r_0,r_1)\right).
+$$
+
+The slide uses Euclidean distance. Ranking loss is flexible because supervision can be given as pair relationships rather than as one class label for every individual input.
+
+# Fitting models and the shape of the objective
+
+The final part of the lecture studies optimization using a small nonlinear model, because a neural network's many parameters make its loss surface difficult to visualise. The **Gabor model** in the slides is
+
+$$
+f[x,\phi]
+=
+\sin\left(\phi_0+0.06\phi_1x\right)
+\exp\left(-\frac{(\phi_0+0.06\phi_1x)^2}{8.0}\right),
+$$
+
+where $x$ is an input and $\phi=(\phi_0,\phi_1)$ are the parameters. Given sample pairs $(x_i,y_i)$, the sum-of-squared-errors objective is
+
+$$
+\mathcal{L}[\phi]
+=
+\sum_{i=1}^{I}\left(f[x_i,\phi]-y_i\right)^2.
+$$
+
+The slides illustrate the model at parameter settings $(-5,25)$, $(20,40)$, and $(3,15)$, and show loss values including $3.67$, $0.64$, $5.51$, $10.18$, and $9.96$. These values belong to the illustrated samples and parameter locations; they are not universal properties of the Gabor function.
+
+A non-convex objective can have valleys, local minima, and saddle points. Gradient descent may reach a global minimum if it starts in a suitable valley, reach a local minimum, or make little progress near a saddle. A local minimum is lower than nearby points; a saddle has directions in which the function rises and directions in which it falls. In high dimensions, saddle-like regions and flat plateaus are common obstacles in the optimization pictures discussed in the lecture.
+
+# Mini-batches, epochs, and learning-rate schedules
+
+Full-batch gradient descent computes each update from all training examples. Stochastic gradient descent (SGD) uses a mini-batch, a subset of the training data. The slides describe sampling without replacement within a pass through the data; one such pass is an **epoch**.
+
+For a small dataset (the lecture gives about 2,000 examples), a full-batch update may be practical. For larger datasets, example mini-batch sizes are 64, 128, 256, 512, and 1,024. The choice depends on memory and is treated as a hyperparameter. Smaller batches make updates cheaper and noisier; across epochs all examples still contribute to training.
+
+The slides list possible benefits of SGD: added noise may help escape some local traps, updates cost less than full-batch updates, and it can find better solutions in practice. These are possible effects, not guarantees. A learning-rate schedule is often used: begin with a larger step and reduce it during training.
+
+One schedule shown is
+
+$$
+\alpha_t=\frac{\alpha_0}{1+\text{decay-rate}\cdot\text{epoch-num}}.
+$$
+
+With $\alpha_0=0.2$ and decay rate 1, epochs 1 through 4 use $0.1$, approximately $0.067$, $0.05$, and $0.04$. The slides also show exponential decay $\alpha_t=\beta^t\alpha_0$ for $0<\beta<1$, and inverse-square-root decay $\alpha_t=(k/\sqrt{\text{epoch-num}})\alpha_0$ for $k>1$.
+
+# Exponential moving averages and momentum
+
+An exponentially weighted moving average (EMA) smooths a sequence by combining the current observation with the previous average:
+
+$$
+V_t=\beta V_{t-1}+(1-\beta)\theta_t,
+\qquad 0<\beta<1.
+$$
+
+Here $\theta_t$ is the current observation and $\beta$ controls memory. Recent observations receive larger weights; older observations decay geometrically. The effective averaging window is approximately $1/(1-\beta)$ observations, so $\beta=0.9$ corresponds roughly to 10 observations and $\beta=0.98$ to 50.
+
+Expanding the recurrence gives
+
+$$
+V_{100}
+=
+0.1\theta_{100}
++0.1(0.9)\theta_{99}
++0.1(0.9)^2\theta_{98}
++(0.9)^3V_{97}
+$$
+
+when $\beta=0.9$. The newest term receives the largest explicit weight.
+
+If $V_0=0$, early averages are biased toward zero because the recurrence has not yet accumulated its full history. Bias correction divides by the total weight assigned so far:
+
+$$
+\widehat V_t=\frac{V_t}{1-\beta^t}.
+$$
+
+For $\beta=0.98$, $V_1=0.02\theta_1$; $V_2=0.0196\theta_1+0.02\theta_2$, and the correction divides by $1-0.98^2=0.0396$. As $t$ grows, $\beta^t$ tends to zero, so the correction factor approaches 1.
+
+Momentum applies this smoothing to gradients. Let $\theta_t$ collect the model parameters and let $g_t=\nabla J(\theta_t)$. The update is
+
+$$
+V_t=\beta V_{t-1}+(1-\beta)g_t,
+\qquad
+\theta_{t+1}=\theta_t-\alpha V_t.
+$$
+
+Momentum smooths alternating gradient directions, reducing zig-zagging in narrow valleys, and reinforces directions in which gradients remain consistent. The lecture uses $\beta$ around $0.9$ as a typical value. It can improve optimization dynamics but does not guarantee a global optimum.
+
+# RMSProp and Adam
+
+Gradient magnitudes can differ across parameter coordinates. RMSProp tracks a moving average of squared gradients, element by element:
+
+$$
+S_t=\beta S_{t-1}+(1-\beta)g_t^2,
+\qquad
+\theta_{t+1}
+=
+\theta_t-\alpha\frac{g_t}{\sqrt{S_t+\epsilon}}.
+$$
+
+The square is elementwise. Dividing by a running scale reduces the effective step in coordinates that have recently had large gradients. The slide convention places $\epsilon$ inside the square root; the example values are $\beta=0.9$ and $\epsilon=10^{-8}$.
+
+Adam combines a moving average of gradients with a moving average of squared gradients. Its first and second moments are
+
+$$
+V_t=\beta_1V_{t-1}+(1-\beta_1)g_t,
+\qquad
+S_t=\beta_2S_{t-1}+(1-\beta_2)g_t^2.
+$$
+
+Since both averages start at zero, Adam applies bias corrections:
+
+$$
+\widehat V_t=\frac{V_t}{1-\beta_1^t},
+\qquad
+\widehat S_t=\frac{S_t}{1-\beta_2^t}.
+$$
+
+The parameter update is
+
+$$
+\theta_{t+1}
+=
+\theta_t-\alpha\frac{\widehat V_t}{\sqrt{\widehat S_t}+\epsilon}.
+$$
+
+The lecture's default values are $\beta_1=0.9$, $\beta_2=0.999$, and $\epsilon=10^{-8}$. The first moment supplies a smoothed direction; the second supplies a coordinate-wise scale. Adam therefore combines momentum-like averaging with adaptive step sizes. Momentum, RMSProp, and Adam can work better than plain gradient descent on the saddle and uneven-curvature examples in the slides, but none guarantees finding the global minimum. The textbook develops the corresponding training and optimisation ideas in more detail [@Aggarwal2023, pp. 119--160].

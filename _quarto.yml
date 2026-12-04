@@ -159,6 +159,17 @@ website:
           - href: 03-foundations-cybersecurity-ethics/module-2/notes/02-nondeterministic-automata-epsilon-transitions-and-regular-expressions.qmd
             text: "Nondeterministic Automata, Epsilon Transitions, and Regular Expressions"
 
+      - section: "Deep Learning"
+        contents:
+          - href: 04-deep-learning/index.qmd
+            text: "Course overview"
+          - href: 04-deep-learning/notes/01-introduction-to-deep-learning.qmd
+            text: "Introduction to Deep Learning"
+          - href: 04-deep-learning/notes/02-neural-networks-training-and-optimization.qmd
+            text: "Neural Networks, Training, and Optimization"
+          - href: 04-deep-learning/notes/03-convolutional-neural-networks.qmd
+            text: "Convolutional Neural Networks for Visual Recognition"
+
 format:
   html:
     css: styles.css

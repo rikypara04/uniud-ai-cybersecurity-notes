@@ -1,4 +1,4 @@
-﻿# MSc Artificial Intelligence & Cybersecurity
+# MSc Artificial Intelligence & Cybersecurity
 
 Personal study repository for the Master's Degree in Artificial
 Intelligence & Cybersecurity at the University of Udine.
@@ -8,6 +8,7 @@ Intelligence & Cybersecurity at the University of Udine.
 - Complexity and Information Theory
 - Automated Reasoning
 - Foundations of Cybersecurity and Ethics
+- Deep Learning
 
 ## Repository structure
 
@@ -15,6 +16,7 @@ Intelligence & Cybersecurity at the University of Udine.
 - `01-complexity-information-theory`: notes and source material for the course
 - `02-automated-reasoning`: notes and source material for the course
 - `03-foundations-cybersecurity-ethics`: notes and source material for the course
+- `04-deep-learning`: notes, exercises, references, and source material for the course
 
 ## General principle
 

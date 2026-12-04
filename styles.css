@@ -51,7 +51,7 @@ a:focus-visible, summary:focus-visible {
 .home-hero__stats strong { font-size: 1.7rem; }
 .home-hero__stats span { font-size: .8rem; }
 
-.course-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.25rem; }
+.course-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.25rem; }
 .course-card, .course-landing {
   border: 1px solid var(--site-border);
   border-top: .35rem solid var(--course-accent, #2c7be5);
@@ -68,6 +68,7 @@ a:focus-visible, summary:focus-visible {
 .course-blue { --course-accent: #1971c2; }
 .course-violet { --course-accent: #7048e8; }
 .course-green { --course-accent: #2b8a3e; }
+.course-orange { --course-accent: #e67700; }
 
 .lecture-list { border-top: 1px solid var(--site-border); }
 .lecture-list summary {

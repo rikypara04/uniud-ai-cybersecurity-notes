@@ -1,0 +1,23 @@
+---
+title: "Deep Learning"
+subtitle: "Lecture notes"
+toc: false
+page-layout: full
+---
+
+<div class="course-landing course-orange">
+<p class="course-kicker">MSc Artificial Intelligence &amp; Cybersecurity</p>
+
+<p>This course folder contains notes for the introductory deep-learning sequence, the neural-network and optimisation material, and convolutional neural networks for visual recognition. The lecture notes expand the supplied slides with explanations from the course textbook.</p>
+
+<details class="lecture-list" open>
+<summary>Lectures <span aria-hidden="true">(3)</span></summary>
+<ul>
+  <li><a href="notes/01-introduction-to-deep-learning.qmd">Introduction to Deep Learning</a></li>
+  <li><a href="notes/02-neural-networks-training-and-optimization.qmd">Neural Networks, Training, and Optimization</a></li>
+  <li><a href="notes/03-convolutional-neural-networks.qmd">Convolutional Neural Networks for Visual Recognition</a></li>
+</ul>
+</details>
+
+<p><a href="exercises/">Neural-network exercises</a></p>
+</div>

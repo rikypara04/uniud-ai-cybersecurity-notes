@@ -12,8 +12,8 @@ page-layout: full
 <p class="home-hero__lead">Structured lecture notes designed for study, revision, and clear oral explanation.</p>
 </div>
 <div class="home-hero__stats" aria-label="Site overview">
-<div><strong>3</strong><span>courses</span></div>
-<div><strong>43</strong><span>lectures</span></div>
+<div><strong>4</strong><span>courses</span></div>
+<div><strong>46</strong><span>lectures</span></div>
 </div>
 </div>
 
@@ -94,6 +94,21 @@ page-layout: full
   <li><a href="03-foundations-cybersecurity-ethics/module-1/notes/06-symbolic-verification-with-tamarin.qmd">Symbolic Verification of Security Protocols with Tamarin</a></li>
   <li><a href="03-foundations-cybersecurity-ethics/module-2/notes/01-preliminaries-on-automata-theory.qmd">Preliminaries on Automata Theory: Finite Words and Finite-State Automata</a></li>
   <li><a href="03-foundations-cybersecurity-ethics/module-2/notes/02-nondeterministic-automata-epsilon-transitions-and-regular-expressions.qmd">Nondeterministic Automata, Epsilon Transitions, and Regular Expressions</a></li>
+</ul>
+</details>
+</section>
+<section class="course-card course-orange" id="deep-learning">
+<div class="course-card__header">
+<p class="course-card__eyebrow">Course</p>
+<h2><a href="04-deep-learning/">Deep Learning</a></h2>
+<p>Neural networks, training and optimisation, and convolutional models for visual recognition.</p>
+</div>
+<details class="lecture-list" open>
+<summary>Available lectures <span aria-hidden="true">(3)</span></summary>
+<ul>
+  <li><a href="04-deep-learning/notes/01-introduction-to-deep-learning.qmd">Introduction to Deep Learning</a></li>
+  <li><a href="04-deep-learning/notes/02-neural-networks-training-and-optimization.qmd">Neural Networks, Training, and Optimization</a></li>
+  <li><a href="04-deep-learning/notes/03-convolutional-neural-networks.qmd">Convolutional Neural Networks for Visual Recognition</a></li>
 </ul>
 </details>
 </section>
