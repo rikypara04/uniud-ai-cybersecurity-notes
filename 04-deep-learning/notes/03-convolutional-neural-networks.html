@@ -98,9 +98,6 @@ div.csl-indent {
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -708,19 +705,19 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#visual-recognition-and-the-need-for-convolution" id="toc-visual-recognition-and-the-need-for-convolution" class="nav-link active" data-scroll-target="#visual-recognition-and-the-need-for-convolution"><span class="header-section-number">1</span> Visual recognition and the need for convolution</a></li>
+  <li><a href="#visual-recognition-and-why-images-need-structure-aware-models" id="toc-visual-recognition-and-why-images-need-structure-aware-models" class="nav-link active" data-scroll-target="#visual-recognition-and-why-images-need-structure-aware-models"><span class="header-section-number">1</span> Visual recognition and why images need structure-aware models</a></li>
   <li><a href="#convolutional-layers" id="toc-convolutional-layers" class="nav-link" data-scroll-target="#convolutional-layers"><span class="header-section-number">2</span> Convolutional layers</a>
   <ul class="collapse">
-  <li><a href="#output-dimensions-padding-and-stride" id="toc-output-dimensions-padding-and-stride" class="nav-link" data-scroll-target="#output-dimensions-padding-and-stride"><span class="header-section-number">2.1</span> Output dimensions, padding, and stride</a></li>
-  <li><a href="#colour-channels-and-output-depth" id="toc-colour-channels-and-output-depth" class="nav-link" data-scroll-target="#colour-channels-and-output-depth"><span class="header-section-number">2.2</span> Colour channels and output depth</a></li>
+  <li><a href="#output-size-padding-and-stride" id="toc-output-size-padding-and-stride" class="nav-link" data-scroll-target="#output-size-padding-and-stride"><span class="header-section-number">2.1</span> Output size, padding, and stride</a></li>
+  <li><a href="#rgb-inputs-and-filter-depth" id="toc-rgb-inputs-and-filter-depth" class="nav-link" data-scroll-target="#rgb-inputs-and-filter-depth"><span class="header-section-number">2.2</span> RGB inputs and filter depth</a></li>
   </ul></li>
   <li><a href="#pooling-and-feature-hierarchies" id="toc-pooling-and-feature-hierarchies" class="nav-link" data-scroll-target="#pooling-and-feature-hierarchies"><span class="header-section-number">3</span> Pooling and feature hierarchies</a></li>
-  <li><a href="#backpropagation-through-a-convolution" id="toc-backpropagation-through-a-convolution" class="nav-link" data-scroll-target="#backpropagation-through-a-convolution"><span class="header-section-number">4</span> Backpropagation through a convolution</a></li>
-  <li><a href="#the-alexnet-case-study" id="toc-the-alexnet-case-study" class="nav-link" data-scroll-target="#the-alexnet-case-study"><span class="header-section-number">5</span> The AlexNet case study</a></li>
-  <li><a href="#transfer-learning" id="toc-transfer-learning" class="nav-link" data-scroll-target="#transfer-learning"><span class="header-section-number">6</span> Transfer learning</a></li>
-  <li><a href="#deeper-architectures-vgg" id="toc-deeper-architectures-vgg" class="nav-link" data-scroll-target="#deeper-architectures-vgg"><span class="header-section-number">7</span> Deeper architectures: VGG</a></li>
-  <li><a href="#residual-connections" id="toc-residual-connections" class="nav-link" data-scroll-target="#residual-connections"><span class="header-section-number">8</span> Residual connections</a></li>
-  <li><a href="#convolutions-and-the-inception-module" id="toc-convolutions-and-the-inception-module" class="nav-link" data-scroll-target="#convolutions-and-the-inception-module"><span class="header-section-number">9</span> 1×1 convolutions and the Inception module</a></li>
+  <li><a href="#alexnet-a-landmark-convolutional-network" id="toc-alexnet-a-landmark-convolutional-network" class="nav-link" data-scroll-target="#alexnet-a-landmark-convolutional-network"><span class="header-section-number">4</span> AlexNet: a landmark convolutional network</a></li>
+  <li><a href="#transfer-learning" id="toc-transfer-learning" class="nav-link" data-scroll-target="#transfer-learning"><span class="header-section-number">5</span> Transfer learning</a></li>
+  <li><a href="#vgg-depth-from-small-filters" id="toc-vgg-depth-from-small-filters" class="nav-link" data-scroll-target="#vgg-depth-from-small-filters"><span class="header-section-number">6</span> VGG: depth from small filters</a></li>
+  <li><a href="#residual-networks" id="toc-residual-networks" class="nav-link" data-scroll-target="#residual-networks"><span class="header-section-number">7</span> Residual networks</a></li>
+  <li><a href="#the-1times1-convolution-as-a-channel-transformation" id="toc-the-1times1-convolution-as-a-channel-transformation" class="nav-link" data-scroll-target="#the-1times1-convolution-as-a-channel-transformation"><span class="header-section-number">8</span> The <span class="math inline">\(1\times1\)</span> convolution as a channel transformation</a></li>
+  <li><a href="#inception-modules" id="toc-inception-modules" class="nav-link" data-scroll-target="#inception-modules"><span class="header-section-number">9</span> Inception modules</a></li>
   </ul>
 </nav>
     </div>
@@ -748,79 +745,68 @@ window.Quarto = {
 </header>
 
 
-<section id="visual-recognition-and-the-need-for-convolution" class="level1" data-number="1">
-<h1 data-number="1"><span class="header-section-number">1</span> Visual recognition and the need for convolution</h1>
-<p>Computer-vision tasks can ask different questions about an image:</p>
+<section id="visual-recognition-and-why-images-need-structure-aware-models" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Visual recognition and why images need structure-aware models</h1>
+<p>Computer-vision tasks can ask increasingly specific questions about an image:</p>
 <ul>
 <li><strong>Image classification:</strong> which class describes the image?</li>
 <li><strong>Classification with localization:</strong> which class is present, and where is one object?</li>
-<li><strong>Detection:</strong> where are multiple objects, and what class does each belong to?</li>
+<li><strong>Detection:</strong> where are multiple objects, and which class belongs to each?</li>
 </ul>
-<p>An image is a large numerical input. A colour image has red, green, and blue channels. For example, an image of size <span class="math inline">\(1000\times1000\)</span> with three channels contains three million input values. A fully connected layer with 1,000 output classes would connect every input value to every class, requiring approximately</p>
+<p>A colour image has red, green, and blue channels. An image of size <span class="math inline">\(64\times64\)</span> with three channels has <span class="math inline">\(64\cdot64\cdot3=12{,}288\)</span> input values. A fully connected layer connecting every value to 1,000 output classes needs</p>
 <p><span class="math display">\[
-1000\times1000\times3\times1000=3\times10^9
+12{,}288\cdot1{,}000=12{,}288{,}000
 \]</span></p>
-<p>weights before counting biases. This scale motivates an architecture that uses image structure rather than connecting every pixel independently to every output.</p>
-<p>The lecture lists visual challenges that make recognition difficult:</p>
-<ul>
-<li>viewpoint changes;</li>
-<li>background clutter;</li>
-<li>illumination changes;</li>
-<li>occlusion;</li>
-<li>deformation; and</li>
-<li>large variation among examples of the same class.</li>
-</ul>
-<p>Earlier image-processing systems used hand-designed filters such as Canny, Sobel, Gaussian, morphological, and Gabor filters. Deep learning instead learns filters from examples. The goal is not merely to apply one fixed edge detector: training adjusts the filters to support the task.</p>
+<p>weights, plus 1,000 biases. In general, a dense layer with <span class="math inline">\(N_{\mathrm{in}}\)</span> inputs and <span class="math inline">\(N_{\mathrm{out}}\)</span> units has <span class="math inline">\(N_{\mathrm{in}}N_{\mathrm{out}}\)</span> weights and <span class="math inline">\(N_{\mathrm{out}}\)</span> biases. That is about 12.3 million learned parameters in this example. The count grows with image area and output width. A dense layer also treats nearby pixels as separate coordinates and does not encode directly that the same edge or texture can appear in many locations.</p>
+<div id="fig-cnn-dense-cost" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="Flattening the image creates 12,288 inputs; connecting them all to 1,000 classes requires over 12 million weights.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-dense-cost-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/cnn-dense-layer-cost.png" class="img-fluid figure-img" data-fig-cap="Flattening the image creates 12,288 inputs; connecting them all to 1,000 classes requires over 12 million weights.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-dense-cost-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: A dense layer connects each of the 12,288 values in a 64 by 64 RGB image to each of 1,000 class outputs.
+</figcaption>
+</figure>
+</div>
+<p>The lecture lists variations that make image recognition difficult: viewpoint changes, background clutter, illumination changes, occlusion, deformation, and large variation among examples of the same class. Earlier vision pipelines used hand-designed filters such as Canny and Sobel edge filters, Gaussian smoothing, morphological operations, and Gabor filters. A convolutional neural network (CNN) instead learns filter weights from examples and the task’s loss. The filters can respond to patterns useful for prediction, while preserving the spatial arrangement of the image.</p>
 </section>
 <section id="convolutional-layers" class="level1" data-number="2">
 <h1 data-number="2"><span class="header-section-number">2</span> Convolutional layers</h1>
-<p>A convolutional layer applies a small filter at many spatial positions. At each position it multiplies filter values by the corresponding input values, sums them, adds a bias, and applies a nonlinearity such as ReLU. In most deep-learning implementations, the operation called convolution is technically cross-correlation: the filter is not reversed before it is applied.</p>
-<p>Let the input image or feature volume be <span class="math inline">\(X\)</span> with height <span class="math inline">\(H\)</span>, width <span class="math inline">\(W\)</span>, and <span class="math inline">\(C\)</span> channels. A filter <span class="math inline">\(K_m\)</span> has spatial size <span class="math inline">\(F_h\times F_w\)</span> and spans all <span class="math inline">\(C\)</span> input channels; <span class="math inline">\(m\)</span> indexes the output filter. With stride <span class="math inline">\(S\)</span> and zero-padding size <span class="math inline">\(P\)</span>, a feature-map value can be written</p>
+<p>A convolutional layer applies a small filter at many spatial positions. At one position it multiplies filter values by the corresponding input values, sums the products, adds a bias, and applies an activation such as ReLU. Deep-learning libraries commonly call the operation convolution; the usual implementation is technically <strong>cross-correlation</strong>, because it applies the filter without reversing its spatial order.</p>
+<p>Let input <span class="math inline">\(X\)</span> have height <span class="math inline">\(H\)</span>, width <span class="math inline">\(W\)</span>, and <span class="math inline">\(C\)</span> channels. A filter has height <span class="math inline">\(F_h\)</span>, width <span class="math inline">\(F_w\)</span>, and depth <span class="math inline">\(C\)</span>; it spans every input channel. Let <span class="math inline">\(m\)</span> index the output filter, <span class="math inline">\(S\)</span> be stride, and <span class="math inline">\(P\)</span> be zero-padding size. With zero-based output indices,</p>
 <p><span class="math display">\[
-Y_{i,j,m}
+Z_{i,j,m}
 =
 b_m+
 \sum_{u=0}^{F_h-1}
 \sum_{v=0}^{F_w-1}
-\sum_{q=0}^{C-1}
-K_{m,u,v,q}\,
-X_{iS+u-P,\;jS+v-P,\;q}.
+\sum_{c=0}^{C-1}
+K_{u,v,c,m}\,
+X_{iS+u-P,\ jS+v-P,\ c},
 \]</span></p>
-<p>Terms that refer outside the padded input are zero. The same filter weights are reused at every image location. This is <strong>weight sharing</strong>. Each filter responds to a local receptive field; reusing it reduces parameters and makes the feature detector applicable across the image. Within a filter, the weights for different input channels are distinct, but the spatial pattern of that filter is shared across locations.</p>
-<p>A layer usually performs these operations in sequence:</p>
-<ol type="1">
-<li>compute the filter dot products;</li>
-<li>add a bias for each filter;</li>
-<li>apply a nonlinearity, often ReLU.</li>
-</ol>
-<p>Each filter produces one feature map. Therefore the number of filters determines output depth.</p>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart LR
-  img["Input image or feature volume"] --&gt; conv["Convolution"]
-  conv --&gt; bias["Add one bias per filter"]
-  bias --&gt; relu["Apply ReLU"]
-  relu --&gt; maps["Output feature maps"]
-</pre>
-</div>
-<p></p><figcaption> The basic sequence that produces feature maps in a convolutional layer.</figcaption> </figure><p></p>
-</div>
-</div>
-</div>
-<section id="output-dimensions-padding-and-stride" class="level2" data-number="2.1">
-<h2 data-number="2.1" class="anchored" data-anchor-id="output-dimensions-padding-and-stride"><span class="header-section-number">2.1</span> Output dimensions, padding, and stride</h2>
-<p>For an input height <span class="math inline">\(H\)</span>, filter height <span class="math inline">\(F\)</span>, padding <span class="math inline">\(P\)</span>, and stride <span class="math inline">\(S\)</span>, the output height is</p>
+<p>where input values outside the image are zero. The output is <span class="math inline">\(Y_{i,j,m}=g(Z_{i,j,m})\)</span>, often with <span class="math inline">\(g\)</span> equal to ReLU.</p>
+<p>The computation at each location is a dot product between a flattened local patch and a flattened filter. The same filter weights are reused at every location: this is <strong>weight sharing</strong>. Each filter detects the same local pattern wherever it appears. Sharing reduces parameters compared with learning separate weights for every location and matches the idea that an edge or texture remains meaningful when shifted.</p>
+<p>Each filter produces one feature map. With <span class="math inline">\(M\)</span> filters, there are <span class="math inline">\(M\)</span> output maps, so output depth is <span class="math inline">\(M\)</span>. A layer has</p>
 <p><span class="math display">\[
-H_{\mathrm{out}}
-=
-\left\lfloor\frac{H+2P-F}{S}\right\rfloor+1.
+M(F_hF_wC+1)
 \]</span></p>
-<p>There is an analogous expression for width. The floor accounts for the fact that the filter advances in whole stride steps. If the numerator is divisible by <span class="math inline">\(S\)</span>, the filter lands exactly at the final position; otherwise the last partial step is not used.</p>
-<p>With a <span class="math inline">\(6\times6\)</span> input and a <span class="math inline">\(3\times3\)</span> filter, stride 1, and no padding, the output is <span class="math inline">\(4\times4\)</span>. The lecture’s vertical-edge filter is</p>
+<p>trainable weights and biases: each filter has <span class="math inline">\(F_hF_wC\)</span> weights and one bias. The number of spatial positions does not add parameters because the filter is shared. ReLU changes values but not dimensions.</p>
+<p>The number of multiply-and-accumulate operations in the convolution is approximately</p>
+<p><span class="math display">\[
+H_{\mathrm{out}}W_{\mathrm{out}}M F_hF_wC.
+\]</span></p>
+<p>This counts one filter dot product at every output location. It explains why spatial resolution, number of filters, filter area, and channel depth all affect computation even though spatial positions do not add trainable parameters.</p>
+<div id="fig-cnn-vertical-edge" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The filter compares the left and right sides of each 3 by 3 patch and responds to the vertical transition.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-vertical-edge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/cnn-vertical-edge-example.png" class="img-fluid figure-img" data-fig-cap="The filter compares the left and right sides of each 3 by 3 patch and responds to the vertical transition.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-vertical-edge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: A hand-checkable example applies a vertical-edge filter to a 6 by 6 intensity grid.
+</figcaption>
+</figure>
+</div>
+<p>The image has three columns of intensity 10 followed by three columns of intensity 0. The filter is</p>
 <p><span class="math display">\[
 K=
 \begin{bmatrix}
@@ -829,153 +815,274 @@ K=
 1&amp;0&amp;-1
 \end{bmatrix}.
 \]</span></p>
-<p>It compares the left and right sides of each local patch. Under the slides’ illustrative block pattern, one output row is <span class="math inline">\((0,30,30,0)\)</span>: the filter responds where the patch contains a left-right intensity change and gives zero where the two sides match.</p>
-<p><strong>Padding</strong> adds a border, usually of zeros. The slides pad a <span class="math inline">\(6\times6\)</span> input with one zero row and column on each side to obtain <span class="math inline">\(8\times8\)</span>; applying a <span class="math inline">\(3\times3\)</span> filter at stride 1 then gives a <span class="math inline">\(6\times6\)</span> output. With odd-sized square filters, padding <span class="math inline">\(P=(F-1)/2\)</span> preserves height and width at stride 1. This is commonly called same padding. With no padding, the operation is valid convolution and the spatial dimensions shrink.</p>
-<p><strong>Stride</strong> is the number of cells by which the filter moves at each step. For a <span class="math inline">\(7\times7\)</span> input, a <span class="math inline">\(3\times3\)</span> filter, no padding, and stride 2, the output is <span class="math inline">\(3\times3\)</span>:</p>
+<p>With stride 1 and no padding, a <span class="math inline">\(3\times3\)</span> filter on a <span class="math inline">\(6\times6\)</span> input has a <span class="math inline">\(4\times4\)</span> output. For the first patch, each row is <span class="math inline">\((10,10,10)\)</span>, so left minus right is <span class="math inline">\(10-10=0\)</span>. For the second patch, each row is <span class="math inline">\((10,10,0)\)</span> and contributes <span class="math inline">\(10-0=10\)</span>; three rows give 30. The third patch contributes another 30, and the final all-zero patch contributes 0. Every output row is therefore</p>
 <p><span class="math display">\[
-\left\lfloor\frac{7-3}{2}\right\rfloor+1=3.
+(0,\ 30,\ 30,\ 0).
 \]</span></p>
-<p>Larger strides downsample the feature map because fewer filter positions are evaluated.</p>
+<p>The result is high in the two columns whose receptive fields overlap the intensity transition. The filter is not identifying an object by itself; it responds to a local pattern that later layers can combine with other features.</p>
+<section id="output-size-padding-and-stride" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="output-size-padding-and-stride"><span class="header-section-number">2.1</span> Output size, padding, and stride</h2>
+<p>For input height <span class="math inline">\(H\)</span>, filter height <span class="math inline">\(F\)</span>, padding <span class="math inline">\(P\)</span> on each side, and stride <span class="math inline">\(S\)</span>, the output height is</p>
+<p><span class="math display">\[
+H_{\mathrm{out}}
+=
+\left\lfloor
+\frac{H+2P-F}{S}
+\right\rfloor+1.
+\]</span></p>
+<p>There is an analogous expression for width. The filter must fit inside the padded input at each location. The floor accounts for whole stride steps: if another step would extend beyond the input, that partial step is not included.</p>
+<p>With a <span class="math inline">\(6\times6\)</span> input, <span class="math inline">\(3\times3\)</span> filter, stride 1, and no padding, <span class="math inline">\(H_{\mathrm{out}}=\lfloor(6-3)/1\rfloor+1=4\)</span>, so the output is <span class="math inline">\(4\times4\)</span>. <strong>Valid</strong> convolution means no padding, so the output shrinks.</p>
+<p><strong>Padding</strong> adds a border, usually zeros. Padding a <span class="math inline">\(6\times6\)</span> input by one cell on all sides gives an <span class="math inline">\(8\times8\)</span> padded input. A <span class="math inline">\(3\times3\)</span> filter at stride 1 then gives <span class="math inline">\(\lfloor(8-3)/1\rfloor+1=6\)</span>, preserving the original spatial dimensions. For an odd square filter of size <span class="math inline">\(F\)</span>, setting <span class="math inline">\(P=(F-1)/2\)</span> preserves dimensions at stride 1; this is commonly called <strong>same padding</strong>.</p>
+<p><strong>Stride</strong> is how many cells the filter moves between positions. For a <span class="math inline">\(7\times7\)</span> input, <span class="math inline">\(3\times3\)</span> filter, no padding, and stride 2, the output is <span class="math inline">\(\lfloor(7-3)/2\rfloor+1=3\)</span>, or <span class="math inline">\(3\times3\)</span>. Larger stride samples fewer locations and downsamples the feature map.</p>
 </section>
-<section id="colour-channels-and-output-depth" class="level2" data-number="2.2">
-<h2 data-number="2.2" class="anchored" data-anchor-id="colour-channels-and-output-depth"><span class="header-section-number">2.2</span> Colour channels and output depth</h2>
-<p>A filter on an RGB image spans the red, green, and blue channels. For an input of size <span class="math inline">\(6\times6\times3\)</span>, a <span class="math inline">\(3\times3\times3\)</span> filter at stride 1 and no padding produces a <span class="math inline">\(4\times4\)</span> feature map. Two filters produce an output volume of <span class="math inline">\(4\times4\times2\)</span>.</p>
-<p>The depth of a filter is the input depth, not the number of output channels. Each complete filter has shape <span class="math inline">\(F_h\times F_w\times C\)</span> and produces one map. With <span class="math inline">\(M\)</span> filters, the output depth is <span class="math inline">\(M\)</span>. A ReLU applied elementwise changes values but not the volume’s dimensions.</p>
+<section id="rgb-inputs-and-filter-depth" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="rgb-inputs-and-filter-depth"><span class="header-section-number">2.2</span> RGB inputs and filter depth</h2>
+<p>An RGB filter spans all three colour channels. For a <span class="math inline">\(6\times6\times3\)</span> input and a <span class="math inline">\(3\times3\times3\)</span> filter at stride 1 without padding, one filter produces <span class="math inline">\(4\times4\times1\)</span>. Two filters produce <span class="math inline">\(4\times4\times2\)</span>. Filter depth equals input depth; number of filters determines output depth.</p>
+<div id="fig-cnn-rgb-filter" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="A 3 by 3 by 3 filter spans the full RGB depth and produces one output at each valid location.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-rgb-filter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/cnn-rgb-filter.png" class="img-fluid figure-img" data-fig-cap="A 3 by 3 by 3 filter spans the full RGB depth and produces one output at each valid location.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-rgb-filter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: A three-channel filter combines red, green, and blue values at each spatial location to produce one feature-map value.
+</figcaption>
+</figure>
+</div>
+<p>The convolution sums across spatial coordinates and channels. One output value is not a separate response for red, green, and blue; it combines all channels according to the learned weights. Several filters learn several different combinations.</p>
 </section>
 </section>
 <section id="pooling-and-feature-hierarchies" class="level1" data-number="3">
 <h1 data-number="3"><span class="header-section-number">3</span> Pooling and feature hierarchies</h1>
-<p>Max pooling downsamples a feature map by taking the maximum value in each local region. In the lecture’s <span class="math inline">\(4\times4\)</span> example, non-overlapping <span class="math inline">\(2\times2\)</span> windows with stride 2 produce</p>
+<p>A pooling layer reduces spatial dimensions by summarising each local region. In the lecture’s <strong>max pooling</strong> example, a <span class="math inline">\(2\times2\)</span> window with stride 2 takes the maximum of each non-overlapping block:</p>
 <p><span class="math display">\[
+\begin{bmatrix}
+1&amp;3&amp;2&amp;1\\
+2&amp;9&amp;1&amp;1\\
+1&amp;3&amp;2&amp;3\\
+5&amp;6&amp;1&amp;2
+\end{bmatrix}
+\longmapsto
 \begin{bmatrix}
 9&amp;2\\
 6&amp;3
 \end{bmatrix}.
 \]</span></p>
-<p>Pooling is applied independently to each channel, so it reduces height and width while leaving channel depth unchanged. It has no trainable weights. Max pooling retains a strong activation while reducing spatial resolution and computation. Small changes in the exact location of a feature may leave the pooled maximum unchanged, giving a limited form of translation tolerance; it does not make the entire network invariant to all image transformations.</p>
-<p>A convolutional network typically reduces spatial dimensions through strides or pooling while building more feature channels. Early layers can respond to simple local patterns; later layers combine them into more complex patterns. This creates a feature hierarchy. Spatial resolution should not be reduced carelessly, because localization tasks need information about where objects occur.</p>
+<p>For the upper-left block, the maximum of <span class="math inline">\(1,3,2,9\)</span> is 9; the other blocks give 2, 6, and 3. The output retains strong activations while halving height and width in this example.</p>
+<div id="fig-cnn-max-pooling" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The four coloured input blocks map to the four maxima in the smaller output.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-max-pooling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/cnn-max-pooling.png" class="img-fluid figure-img" data-fig-cap="The four coloured input blocks map to the four maxima in the smaller output.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-max-pooling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Max pooling keeps the maximum in each 2 by 2 block with stride 2.
+</figcaption>
+</figure>
+</div>
+<p>Pooling has no learned weights or biases. With several channels, it is applied independently to each channel, reducing height and width but keeping depth. Max pooling can make the representation less sensitive to small shifts: a strong response can move within a pooling window while the maximum remains the same. The trade-off is reduced exact location information.</p>
+<p>CNNs commonly alternate convolutions and non-linearities with pooling or strided downsampling. Spatial width and height tend to shrink, while the number of feature channels can increase. Early layers can respond to edges or textures; later layers combine those responses into more complex patterns. This is a hierarchy of learned representations <span class="citation" data-cites="Aggarwal2023">(<a href="#ref-Aggarwal2023" role="doc-biblioref">Aggarwal 2023, 305–56</a>)</span>.</p>
 </section>
-<section id="backpropagation-through-a-convolution" class="level1" data-number="4">
-<h1 data-number="4"><span class="header-section-number">4</span> Backpropagation through a convolution</h1>
-<p>A convolutional network is trained using a loss and backpropagation, as in the previous lecture. The difference is that one filter parameter is reused at many positions. Consequently, its gradient is the sum of the contributions from all positions where that parameter was used. This is how the shared filter is updated from evidence across the image. The layer’s forward computation is still a sequence of weighted sums, biases, and nonlinearities, so the chain rule applies to it.</p>
+<section id="alexnet-a-landmark-convolutional-network" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> AlexNet: a landmark convolutional network</h1>
+<p>The lecture presents AlexNet as a landmark model for the 2012 ILSVRC result. It receives a <span class="math inline">\(227\times227\)</span> image and uses five convolutional layers: early filters include <span class="math inline">\(11\times11\)</span> and <span class="math inline">\(5\times5\)</span> filters, followed by three <span class="math inline">\(3\times3\)</span> convolutional layers. ReLU activations and max-pooling reduce and transform spatial maps. The final representation feeds two 4,096-unit fully connected layers with dropout, then an output layer with one score per class and softmax.</p>
+<div id="fig-cnn-alexnet" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="AlexNet turns spatial feature maps into a high-level representation and then class scores.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-alexnet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/cnn-alexnet-architecture.png" class="img-fluid figure-img" data-fig-cap="AlexNet turns spatial feature maps into a high-level representation and then class scores.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-alexnet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: AlexNet applies convolution and pooling stages before fully connected layers and class probabilities.
+</figcaption>
+</figure>
+</div>
+<p>The architecture illustrates local shared filters, decreasing spatial resolution, repeated non-linear transformations, dense classification layers, and dropout in the large fully connected part. The lecture reports ablations in which removing the seventh fully connected layer reduces parameters by about 16 million and decreases accuracy by about 1.1%; removing both fully connected layers 6 and 7 reduces parameters by about 50 million and decreases accuracy by about 5.7%; removing convolutional layers 3 and 4 reduces parameters by about one million and decreases accuracy by about 3.0%. Parameter count and predictive contribution are not distributed uniformly: convolutional layers have relatively few parameters but can still be important.</p>
+<p>The learned-filter and activation examples show what individual units respond to. Such visualisations help interpret a trained model but should not be confused with a complete human-readable explanation of a network’s decision.</p>
 </section>
-<section id="the-alexnet-case-study" class="level1" data-number="5">
-<h1 data-number="5"><span class="header-section-number">5</span> The AlexNet case study</h1>
-<p>The lecture uses AlexNet to illustrate an image-classification architecture and the role of dense layers. Its diagram starts with a <span class="math inline">\(227\times227\)</span> image, then uses convolution filters of sizes <span class="math inline">\(11\times11\)</span>, <span class="math inline">\(5\times5\)</span>, and three successive <span class="math inline">\(3\times3\)</span> filters. Convolutional blocks include ReLU and max-pooling. The final part contains fully connected layers with 4,096 units, dropout, and an <span class="math inline">\(N\)</span>-class softmax output.</p>
-<p>The slides compare ablations that remove layers:</p>
+<section id="transfer-learning" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Transfer learning</h1>
+<p>A network trained on a large image collection has already learned filters and intermediate representations that may be useful for another image task. <strong>Transfer learning</strong> starts from those learned parameters instead of training every weight from random initialisation.</p>
+<div id="fig-cnn-transfer" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The two strategies differ in whether pretrained feature layers are allowed to change.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-transfer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/cnn-transfer-learning-finetune.png" class="img-fluid figure-img" data-fig-cap="The two strategies differ in whether pretrained feature layers are allowed to change.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-transfer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Fine-tuning updates pretrained layers, while feature extraction keeps them fixed and trains a new classifier.
+</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>Fine-tuning:</strong> initialise from the pretrained network and continue updating some or all of its weights using examples from the target task. The new data can adapt both output layers and the representation.</li>
+<li><strong>Feature extraction:</strong> keep pretrained layers fixed, compute their representations for new examples, and train a new classifier on top. This uses fewer trainable parameters and can help when the target dataset is small.</li>
+</ul>
+<p>The choice depends on the relation between the source and target tasks and the amount of labelled target data. If tasks are related, early visual features may transfer well. If the domain is quite different and enough examples are available, updating deeper layers can make the representation more suitable. The key distinction is whether pretrained layers are allowed to change.</p>
+</section>
+<section id="vgg-depth-from-small-filters" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> VGG: depth from small filters</h1>
+<p>VGG-16 uses repeated <span class="math inline">\(3\times3\)</span> convolutions, with max-pooling between groups. The lecture reports a 7.3% ImageNet error rate, compared with 18.2% for AlexNet. The diagram shows groups of small-filter convolutions with channel counts increasing from 64 to 128, then 256 and 512; fully connected layers follow the convolutional feature extractor.</p>
+<div id="fig-cnn-vgg" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="VGG obtains a broad receptive field by stacking small convolutions and periodically pooling.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-vgg-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/cnn-vgg-receptive-field.png" class="img-fluid figure-img" data-fig-cap="VGG obtains a broad receptive field by stacking small convolutions and periodically pooling.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-vgg-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: VGG16 uses repeated 3 by 3 convolutions and pooling stages before its classifier.
+</figcaption>
+</figure>
+</div>
+<p>Three consecutive <span class="math inline">\(3\times3\)</span> convolutions with stride 1 let an output depend on a <span class="math inline">\(7\times7\)</span> region of the original input. The receptive field grows from 3 to 5 to 7 cells because each layer adds two cells of context. Ignoring channels, one <span class="math inline">\(7\times7\)</span> filter has 49 spatial weights per input-output channel pair; three <span class="math inline">\(3\times3\)</span> layers have <span class="math inline">\(3\cdot9=27\)</span>. The stack also applies three non-linear transformations instead of one. Small filters therefore increase non-linear steps while using fewer spatial weights in this comparison.</p>
+<p>VGG-16 has 13 convolutional layers arranged as five blocks, followed by two 4,096-unit fully connected layers and a class-output layer:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 27%">
-<col style="width: 36%">
-<col style="width: 36%">
+<col style="width: 21%">
+<col style="width: 28%">
+<col style="width: 28%">
+<col style="width: 21%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>Change in the illustrated AlexNet</th>
-<th style="text-align: right;">Reported performance decrease</th>
-<th style="text-align: right;">Parameters removed</th>
+<th>Convolutional block</th>
+<th style="text-align: right;">Number of <span class="math inline">\(3\times3\)</span> convolutions</th>
+<th style="text-align: right;">Filters per convolution</th>
+<th>Followed by</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Remove fully connected layer 7</td>
-<td style="text-align: right;">1.1%</td>
-<td style="text-align: right;">16 million</td>
+<td>1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">64</td>
+<td><span class="math inline">\(2\times2\)</span> max pooling, stride 2</td>
 </tr>
 <tr class="even">
-<td>Remove both fully connected layers 6 and 7</td>
-<td style="text-align: right;">5.7%</td>
-<td style="text-align: right;">50 million</td>
+<td>2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">128</td>
+<td><span class="math inline">\(2\times2\)</span> max pooling, stride 2</td>
 </tr>
 <tr class="odd">
-<td>Remove convolutional layers 3 and 4</td>
-<td style="text-align: right;">3.0%</td>
-<td style="text-align: right;">1 million</td>
+<td>3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">256</td>
+<td><span class="math inline">\(2\times2\)</span> max pooling, stride 2</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">512</td>
+<td><span class="math inline">\(2\times2\)</span> max pooling, stride 2</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">512</td>
+<td><span class="math inline">\(2\times2\)</span> max pooling, stride 2</td>
 </tr>
 </tbody>
 </table>
-<p>These comparisons illustrate a practical trade-off: the dense layers account for many parameters, so removing them can greatly reduce model size, while also reducing the reported performance. The lecture also shows visualisations of learned filters and of image regions that produce strong activations. Such views help interpret what features a trained network responds to, although they do not by themselves prove that the network reasons in a human-like way.</p>
+<p>VGG uses padding 1 and stride 1 to preserve spatial size within a block. Pooling halves dimensions between blocks. The number of filters increases after pooling, trading spatial resolution for richer channel representations. The 13 convolutional layers plus three classifier layers give the name VGG-16.</p>
+<p>The lecture lists training settings: batch size 256; weight decay <span class="math inline">\(\lambda=5\cdot10^{-4}\)</span>; dropout on the first two fully connected layers; initial learning rate <span class="math inline">\(\eta_0=10^{-2}\)</span>; and reductions by a factor of 10 when validation accuracy stops improving, repeated three times.</p>
+<div id="fig-cnn-vgg-training" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The momentum entry is printed as 0.9−4 and is ambiguous; other displayed training settings are listed in the text.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-vgg-training-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/cnn-vgg-training-settings.png" class="img-fluid figure-img" data-fig-cap="The momentum entry is printed as 0.9−4 and is ambiguous; other displayed training settings are listed in the text.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-vgg-training-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: The VGG16 training slide lists its batch size, momentum, weight decay, dropout, and learning-rate schedule.
+</figcaption>
+</figure>
+</div>
+<p>The same slide prints the momentum entry as “0.9−4.” Its intended mathematical notation is ambiguous, so this chapter preserves the displayed value rather than treating it as a definite momentum setting.</p>
 </section>
-<section id="transfer-learning" class="level1" data-number="6">
-<h1 data-number="6"><span class="header-section-number">6</span> Transfer learning</h1>
-<p>The lecture considers a source dataset <span class="math inline">\(S\)</span> with many labelled examples and a target dataset <span class="math inline">\(T\)</span> with fewer labelled examples. A network trained on <span class="math inline">\(S\)</span> has learned weights that may provide useful visual features for <span class="math inline">\(T\)</span>. Two strategies are shown:</p>
+<section id="residual-networks" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Residual networks</h1>
+<p>A very deep ordinary network composes many transformations. The lecture introduces <strong>residual networks (ResNets)</strong>, which add a shortcut or skip connection around a block. If the main path maps activation <span class="math inline">\(a^{[l]}\)</span> through two layers to <span class="math inline">\(z^{[l+2]}\)</span>, the residual block adds the original activation before the final non-linearity:</p>
+<p><span class="math display">\[
+a^{[l+2]}=g\left(z^{[l+2]}+a^{[l]}\right).
+\]</span></p>
+<p>Writing <span class="math inline">\(F\)</span> for the two-layer transformation on the main path gives</p>
+<p><span class="math display">\[
+a^{[l+2]}=g\left(F(a^{[l]})+a^{[l]}\right).
+\]</span></p>
+<div id="fig-cnn-residual" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The skip connection lets the block combine its learned transformation with the incoming activation.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-residual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/cnn-residual-block.png" class="img-fluid figure-img" data-fig-cap="The skip connection lets the block combine its learned transformation with the incoming activation.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-residual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: A residual block adds the input activation along a shortcut to the main-path output.
+</figcaption>
+</figure>
+</div>
+<p>The shortcut addition requires equal dimensions. When the main path changes channels or spatial dimensions, the slide introduces a projection matrix <span class="math inline">\(W_s\)</span> on the skip path:</p>
+<p><span class="math display">\[
+a^{[l+2]}=g\left(z^{[l+2]}+W_s a^{[l]}\right).
+\]</span></p>
+<p>The projection adjusts the skip activation so it can be added. If dimensions already match, an identity shortcut can be used.</p>
+<p>The residual form lets a block preserve its input while learning an adjustment. It also provides gradients a shorter route through the network, which can make very deep models easier to train. The lecture uses an ensemble metaphor: because blocks can be bypassed along shortcut paths, a deep residual network can be viewed informally as combining paths of different effective depths. This is an intuition, not a claim that training produces separate independent networks. The lecture names Inception-ResNet v2 as an architecture combining these ideas but does not develop its details.</p>
+</section>
+<section id="the-1times1-convolution-as-a-channel-transformation" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> The <span class="math inline">\(1\times1\)</span> convolution as a channel transformation</h1>
+<p>A <span class="math inline">\(1\times1\)</span> convolution has no spatial extent beyond one pixel, but spans every input channel. At each location it forms a learned linear combination of that pixel’s channel values. With 192 input channels and 32 filters, it maps a 192-dimensional channel vector to a 32-dimensional vector independently at each spatial position. It changes depth and mixes channels without directly using neighbouring pixels.</p>
+<p>A <span class="math inline">\(1\times1\)</span> layer is also a <strong>bottleneck</strong> before an expensive spatial convolution. The lecture compares processing a <span class="math inline">\(28\times28\times192\)</span> input with 32 filters of size <span class="math inline">\(5\times5\)</span> against first reducing its depth to 16:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Operation</th>
+<th style="text-align: right;">Multiplications</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Direct <span class="math inline">\(5\times5\)</span>, 192 input channels, 32 output filters</td>
+<td style="text-align: right;"><span class="math inline">\(28\cdot28\cdot192\cdot25\cdot32=120{,}422{,}400\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(1\times1\)</span> reduction from 192 to 16 channels</td>
+<td style="text-align: right;"><span class="math inline">\(28\cdot28\cdot192\cdot16=2{,}408{,}448\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(5\times5\)</span> convolution from 16 to 32 channels</td>
+<td style="text-align: right;"><span class="math inline">\(28\cdot28\cdot16\cdot25\cdot32=10{,}035{,}200\)</span></td>
+</tr>
+<tr class="even">
+<td>Total with bottleneck</td>
+<td style="text-align: right;"><span class="math inline">\(12{,}443{,}648\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The direct layer needs about 120.4 million multiplications. The bottleneck version needs about 12.4 million, roughly 9.7 times fewer. The <span class="math inline">\(1\times1\)</span> layer adds computation but substantially reduces the channel depth seen by the expensive <span class="math inline">\(5\times5\)</span> operation. ReLU between convolutions adds non-linearity.</p>
+</section>
+<section id="inception-modules" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> Inception modules</h1>
+<p>An Inception module computes several transformations of the same input in parallel, then concatenates their outputs along the channel dimension. The lecture’s example starts with <span class="math inline">\(28\times28\times192\)</span> and uses four branches:</p>
 <ol type="1">
-<li><strong>Fine-tuning:</strong> use the source weights to initialise a network for the target task, then train some or all of its weights on target examples. When target data are very limited, one may update only later layers; with more target data, more convolutional layers can be fine-tuned.</li>
-<li><strong>Feature extraction:</strong> keep the pretrained convolutional layers fixed, compute their representations for the target examples, and train a new classifier on those representations.</li>
+<li>a direct <span class="math inline">\(1\times1\)</span> convolution with 64 filters, producing <span class="math inline">\(28\times28\times64\)</span>;</li>
+<li>a <span class="math inline">\(1\times1\)</span> bottleneck followed by a <span class="math inline">\(3\times3\)</span> convolution with 128 filters, producing <span class="math inline">\(28\times28\times128\)</span>;</li>
+<li>a <span class="math inline">\(1\times1\)</span> bottleneck followed by a <span class="math inline">\(5\times5\)</span> convolution with 32 filters, producing <span class="math inline">\(28\times28\times32\)</span>; and</li>
+<li>a <span class="math inline">\(3\times3\)</span> pooling branch followed by a <span class="math inline">\(1\times1\)</span> convolution with 32 filters, producing <span class="math inline">\(28\times28\times32\)</span>.</li>
 </ol>
-<p>The choice depends on the amount and similarity of target data and on the risk of fitting noise in a small dataset. Pretraining is a starting point, not a guarantee of good target performance.</p>
-</section>
-<section id="deeper-architectures-vgg" class="level1" data-number="7">
-<h1 data-number="7"><span class="header-section-number">7</span> Deeper architectures: VGG</h1>
-<p>The VGG family illustrates the use of small filters in deeper stacks. Three successive <span class="math inline">\(3\times3\)</span> convolutions with stride 1 have a <span class="math inline">\(7\times7\)</span> receptive field: each layer expands the region of the original input that can influence an output. In a simplified single-channel comparison, the three layers use <span class="math inline">\(3\cdot3\cdot3=27\)</span> spatial weights, compared with <span class="math inline">\(7\cdot7=49\)</span> for one <span class="math inline">\(7\times7\)</span> filter. The stack also applies more nonlinearities, which can build richer features.</p>
-<p>VGG commonly uses <span class="math inline">\(3\times3\)</span> filters with padding 1 and stride 1, so a convolution preserves each spatial dimension. A <span class="math inline">\(2\times2\)</span> max-pooling layer with stride 2 then halves height and width. The number of filters is often doubled after pooling, increasing depth as spatial resolution decreases. The course slides report a 7.3% ImageNet error figure for VGG16 and an 18.2% figure for AlexNet.</p>
-<p>The slide’s training-settings list gives batch size 256, weight decay <span class="math inline">\(\lambda=5\times10^{-4}\)</span>, dropout on the first two fully connected layers, initial learning rate <span class="math inline">\(\eta_0=10^{-2}\)</span>, and a tenfold learning-rate reduction when validation accuracy stops improving, repeated three times. Its momentum entry is printed as “<span class="math inline">\(0.9-4\)</span>”; the intended value is ambiguous in the supplied slide, so it is not silently interpreted here.</p>
-</section>
-<section id="residual-connections" class="level1" data-number="8">
-<h1 data-number="8"><span class="header-section-number">8</span> Residual connections</h1>
-<p>A very deep plain network requires gradients and useful signals to pass through many layers. A residual block adds a shortcut from its input to the output of a learned transformation:</p>
+<p>Padding and stride are chosen so branch spatial dimensions match. Concatenation preserves height and width and adds depths:</p>
 <p><span class="math display">\[
-a^{[l+1]}=g\left(F(a^{[l]})+a^{[l]}\right).
-\]</span></p>
-<p>Here <span class="math inline">\(F\)</span> denotes the computation in the block and <span class="math inline">\(g\)</span> is the activation. The block can learn a change to its input, rather than needing to construct an entirely new representation at every stage. This is the central residual or skip connection in ResNet.</p>
-<p>The addition requires the two terms to have the same dimensions. When the block changes the number of channels or spatial size, a projection such as <span class="math inline">\(W_s a^{[l]}\)</span> can transform the shortcut to match <span class="math inline">\(F(a^{[l]})\)</span>. The lecture also presents a residual network as an ensemble-like collection of shorter paths; this is an intuition for the many routes available through skip connections, not an assertion that the model is literally a conventional ensemble.</p>
-</section>
-<section id="convolutions-and-the-inception-module" class="level1" data-number="9">
-<h1 data-number="9"><span class="header-section-number">9</span> 1×1 convolutions and the Inception module</h1>
-<p>A <span class="math inline">\(1\times1\)</span> convolution combines channel values at each spatial position. With 192 input channels, each filter has <span class="math inline">\(1\times1\times192\)</span> weights. Multiple such filters can reduce or increase the channel depth while keeping height and width fixed. It therefore mixes channel information and can serve as a bottleneck before an expensive spatial convolution.</p>
-<p>The lecture’s cost example uses an input of <span class="math inline">\(28\times28\times192\)</span> and wants <span class="math inline">\(28\times28\times32\)</span> output channels using a <span class="math inline">\(5\times5\)</span> convolution. Without a bottleneck, the number of multiplications is approximately</p>
-<p><span class="math display">\[
-28\cdot28\cdot32\cdot5\cdot5\cdot192
+28\times28\times(64+128+32+32)
 =
-120{,}422{,}400
-\approx 120\text{ million}.
+28\times28\times256.
 \]</span></p>
-<p>First apply 16 filters of size <span class="math inline">\(1\times1\times192\)</span>:</p>
-<p><span class="math display">\[
-28\cdot28\cdot16\cdot192
-=
-2{,}408{,}448
-\approx 2.4\text{ million}.
-\]</span></p>
-<p>Then apply 32 filters of size <span class="math inline">\(5\times5\times16\)</span>:</p>
-<p><span class="math display">\[
-28\cdot28\cdot32\cdot5\cdot5\cdot16
-=
-10{,}035{,}200
-\approx 10.0\text{ million}.
-\]</span></p>
-<p>Together, the two stages use about 12.4 million multiplications, roughly 9.7 times fewer than the direct convolution. These are counts of multiply operations; they omit additions and other implementation costs. The gain comes from doing the costly <span class="math inline">\(5\times5\)</span> spatial filtering at depth 16 rather than depth 192.</p>
-<p>An Inception module runs several kinds of operations in parallel and concatenates their outputs along the channel dimension. The slide’s example begins with a <span class="math inline">\(28\times28\times192\)</span> activation and uses:</p>
-<ul>
-<li>a <span class="math inline">\(1\times1\)</span> convolution producing 64 channels;</li>
-<li>a <span class="math inline">\(1\times1\)</span> bottleneck followed by a <span class="math inline">\(3\times3\)</span> convolution producing 128 channels;</li>
-<li>a <span class="math inline">\(1\times1\)</span> bottleneck followed by a <span class="math inline">\(5\times5\)</span> convolution producing 32 channels; and</li>
-<li>a <span class="math inline">\(3\times3\)</span> max-pooling branch followed by a <span class="math inline">\(1\times1\)</span> convolution producing 32 channels.</li>
-</ul>
-<p>Padding keeps the branch outputs at <span class="math inline">\(28\times28\)</span>. Concatenating depths gives <span class="math inline">\(28\times28\times(64+128+32+32)=28\times28\times256\)</span>. The parallel paths capture patterns at different spatial scales, and the 1×1 bottlenecks control the computation cost of the larger filters.</p>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">flowchart LR
-  x["28 x 28 x 192 input"] --&gt; a["1x1 conv: 64 channels"]
-  x --&gt; b["1x1 bottleneck"] --&gt; c["3x3 conv: 128 channels"]
-  x --&gt; d["1x1 bottleneck"] --&gt; e["5x5 conv: 32 channels"]
-  x --&gt; f["3x3 max pool"] --&gt; g["1x1 conv: 32 channels"]
-  a --&gt; cat["Concatenate channels"]
-  c --&gt; cat
-  e --&gt; cat
-  g --&gt; cat
-  cat --&gt; y["28 x 28 x 256 output"]
-</pre>
+<div id="fig-cnn-inception" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The example concatenates branch depths 64, 128, 32, and 32 to produce 256 output channels.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-inception-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/cnn-inception-module.png" class="img-fluid figure-img" data-fig-cap="The example concatenates branch depths 64, 128, 32, and 32 to produce 256 output channels.">
 </div>
-<p></p><figcaption> The Inception module applies parallel branches and concatenates their channels.</figcaption> </figure><p></p>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-inception-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10: Parallel Inception branches use 1 by 1, 3 by 3, 5 by 5, and pooling operations before concatenation.
+</figcaption>
+</figure>
 </div>
-</div>
-</div>
-<p>The final slide names Inception-ResNet v2 as an architecture that combines the Inception and residual ideas. The lecture does not develop its detailed design. The textbook gives further explanation of the convolutional architectures and design choices used here <span class="citation" data-cites="Aggarwal2023">(<a href="#ref-Aggarwal2023" role="doc-biblioref">Aggarwal 2023, 305–56</a>)</span>.</p>
+<p>The parallel branches combine information from different receptive-field sizes. The <span class="math inline">\(1\times1\)</span> reductions control the cost of the <span class="math inline">\(3\times3\)</span> and <span class="math inline">\(5\times5\)</span> branches, while concatenation keeps different responses available to later layers. The module combines multiple scales without requiring every branch to operate at the full input depth.</p>
+<p>The lecture names GoogLeNet/Inception and Inception-ResNet v2 as examples built around these ideas. This chapter stays with the mechanisms covered in the lecture: local filters, weight sharing, pooling, residual addition, channel transformation, and parallel multi-scale branches. The textbook gives additional explanation of these same operations and architectures <span class="citation" data-cites="Aggarwal2023">(<a href="#ref-Aggarwal2023" role="doc-biblioref">Aggarwal 2023, 305–56</a>)</span>.</p>
 
 
 
