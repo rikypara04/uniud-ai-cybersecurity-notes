@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Neural Networks, Training, and Optimization – MSc Artificial Intelligence &amp; Cybersecurity</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-8b65b85e975d7f3f1568c6942320d45d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-fde9458ef0b1e16825af5fd4e348d8e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-8b65b85e975d7f3f1568c6942320d45d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">MSc Artificial Intelligence &amp; Cybersecurity</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../04-deep-learning/index.html">Deep Learning</a></li><li class="breadcrumb-item"><a href="../../04-deep-learning/notes/02-neural-networks-training-and-optimization.html">Neural Networks, Training, and Optimization</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Complexity and Information Theory</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/01-introduction-to-information-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Information Theory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/02-information-probability-and-random-variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Information, Probability, and Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/03-properties-of-entropy-and-conditional-entropy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Properties of Entropy and Conditional Entropy</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/04-mutual-information-relative-entropy-and-source-coding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mutual Information, Relative Entropy, and Source Coding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/05-prefix-codes-and-kraft-mcmillan-inequality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefix Codes and the Kraft-McMillan Inequality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/06-shannon-codes-huffman-codes-and-asymptotic-optimality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Shannon Codes, Huffman Codes, and Asymptotic Optimality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/07-lz77-and-kolmogorov-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">LZ77 Compression and Kolmogorov Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/08-kolmogorov-complexity-and-entropy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kolmogorov Complexity and Its Relation to Entropy</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/09-computational-complexity-models-and-cost-criteria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Computational Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/10-operational-semantics-time-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Operational Semantics and Time Complexity of Turing Machines</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/11-multitape-simulation-time-speedup.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Multitape Simulation, Time Complexity, and Linear Speed-Up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/12-time-and-space-complexity-classes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Time and Space Complexity Classes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/13-random-access-machines-and-nondeterministic-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Random-Access Machines and Nondeterministic Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/14-reachability-proper-functions-and-complements.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reachability, Proper Complexity Bounds, and Complements</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/15-deterministic-time-hierarchy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Deterministic Time Hierarchy Theorem</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/16-gap-theorem-and-time-space-relationships.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Gap Theorem and Relationships Between Time and Space Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/17-reachability-and-space-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reachability Methods and Space Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/18-reductions-and-completeness.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Space Complementation, Reductions, and Completeness</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/19-reachability-2-sat-and-nl-completeness.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reachability, 2-SAT, and NL-Completeness</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Automated Reasoning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/01-introduction-to-automated-reasoning-and-constraint-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Automated Reasoning and Constraint Programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/02-sat-encodings-and-dpll.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SAT Encodings and DPLL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Constraint Propagation and Local Consistency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/04-bounds-hyper-arc-and-path-consistency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bounds, Hyper-Arc, and Path Consistency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/05-minizinc-search-annotations-and-modeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MiniZinc Search Annotations and Constraint Modelling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/06-minizinc-modeling-examples-and-exercises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MiniZinc Modelling through Classical Constraint Problems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/07-scheduling-hamming-codes-and-timetabling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scheduling Models, Hamming Codes, and Timetabling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/08-constraint-optimization-local-search-and-bioinformatics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Constraint Optimization, Large Neighbourhood Search, and Bioinformatics Models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/09-global-constraints-matching-and-cumulative-scheduling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Global Constraints, Matching-Based Filtering, and Cumulative Scheduling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/10-syntax-and-definite-clause-programs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Syntax of Logic Programming and Definite-Clause Programs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/11-semantics-of-logic-programs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Semantics of Logic Programs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/12-unification-sld-resolution-and-computability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Unification, SLD Resolution, and the Limits of Computation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bottom-Up Semantics and Fixpoint Computation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/14-negation-program-completion-stable-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Negation, Program Completion, and Stable Models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/15-stable-models-and-answer-set-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stable Models and Answer Set Programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/16-asp-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ASP Programming: Syntactic Extensions and Modelling Examples</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Foundations of Cybersecurity and Ethics</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/01-introduction-to-formal-verification-and-logic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Formal Verification and Logic</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/02-classical-logics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Classical Logics: Propositional Logic, QBF, and First-Order Logic</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/03-games-in-logic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Games in Logic and First-Order Definability</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/04-learning-automata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Learning Automata and Sequential Transducers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/05-uppaal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Modelling and Verification in UPPAAL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/06-symbolic-verification-with-tamarin.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Symbolic Verification of Security Protocols with Tamarin</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Module 2</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-2/notes/01-preliminaries-on-automata-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preliminaries on Automata Theory: Finite Words and Finite-State Automata</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-2/notes/02-nondeterministic-automata-epsilon-transitions-and-regular-expressions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Nondeterministic Automata, Epsilon Transitions, and Regular Expressions</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Deep Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/notes/01-introduction-to-deep-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Deep Learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/notes/02-neural-networks-training-and-optimization.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Neural Networks, Training, and Optimization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/notes/03-convolutional-neural-networks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Convolutional Neural Networks for Visual Recognition</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#from-a-perceptron-to-a-neural-network" id="toc-from-a-perceptron-to-a-neural-network" class="nav-link active" data-scroll-target="#from-a-perceptron-to-a-neural-network"><span class="header-section-number">1</span> From a perceptron to a neural network</a>
+  <ul class="collapse">
+  <li><a href="#the-and-gate" id="toc-the-and-gate" class="nav-link" data-scroll-target="#the-and-gate"><span class="header-section-number">1.1</span> The AND gate</a></li>
+  </ul></li>
+  <li><a href="#layers-and-forward-propagation" id="toc-layers-and-forward-propagation" class="nav-link" data-scroll-target="#layers-and-forward-propagation"><span class="header-section-number">2</span> Layers and forward propagation</a></li>
+  <li><a href="#activation-functions-and-nonlinear-models" id="toc-activation-functions-and-nonlinear-models" class="nav-link" data-scroll-target="#activation-functions-and-nonlinear-models"><span class="header-section-number">3</span> Activation functions and nonlinear models</a></li>
+  <li><a href="#shallow-and-deep-networks" id="toc-shallow-and-deep-networks" class="nav-link" data-scroll-target="#shallow-and-deep-networks"><span class="header-section-number">4</span> Shallow and deep networks</a></li>
+  <li><a href="#training-examples-predictions-and-loss" id="toc-training-examples-predictions-and-loss" class="nav-link" data-scroll-target="#training-examples-predictions-and-loss"><span class="header-section-number">5</span> Training examples, predictions, and loss</a>
+  <ul class="collapse">
+  <li><a href="#binary-classification-and-regression-losses" id="toc-binary-classification-and-regression-losses" class="nav-link" data-scroll-target="#binary-classification-and-regression-losses"><span class="header-section-number">5.1</span> Binary classification and regression losses</a></li>
+  <li><a href="#gradient-descent" id="toc-gradient-descent" class="nav-link" data-scroll-target="#gradient-descent"><span class="header-section-number">5.2</span> Gradient descent</a></li>
+  </ul></li>
+  <li><a href="#backpropagation" id="toc-backpropagation" class="nav-link" data-scroll-target="#backpropagation"><span class="header-section-number">6</span> Backpropagation</a></li>
+  <li><a href="#initialisation-and-hyperparameters" id="toc-initialisation-and-hyperparameters" class="nav-link" data-scroll-target="#initialisation-and-hyperparameters"><span class="header-section-number">7</span> Initialisation and hyperparameters</a></li>
+  <li><a href="#multiclass-classification-and-softmax" id="toc-multiclass-classification-and-softmax" class="nav-link" data-scroll-target="#multiclass-classification-and-softmax"><span class="header-section-number">8</span> Multiclass classification and softmax</a></li>
+  <li><a href="#pairwise-ranking-loss" id="toc-pairwise-ranking-loss" class="nav-link" data-scroll-target="#pairwise-ranking-loss"><span class="header-section-number">9</span> Pairwise ranking loss</a></li>
+  <li><a href="#fitting-models-and-the-shape-of-the-objective" id="toc-fitting-models-and-the-shape-of-the-objective" class="nav-link" data-scroll-target="#fitting-models-and-the-shape-of-the-objective"><span class="header-section-number">10</span> Fitting models and the shape of the objective</a></li>
+  <li><a href="#mini-batches-epochs-and-learning-rate-schedules" id="toc-mini-batches-epochs-and-learning-rate-schedules" class="nav-link" data-scroll-target="#mini-batches-epochs-and-learning-rate-schedules"><span class="header-section-number">11</span> Mini-batches, epochs, and learning-rate schedules</a></li>
+  <li><a href="#exponential-moving-averages-and-momentum" id="toc-exponential-moving-averages-and-momentum" class="nav-link" data-scroll-target="#exponential-moving-averages-and-momentum"><span class="header-section-number">12</span> Exponential moving averages and momentum</a></li>
+  <li><a href="#rmsprop-and-adam" id="toc-rmsprop-and-adam" class="nav-link" data-scroll-target="#rmsprop-and-adam"><span class="header-section-number">13</span> RMSProp and Adam</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../04-deep-learning/index.html">Deep Learning</a></li><li class="breadcrumb-item"><a href="../../04-deep-learning/notes/02-neural-networks-training-and-optimization.html">Neural Networks, Training, and Optimization</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Neural Networks, Training, and Optimization</h1>
+<p class="subtitle lead">Lecture 2</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<style>
+.theorem-box {
+  border: 2px solid #b02a37;
+  border-left: 0.55rem solid #b02a37;
+  border-radius: 0.45rem;
+  padding: 1rem 1.15rem 0.85rem;
+  margin: 1.25rem 0;
+  background: rgba(176, 42, 55, 0.07);
+}
+.theorem-box > :first-child { margin-top: 0; }
+.theorem-box > :last-child { margin-bottom: 0; }
+.theorem-title {
+  color: #b02a37;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+@media (prefers-color-scheme: dark) {
+  .theorem-box {
+    background: rgba(255, 107, 122, 0.10);
+    border-color: #ff6b7a;
+  }
+  .theorem-title { color: #ff8a96; }
+}
+</style>
+<section id="from-a-perceptron-to-a-neural-network" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> From a perceptron to a neural network</h1>
+<p>A neural unit first combines its inputs linearly and then applies an activation function. For an input vector <span class="math inline">\(x\in\mathbb{R}^{D}\)</span>, weights <span class="math inline">\(w\in\mathbb{R}^{D}\)</span>, bias <span class="math inline">\(b\in\mathbb{R}\)</span>, and activation <span class="math inline">\(g\)</span>, its pre-activation and output are</p>
+<p><span class="math display">\[
+z=w^\top x+b,
+\qquad
+h_{w,b}(x)=g(z).
+\]</span></p>
+<p>The dot product <span class="math inline">\(w^\top x\)</span> gives each input a learned influence; the bias shifts the response; and <span class="math inline">\(g\)</span> determines how the unit converts the resulting score into an activation. The lecture uses the sigmoid function for binary classification.</p>
+<section id="the-and-gate" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="the-and-gate"><span class="header-section-number">1.1</span> The AND gate</h2>
+<p>The AND example sets two weights to <span class="math inline">\(20\)</span> and the bias to <span class="math inline">\(-30\)</span>:</p>
+<p><span class="math display">\[
+h(x_1,x_2)=\sigma(-30+20x_1+20x_2),
+\qquad
+\sigma(z)=\frac{1}{1+e^{-z}}.
+\]</span></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;"><span class="math inline">\(x_1\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(x_2\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(z=-30+20x_1+20x_2\)</span></th>
+<th style="text-align: right;">Sigmoid output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-30</td>
+<td style="text-align: right;">approximately 0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">-10</td>
+<td style="text-align: right;">approximately 0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-10</td>
+<td style="text-align: right;">approximately 0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">approximately 1</td>
+</tr>
+</tbody>
+</table>
+<p>Thus the unit behaves like AND after thresholding its output. The large positive weights make the output rise sharply only when both inputs are 1. This is a soft approximation to a Boolean gate: the sigmoid returns values in <span class="math inline">\((0,1)\)</span>, not exactly Boolean values.</p>
+</section>
+</section>
+<section id="layers-and-forward-propagation" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Layers and forward propagation</h1>
+<p>A layer applies a matrix of weights, adds biases, and then applies an activation function componentwise. The professor’s notation uses square-bracketed layer indices. For layer <span class="math inline">\(j\)</span>,</p>
+<p><span class="math display">\[
+z^{[j]}=W^{[j]}a^{[j-1]}+b^{[j]},
+\qquad
+a^{[j]}=g^{[j]}(z^{[j]}),
+\]</span></p>
+<p>where <span class="math inline">\(a^{[0]}=x\)</span> is the input, <span class="math inline">\(z^{[j]}\)</span> is the vector of pre-activations, and <span class="math inline">\(a^{[j]}\)</span> is the vector of outputs (activations). The entries of <span class="math inline">\(W^{[j]}\)</span> and <span class="math inline">\(b^{[j]}\)</span> are trainable parameters.</p>
+<p>For the illustrated network, the input has three coordinates, the first hidden layer has four units, and the output has one unit. The dimensions are</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th style="text-align: right;">Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(x\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(3\times 1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(W^{[1]}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(4\times 3\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(b^{[1]},z^{[1]},a^{[1]}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(4\times 1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(W^{[2]}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1\times 4\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(b^{[2]},z^{[2]},a^{[2]}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1\times 1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The first matrix maps three input values to four hidden pre-activations. The second maps the four hidden activations to one output. Checking dimensions at each multiplication is a useful way to catch notation and implementation errors.</p>
+<p>A <strong>feed-forward</strong> network sends values from input through successive layers to output, with no cycle that sends a later activation back to an earlier one. A <strong>fully connected</strong> (or dense) layer connects each unit to every value in the preceding layer. The units between the input and output are hidden units. A network with one hidden layer is called shallow in the lecture; a network with more hidden layers is deep.</p>
+<p>The forward pass computes every <span class="math inline">\(z^{[j]}\)</span> and <span class="math inline">\(a^{[j]}\)</span> in order. The output may be interpreted as a probability. For a binary classifier, let <span class="math inline">\(\hat y=a^{[K]}\)</span> be the estimated probability that <span class="math inline">\(y=1\)</span>. The lecture’s threshold rule predicts class 1 if <span class="math inline">\(\hat y\geq 0.5\)</span> and class 0 otherwise.</p>
+</section>
+<section id="activation-functions-and-nonlinear-models" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Activation functions and nonlinear models</h1>
+<p>The activation function controls how a unit responds to its pre-activation. The lecture compares the following choices.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Definition</th>
+<th>Derivative or slope</th>
+<th>Lecture observation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sigmoid</td>
+<td><span class="math inline">\(\sigma(z)=1/(1+e^{-z})\)</span></td>
+<td><span class="math inline">\(\sigma(z)(1-\sigma(z))\)</span></td>
+<td>Smooth probability output; saturates for large positive or negative <span class="math inline">\(z\)</span>.</td>
+</tr>
+<tr class="even">
+<td>Tanh</td>
+<td><span class="math inline">\(\tanh(z)\)</span></td>
+<td><span class="math inline">\(1-\tanh^2(z)\)</span></td>
+<td>Zero-centred; the slides note it can perform better than sigmoid in hidden layers.</td>
+</tr>
+<tr class="odd">
+<td>ReLU</td>
+<td><span class="math inline">\(\max(0,z)\)</span></td>
+<td>0 for <span class="math inline">\(z&lt;0\)</span>, 1 for <span class="math inline">\(z&gt;0\)</span></td>
+<td>Simple and commonly used; the derivative at 0 is not defined, but implementations choose a convention there.</td>
+</tr>
+<tr class="even">
+<td>Leaky ReLU</td>
+<td><span class="math inline">\(z\)</span> for <span class="math inline">\(z\geq0\)</span>, <span class="math inline">\(az\)</span> for <span class="math inline">\(z&lt;0\)</span></td>
+<td>1 for <span class="math inline">\(z&gt;0\)</span>, <span class="math inline">\(a\)</span> for <span class="math inline">\(z&lt;0\)</span></td>
+<td>A small negative-side slope can keep negative inputs from receiving exactly zero gradient.</td>
+</tr>
+</tbody>
+</table>
+<p>For sigmoid, saturation means that its output is close to 0 or 1 and its derivative is close to zero. If many hidden layers pass gradients through saturated sigmoid units, the gradient can become very small, making learning slow. ReLU avoids saturation on the positive side, although a unit that remains on the negative side has zero gradient under the ordinary ReLU definition.</p>
+<p>The attendance example introduces two features: <span class="math inline">\(x_1\)</span>, the number of lectures attended, and <span class="math inline">\(x_2\)</span>, hours spent on laboratory activities. A single linear boundary might be too restrictive for the pass/fail pattern, whereas a hidden layer can combine several units to form a nonlinear boundary.</p>
+<p>Why is a nonlinear activation important? If every layer were affine, two layers would still be just one affine map:</p>
+<p><span class="math display">\[
+W^{[2]}(W^{[1]}x+b^{[1]})+b^{[2]}
+=
+(W^{[2]}W^{[1]})x+(W^{[2]}b^{[1]}+b^{[2]}).
+\]</span></p>
+<p>So stacking linear layers would not create a more expressive function class. Nonlinear hidden activations make the composition genuinely nonlinear. A linear output activation can still be appropriate for a regression target that is not restricted to the interval <span class="math inline">\((0,1)\)</span>.</p>
+</section>
+<section id="shallow-and-deep-networks" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Shallow and deep networks</h1>
+<p>A one-hidden-layer network with ReLU units can be written, for a scalar output, as a sum of weighted shifted ReLUs:</p>
+<p><span class="math display">\[
+f(x)=c+\sum_{j=1}^{D}v_j\max(0,w_j^\top x+b_j).
+\]</span></p>
+<p>Each ReLU changes slope across a hyperplane. In one input dimension, the resulting function is piecewise linear. The parameters choose one function from the family represented by the architecture; training searches for parameter values that fit the data. Evaluating a trained function on new inputs is inference.</p>
+<p>For a scalar input and output, three hidden ReLU units give 10 parameters: three input weights, three hidden biases, three output weights, and one output bias. The lecture also contrasts handwritten MNIST digits with simplified one-dimensional template patterns to illustrate fitting a model to examples.</p>
+<p>The lecture’s example compares a composition of two small networks with one wider hidden layer. Its drawing shows that composing two layers, each with three units, can produce at least nine linear regions using 20 parameters, while a single layer with six units uses 19 parameters and has at most seven regions in the displayed construction. The point is that composition can create more pieces without a proportional increase in the number of units. Linear regions are not themselves a measure of predictive accuracy; they illustrate representational capacity.</p>
+<p>The slides state the following one-dimensional region-count comparison for width <span class="math inline">\(D&gt;2\)</span> and <span class="math inline">\(K\)</span> hidden layers:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\text{shallow:}\quad &amp;D+1 \text{ regions with } 3D+1 \text{ parameters},\\
+\text{deep:}\quad &amp;(D+1)^K \text{ regions with } 3D+1+(K-1)D(D+1) \text{ parameters}.
+\end{aligned}
+\]</span></p>
+<p>The parameter counts include weights and biases under the slide’s one-input, one-output setup. For example, with <span class="math inline">\(D=10\)</span> and <span class="math inline">\(K=5\)</span>, the parameter expression gives</p>
+<p><span class="math display">\[
+3(10)+1+4(10)(11)=471.
+\]</span></p>
+<p>The region expression gives <span class="math inline">\(11^5=161{,}051\)</span>. The slide labels this value as 161,501; the displayed formula evaluates to 161,051, so the latter is the arithmetic result of the formula. A separate slide compares width 50 and a ten-dimensional input and reports 10,801 parameters and more than <span class="math inline">\(10^{40}\)</span> regions. Those labels concern a different input-dimensional setting and do not follow from the one-dimensional formula above; they are retained as the slide’s separate illustration rather than derived from that formula.</p>
+<p>A universal-approximation result explains why one hidden layer can already be expressive in principle. It does not say that the required network is small, that training will find the right parameters, or that it will generalize from finite data.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Universal approximation for one hidden layer
+</div>
+<p>For a continuous non-polynomial activation such as sigmoid or ReLU, a one-hidden-layer feed-forward network with sufficiently many hidden units can approximate any continuous function on a compact subset of <span class="math inline">\(\mathbb{R}^{D}\)</span> arbitrarily well, in the uniform sense <span class="citation" data-cites="Aggarwal2023">(<a href="#ref-Aggarwal2023" role="doc-biblioref">Aggarwal 2023, 73–113</a>)</span>.</p>
+</div>
+<p>Both shallow and deep networks can approximate broad classes of functions. The lecture’s comparison is about efficiency of representation: depth can exploit compositional structure and create many linear regions with relatively few parameters. Approximation capacity alone does not determine the quality of a trained model.</p>
+</section>
+<section id="training-examples-predictions-and-loss" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Training examples, predictions, and loss</h1>
+<p>A training set of <span class="math inline">\(m\)</span> examples is written</p>
+<p><span class="math display">\[
+\{(x^{(i)},y^{(i)})\}_{i=1}^{m},
+\]</span></p>
+<p>where <span class="math inline">\(x^{(i)}\)</span> is the <span class="math inline">\(i\)</span>-th input and <span class="math inline">\(y^{(i)}\)</span> its target. The superscript <span class="math inline">\((i)\)</span> indexes an example; it is not an exponent. A hypothesis parameterised by weights and biases produces a prediction <span class="math inline">\(\hat y^{(i)}\)</span>.</p>
+<p>A <strong>loss</strong> <span class="math inline">\(\mathcal{L}(\hat y,y)\)</span> measures the cost of one prediction. The empirical loss averages that cost over the observed training examples:</p>
+<p><span class="math display">\[
+J(W,b)=\frac{1}{m}\sum_{i=1}^{m}\mathcal{L}(\hat y^{(i)},y^{(i)}).
+\]</span></p>
+<p>The same quantity is also called the objective, cost function, or empirical risk in the slides. Training seeks weights <span class="math inline">\(W\)</span> and biases <span class="math inline">\(b\)</span> that make <span class="math inline">\(J\)</span> small. The average gives each training example equal weight in the objective.</p>
+<section id="binary-classification-and-regression-losses" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="binary-classification-and-regression-losses"><span class="header-section-number">5.1</span> Binary classification and regression losses</h2>
+<p>For binary classification, the network output <span class="math inline">\(a\)</span> is a probability in <span class="math inline">\((0,1)\)</span> and the target <span class="math inline">\(y\)</span> is 0 or 1. Binary cross-entropy is</p>
+<p><span class="math display">\[
+\mathcal{L}(a,y)=-y\log a-(1-y)\log(1-a).
+\]</span></p>
+<p>When <span class="math inline">\(y=1\)</span>, the loss is <span class="math inline">\(-\log a\)</span>: it is near zero when <span class="math inline">\(a\)</span> is near 1 and grows without bound as <span class="math inline">\(a\)</span> approaches 0. When <span class="math inline">\(y=0\)</span>, the loss is <span class="math inline">\(-\log(1-a)\)</span> and penalises probabilities near 1. Thus the loss strongly penalises a confident prediction of the wrong class.</p>
+<p>For regression, the mean squared error over the training set is</p>
+<p><span class="math display">\[
+J(W,b)=\frac{1}{m}\sum_{i=1}^{m}\left(\hat y^{(i)}-y^{(i)}\right)^2.
+\]</span></p>
+<p>A linear output is often used when the predicted quantity is continuous and need not lie between 0 and 1. The loss should match the interpretation of the output: a probability is not the same kind of prediction as an unrestricted real-valued quantity.</p>
+</section>
+<section id="gradient-descent" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="gradient-descent"><span class="header-section-number">5.2</span> Gradient descent</h2>
+<p>Let <span class="math inline">\(\theta\)</span> denote any scalar model parameter, such as one weight or bias, and let <span class="math inline">\(\alpha&gt;0\)</span> be the learning rate. Gradient descent updates all parameters using the slope of the objective:</p>
+<p><span class="math display">\[
+\theta_j \leftarrow \theta_j-\alpha\frac{\partial J}{\partial\theta_j}.
+\]</span></p>
+<p>The derivative tells how the objective changes locally when that parameter changes. If <span class="math inline">\(\partial J/\partial\theta_j\)</span> is positive, a small decrease in <span class="math inline">\(\theta_j\)</span> tends to decrease <span class="math inline">\(J\)</span>; if it is negative, a small increase tends to decrease <span class="math inline">\(J\)</span>. The factor <span class="math inline">\(\alpha\)</span> controls the step size. Parameters are updated simultaneously using the gradients at the current parameter values.</p>
+<p>For the lecture’s simple illustration, <span class="math inline">\(f(a)=a^2\)</span> has derivative <span class="math inline">\(f'(a)=2a\)</span>. At <span class="math inline">\(a=5\)</span>, the slope is 10 and <span class="math inline">\(f(5)=25\)</span>. A small increase of <span class="math inline">\(0.001\)</span> gives <span class="math inline">\(f(5.001)\approx25.010\)</span>, close to the linear estimate <span class="math inline">\(25+10(0.001)=25.010\)</span>. This is the local meaning of a derivative.</p>
+<p>A learning rate that is too small makes progress slow. A rate that is too large can overshoot, oscillate, or fail to converge. The slides suggest trying a sequence such as <span class="math inline">\(0.001,0.003,0.01,0.03,0.1,0.3,1\)</span> rather than assuming one value is suitable for every model.</p>
+</section>
+</section>
+<section id="backpropagation" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Backpropagation</h1>
+<p>Backpropagation computes the derivatives needed by gradient descent by applying the chain rule from the output layer back toward the input. The intermediate derivatives are reused, which makes the computation efficient even when a network has many parameters.</p>
+<p>For a two-layer network with a single sigmoid output and binary cross-entropy, write</p>
+<p><span class="math display">\[
+z^{[1]}=W^{[1]}x+b^{[1]},\quad
+a^{[1]}=g(z^{[1]}),\quad
+z^{[2]}=W^{[2]}a^{[1]}+b^{[2]},\quad
+a^{[2]}=\sigma(z^{[2]}).
+\]</span></p>
+<p>For one example with target <span class="math inline">\(y\)</span>, define the output error</p>
+<p><span class="math display">\[
+\delta^{[2]}=\frac{\partial\mathcal{L}}{\partial z^{[2]}}=a^{[2]}-y.
+\]</span></p>
+<p>This simple form follows because the derivative of sigmoid combines with the derivative of binary cross-entropy. The remaining gradients are</p>
+<p><span class="math display">\[
+\frac{\partial\mathcal{L}}{\partial W^{[2]}}
+=\delta^{[2]}(a^{[1]})^\top,
+\qquad
+\frac{\partial\mathcal{L}}{\partial b^{[2]}}=\delta^{[2]},
+\]</span></p>
+<p>and</p>
+<p><span class="math display">\[
+\frac{\partial\mathcal{L}}{\partial a^{[1]}}
+=(W^{[2]})^\top\delta^{[2]},
+\qquad
+\delta^{[1]}
+=\frac{\partial\mathcal{L}}{\partial z^{[1]}}
+=
+\left((W^{[2]})^\top\delta^{[2]}\right)\odot g'(z^{[1]}),
+\]</span></p>
+<p><span class="math display">\[
+\frac{\partial\mathcal{L}}{\partial W^{[1]}}
+=\delta^{[1]}x^\top,
+\qquad
+\frac{\partial\mathcal{L}}{\partial b^{[1]}}=\delta^{[1]}.
+\]</span></p>
+<p>Here <span class="math inline">\(\odot\)</span> is elementwise multiplication. The outer products have the same shapes as their corresponding weight matrices. The first step propagates the output error through <span class="math inline">\(W^{[2]}\)</span>; the activation derivative then accounts for how the hidden activation changes with its pre-activation. For <span class="math inline">\(m\)</span> examples, the gradients are averaged across the examples before applying the parameter update.</p>
+<p>The slides also derive this for a single sigmoid neuron. With <span class="math inline">\(z=w^\top x+b\)</span> and <span class="math inline">\(a=\sigma(z)\)</span>,</p>
+<p><span class="math display">\[
+\frac{\partial\mathcal{L}}{\partial z}=a-y,\qquad
+\frac{\partial\mathcal{L}}{\partial w_j}=(a-y)x_j,\qquad
+\frac{\partial\mathcal{L}}{\partial b}=a-y.
+\]</span></p>
+<p>This follows from the chain rule: <span class="math inline">\(\partial z/\partial w_j=x_j\)</span> and <span class="math inline">\(\partial z/\partial b=1\)</span>. The multilayer equations repeat the same pattern at each layer. The textbook develops the chain-rule calculation for neural-network backpropagation in more detail <span class="citation" data-cites="Aggarwal2023">(<a href="#ref-Aggarwal2023" role="doc-biblioref">Aggarwal 2023, 29–67</a>)</span>.</p>
+</section>
+<section id="initialisation-and-hyperparameters" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Initialisation and hyperparameters</h1>
+<p>A parameter is learned from the training data. A <strong>hyperparameter</strong> is a design or training choice made before or around training rather than learned as one of the model’s ordinary weights. Examples include the number of hidden layers, units per layer, activation functions, learning rate, number of epochs, batch size, and optimizer settings. The lecture uses <span class="math inline">\(K\)</span> for the number of hidden layers and <span class="math inline">\(D_k\)</span> for the number of units in hidden layer <span class="math inline">\(k\)</span>.</p>
+<p>Weights should not all start at zero. If all units in the same layer have identical zero weights and biases, they receive identical inputs, produce identical activations, and get identical gradients. They remain indistinguishable and cannot learn different features. Random weight initialisation breaks this symmetry. Zero biases are compatible with random weights. The lecture shows small random values (for example, a scale of <span class="math inline">\(0.01\)</span>) as an illustration; this is not a universal prescription. Very large sigmoid-layer weights can put units in saturated regions and make gradients small.</p>
+</section>
+<section id="multiclass-classification-and-softmax" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Multiclass classification and softmax</h1>
+<p>For <span class="math inline">\(C\)</span> classes, a one-hot target vector has a 1 at the correct class and 0 elsewhere. A softmax layer converts logits <span class="math inline">\(z_1,\ldots,z_C\)</span> to probabilities:</p>
+<p><span class="math display">\[
+a_j=\frac{e^{z_j}}{\sum_{k=1}^{C}e^{z_k}}.
+\]</span></p>
+<p>Each <span class="math inline">\(a_j\)</span> is nonnegative, and the outputs sum to 1. For example, logits <span class="math inline">\((5,2,-1,3)\)</span> yield approximately <span class="math inline">\((0.842,0.042,0.002,0.114)\)</span>. The largest logit receives the largest probability, but softmax also accounts for the values of all other logits.</p>
+<p>Categorical cross-entropy for target vector <span class="math inline">\(y\)</span> and predicted probabilities <span class="math inline">\(a\)</span> is</p>
+<p><span class="math display">\[
+\mathcal{L}(a,y)=-\sum_{k=1}^{C}y_k\log a_k.
+\]</span></p>
+<p>Because a one-hot target has only one nonzero entry, the loss is the negative logarithm of the probability assigned to the correct class. For example, target <span class="math inline">\((0,1,0)\)</span> and prediction <span class="math inline">\((0.228,0.619,0.153)\)</span> give</p>
+<p><span class="math display">\[
+\mathcal{L}=-\log(0.619)\approx 0.479.
+\]</span></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Probability assigned to the correct class</th>
+<th style="text-align: right;">Cross-entropy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">approximately 0.693</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">approximately 1.386</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">tending to 0</td>
+<td style="text-align: right;">tends to infinity</td>
+</tr>
+</tbody>
+</table>
+<p>This explains why the loss focuses on whether the correct class receives adequate probability. For logistic regression, where the logit is affine in the parameters, binary cross-entropy is a differentiable convex objective. Once hidden nonlinear layers are introduced, the neural-network objective is generally non-convex.</p>
+</section>
+<section id="pairwise-ranking-loss" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> Pairwise ranking loss</h1>
+<p>Some tasks care about the relative distance between examples rather than a direct class label. In face verification, for instance, a pair may show the same person (positive pair) or different people (negative pair). A network maps each input to a representation <span class="math inline">\(r\)</span>; let <span class="math inline">\(d(r_a,r_b)\)</span> be the distance between two representations and let <span class="math inline">\(m&gt;0\)</span> be a margin.</p>
+<p>For a positive pair, the lecture uses loss <span class="math inline">\(d(r_a,r_p)\)</span>, encouraging the representations to coincide. For a negative pair it uses</p>
+<p><span class="math display">\[
+\max(0,m-d(r_a,r_n)).
+\]</span></p>
+<p>A negative pair is penalised only while its distance is smaller than the margin. Once the distance reaches <span class="math inline">\(m\)</span>, the loss is zero, so training does not spend effort pushing already-separated negative examples arbitrarily far apart.</p>
+<p>With a binary pair indicator <span class="math inline">\(y\)</span>, where <span class="math inline">\(y=1\)</span> denotes a positive pair and <span class="math inline">\(y=0\)</span> a negative pair, the two cases can be combined as</p>
+<p><span class="math display">\[
+\mathcal{L}
+=
+y\,d(r_0,r_1)
++(1-y)\max\left(0,m-d(r_0,r_1)\right).
+\]</span></p>
+<p>The slide uses Euclidean distance. Ranking loss is flexible because supervision can be given as pair relationships rather than as one class label for every individual input.</p>
+</section>
+<section id="fitting-models-and-the-shape-of-the-objective" class="level1" data-number="10">
+<h1 data-number="10"><span class="header-section-number">10</span> Fitting models and the shape of the objective</h1>
+<p>The final part of the lecture studies optimization using a small nonlinear model, because a neural network’s many parameters make its loss surface difficult to visualise. The <strong>Gabor model</strong> in the slides is</p>
+<p><span class="math display">\[
+f[x,\phi]
+=
+\sin\left(\phi_0+0.06\phi_1x\right)
+\exp\left(-\frac{(\phi_0+0.06\phi_1x)^2}{8.0}\right),
+\]</span></p>
+<p>where <span class="math inline">\(x\)</span> is an input and <span class="math inline">\(\phi=(\phi_0,\phi_1)\)</span> are the parameters. Given sample pairs <span class="math inline">\((x_i,y_i)\)</span>, the sum-of-squared-errors objective is</p>
+<p><span class="math display">\[
+\mathcal{L}[\phi]
+=
+\sum_{i=1}^{I}\left(f[x_i,\phi]-y_i\right)^2.
+\]</span></p>
+<p>The slides illustrate the model at parameter settings <span class="math inline">\((-5,25)\)</span>, <span class="math inline">\((20,40)\)</span>, and <span class="math inline">\((3,15)\)</span>, and show loss values including <span class="math inline">\(3.67\)</span>, <span class="math inline">\(0.64\)</span>, <span class="math inline">\(5.51\)</span>, <span class="math inline">\(10.18\)</span>, and <span class="math inline">\(9.96\)</span>. These values belong to the illustrated samples and parameter locations; they are not universal properties of the Gabor function.</p>
+<p>A non-convex objective can have valleys, local minima, and saddle points. Gradient descent may reach a global minimum if it starts in a suitable valley, reach a local minimum, or make little progress near a saddle. A local minimum is lower than nearby points; a saddle has directions in which the function rises and directions in which it falls. In high dimensions, saddle-like regions and flat plateaus are common obstacles in the optimization pictures discussed in the lecture.</p>
+</section>
+<section id="mini-batches-epochs-and-learning-rate-schedules" class="level1" data-number="11">
+<h1 data-number="11"><span class="header-section-number">11</span> Mini-batches, epochs, and learning-rate schedules</h1>
+<p>Full-batch gradient descent computes each update from all training examples. Stochastic gradient descent (SGD) uses a mini-batch, a subset of the training data. The slides describe sampling without replacement within a pass through the data; one such pass is an <strong>epoch</strong>.</p>
+<p>For a small dataset (the lecture gives about 2,000 examples), a full-batch update may be practical. For larger datasets, example mini-batch sizes are 64, 128, 256, 512, and 1,024. The choice depends on memory and is treated as a hyperparameter. Smaller batches make updates cheaper and noisier; across epochs all examples still contribute to training.</p>
+<p>The slides list possible benefits of SGD: added noise may help escape some local traps, updates cost less than full-batch updates, and it can find better solutions in practice. These are possible effects, not guarantees. A learning-rate schedule is often used: begin with a larger step and reduce it during training.</p>
+<p>One schedule shown is</p>
+<p><span class="math display">\[
+\alpha_t=\frac{\alpha_0}{1+\text{decay-rate}\cdot\text{epoch-num}}.
+\]</span></p>
+<p>With <span class="math inline">\(\alpha_0=0.2\)</span> and decay rate 1, epochs 1 through 4 use <span class="math inline">\(0.1\)</span>, approximately <span class="math inline">\(0.067\)</span>, <span class="math inline">\(0.05\)</span>, and <span class="math inline">\(0.04\)</span>. The slides also show exponential decay <span class="math inline">\(\alpha_t=\beta^t\alpha_0\)</span> for <span class="math inline">\(0&lt;\beta&lt;1\)</span>, and inverse-square-root decay <span class="math inline">\(\alpha_t=(k/\sqrt{\text{epoch-num}})\alpha_0\)</span> for <span class="math inline">\(k&gt;1\)</span>.</p>
+</section>
+<section id="exponential-moving-averages-and-momentum" class="level1" data-number="12">
+<h1 data-number="12"><span class="header-section-number">12</span> Exponential moving averages and momentum</h1>
+<p>An exponentially weighted moving average (EMA) smooths a sequence by combining the current observation with the previous average:</p>
+<p><span class="math display">\[
+V_t=\beta V_{t-1}+(1-\beta)\theta_t,
+\qquad 0&lt;\beta&lt;1.
+\]</span></p>
+<p>Here <span class="math inline">\(\theta_t\)</span> is the current observation and <span class="math inline">\(\beta\)</span> controls memory. Recent observations receive larger weights; older observations decay geometrically. The effective averaging window is approximately <span class="math inline">\(1/(1-\beta)\)</span> observations, so <span class="math inline">\(\beta=0.9\)</span> corresponds roughly to 10 observations and <span class="math inline">\(\beta=0.98\)</span> to 50.</p>
+<p>Expanding the recurrence gives</p>
+<p><span class="math display">\[
+V_{100}
+=
+0.1\theta_{100}
++0.1(0.9)\theta_{99}
++0.1(0.9)^2\theta_{98}
++(0.9)^3V_{97}
+\]</span></p>
+<p>when <span class="math inline">\(\beta=0.9\)</span>. The newest term receives the largest explicit weight.</p>
+<p>If <span class="math inline">\(V_0=0\)</span>, early averages are biased toward zero because the recurrence has not yet accumulated its full history. Bias correction divides by the total weight assigned so far:</p>
+<p><span class="math display">\[
+\widehat V_t=\frac{V_t}{1-\beta^t}.
+\]</span></p>
+<p>For <span class="math inline">\(\beta=0.98\)</span>, <span class="math inline">\(V_1=0.02\theta_1\)</span>; <span class="math inline">\(V_2=0.0196\theta_1+0.02\theta_2\)</span>, and the correction divides by <span class="math inline">\(1-0.98^2=0.0396\)</span>. As <span class="math inline">\(t\)</span> grows, <span class="math inline">\(\beta^t\)</span> tends to zero, so the correction factor approaches 1.</p>
+<p>Momentum applies this smoothing to gradients. Let <span class="math inline">\(\theta_t\)</span> collect the model parameters and let <span class="math inline">\(g_t=\nabla J(\theta_t)\)</span>. The update is</p>
+<p><span class="math display">\[
+V_t=\beta V_{t-1}+(1-\beta)g_t,
+\qquad
+\theta_{t+1}=\theta_t-\alpha V_t.
+\]</span></p>
+<p>Momentum smooths alternating gradient directions, reducing zig-zagging in narrow valleys, and reinforces directions in which gradients remain consistent. The lecture uses <span class="math inline">\(\beta\)</span> around <span class="math inline">\(0.9\)</span> as a typical value. It can improve optimization dynamics but does not guarantee a global optimum.</p>
+</section>
+<section id="rmsprop-and-adam" class="level1" data-number="13">
+<h1 data-number="13"><span class="header-section-number">13</span> RMSProp and Adam</h1>
+<p>Gradient magnitudes can differ across parameter coordinates. RMSProp tracks a moving average of squared gradients, element by element:</p>
+<p><span class="math display">\[
+S_t=\beta S_{t-1}+(1-\beta)g_t^2,
+\qquad
+\theta_{t+1}
+=
+\theta_t-\alpha\frac{g_t}{\sqrt{S_t+\epsilon}}.
+\]</span></p>
+<p>The square is elementwise. Dividing by a running scale reduces the effective step in coordinates that have recently had large gradients. The slide convention places <span class="math inline">\(\epsilon\)</span> inside the square root; the example values are <span class="math inline">\(\beta=0.9\)</span> and <span class="math inline">\(\epsilon=10^{-8}\)</span>.</p>
+<p>Adam combines a moving average of gradients with a moving average of squared gradients. Its first and second moments are</p>
+<p><span class="math display">\[
+V_t=\beta_1V_{t-1}+(1-\beta_1)g_t,
+\qquad
+S_t=\beta_2S_{t-1}+(1-\beta_2)g_t^2.
+\]</span></p>
+<p>Since both averages start at zero, Adam applies bias corrections:</p>
+<p><span class="math display">\[
+\widehat V_t=\frac{V_t}{1-\beta_1^t},
+\qquad
+\widehat S_t=\frac{S_t}{1-\beta_2^t}.
+\]</span></p>
+<p>The parameter update is</p>
+<p><span class="math display">\[
+\theta_{t+1}
+=
+\theta_t-\alpha\frac{\widehat V_t}{\sqrt{\widehat S_t}+\epsilon}.
+\]</span></p>
+<p>The lecture’s default values are <span class="math inline">\(\beta_1=0.9\)</span>, <span class="math inline">\(\beta_2=0.999\)</span>, and <span class="math inline">\(\epsilon=10^{-8}\)</span>. The first moment supplies a smoothed direction; the second supplies a coordinate-wise scale. Adam therefore combines momentum-like averaging with adaptive step sizes. Momentum, RMSProp, and Adam can work better than plain gradient descent on the saddle and uneven-curvature examples in the slides, but none guarantees finding the global minimum. The textbook develops the corresponding training and optimisation ideas in more detail <span class="citation" data-cites="Aggarwal2023">(<a href="#ref-Aggarwal2023" role="doc-biblioref">Aggarwal 2023, 119–60</a>)</span>.</p>
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-Aggarwal2023" class="csl-entry" role="listitem">
+Aggarwal, Charu C. 2023. <em>Neural Networks and Deep Learning: A Textbook</em>. 2nd ed. Springer Nature Switzerland. <a href="https://doi.org/10.1007/978-3-031-29642-0">https://doi.org/10.1007/978-3-031-29642-0</a>.
+</div>
+</div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rikypara04\.github\.io\/uniud-ai-cybersecurity-notes\/");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
