@@ -11,29 +11,48 @@ bibliography: ../references/references.bib
 
 # Artificial intelligence, machine learning, and deep learning
 
-The opening distinction is about scope. **Artificial intelligence (AI)** is the broad goal of making computers perform tasks associated with intelligent behaviour. **Machine learning (ML)** is a family of statistical methods that improve their performance through experience with data. **Deep learning (DL)** is a part of machine learning in which neural networks learn representations and patterns from data. The hierarchy is therefore
+The lecture begins by locating deep learning inside a broader set of ideas. **Artificial intelligence (AI)** is the broad aim of building systems that perform tasks associated with intelligent behaviour. **Machine learning (ML)** is a family of approaches in which a system uses data to improve a task-specific performance measure. **Deep learning (DL)** is a part of machine learning that uses neural networks with multiple layers to learn useful patterns and representations.
 
 $$
-\text{deep learning} \subseteq \text{machine learning} \subseteq \text{artificial intelligence}.
+\mathrm{DL}\subseteq \mathrm{ML}\subseteq \mathrm{AI}.
 $$
 
-Deep learning is especially useful when the input is raw or high-dimensional, such as text, images, or audio. A network can learn useful intermediate representations instead of requiring a person to specify every feature by hand. This does not mean that every task needs a neural network: the amount of data, available computation, and task structure all matter.
+The inclusion symbol matters: a deep-learning method is a machine-learning method, and a machine-learning method is being used toward an AI task. The reverse implications do not hold. A system can use AI methods without learning from data, and machine learning also includes methods that are not neural networks.
 
-Machine-learning problems also differ by the kind of feedback available. The lecture introduces three broad regimes:
+```{mermaid}
+%%| fig-cap: "Deep learning is a subset of machine learning, which is itself part of the broader field of artificial intelligence."
+flowchart TB
+  ai["Artificial intelligence"] --> ml["Machine learning"]
+  ml --> dl["Deep learning"]
+```
 
-- **Supervised learning:** examples come with the desired output.
-- **Unsupervised learning:** examples have no target labels; the algorithm seeks structure in the data.
-- **Reinforcement learning:** an agent chooses actions and receives rewards as it interacts with an environment.
+A major practical reason for deep learning is that it can learn representations from raw or high-dimensional inputs such as images, text, and audio. In a traditional pipeline, a person may decide which measurements or features to extract before a learning algorithm sees the data. A neural network can instead learn several successive transformations of the input. This capability is useful when the relevant patterns are difficult to specify by hand; it does not imply that a neural network is always the best method. The available data, computation, and structure of the task still matter.
 
-These regimes describe how learning signals are obtained, rather than particular neural-network architectures.
+The lecture groups learning problems according to the kind of feedback the learner receives:
+
+| Learning regime | Feedback supplied during learning | Typical question |
+|---|---|---|
+| Supervised learning | A target output is supplied for each training example. | Which label or numerical value should be predicted for this input? |
+| Unsupervised learning | Inputs are supplied without target labels. | What structure or grouping is present in the inputs? |
+| Reinforcement learning | The learner acts and receives reward feedback from an environment. | Which sequence of actions leads to useful outcomes? |
+
+These are distinctions about the learning signal, not about the neural-network architecture. The same broad architecture can be trained in different ways depending on the available supervision and objective.
 
 # Supervised learning
 
-In supervised learning, a dataset contains input-output pairs. The goal is to learn a mapping from an input to a useful prediction. If the input is denoted by $x$ and its target by $y$, the data have the form $(x,y)$.
+In supervised learning, a training set contains input-target pairs. Write the $i$th input as $x^{(i)}$ and its target as $y^{(i)}$. The training data are
 
-## Regression
+$$
+\left\{(x^{(i)},y^{(i)})\right\}_{i=1}^{m},
+$$
 
-**Regression** predicts a continuous-valued quantity. The lecture's housing example uses house area as an input and price, measured in thousands of dollars, as the output. Some observed pairs are
+where $m$ is the number of examples. A model receives $x$ and produces a prediction, which we can denote by $\hat y$. Training uses examples for which both $x^{(i)}$ and $y^{(i)}$ are known, so that the prediction can be compared with the target. At prediction time, the target for a new input is unknown; producing a useful estimate is the purpose of the model.
+
+Two basic supervised tasks differ in the kind of target they predict: regression predicts a numerical quantity, while classification predicts a category.
+
+## Regression: predicting a quantity
+
+**Regression** maps an input to a continuous-valued output. The lecture's housing example uses area in square feet as the input and sale price, measured in thousands of dollars, as the target:
 
 | Area (square feet) | Price (thousands of dollars) |
 |---:|---:|
@@ -42,75 +61,136 @@ In supervised learning, a dataset contains input-output pairs. The goal is to le
 | 1534 | 315 |
 | 852 | 178 |
 
-For a house of 750 square feet, the fitted relationship gives an estimate around $150{,}000$. This is an estimate based on the observed pattern, not a lookup of a known target for that particular house. The regression output can take values across a range, so it is naturally represented by a real number.
+Each row is one labelled observation. A simple model could represent the trend with a curve or line through the area-price plane. The lecture graph contains some scatter: houses with similar areas need not have identical prices, because area is not the only determinant. A fitted relationship captures the tendency in the observed examples rather than a deterministic law.
 
-Predictive maintenance is another regression-style use when the target is a quantity such as remaining operating time. The key distinction is the type of prediction, not the application domain.
+For a house of 750 square feet, the illustrated trend gives an estimated price around $150,000. Since the table expresses price in thousands of dollars, that estimate corresponds to a target near $150 in the table's units. It is an estimate based on nearby observed examples and the fitted relationship, not an exact known answer for that house. It also illustrates that a regression model can return a value between observed targets.
 
-## Classification
+![The lecture's classification example shows a curved decision boundary separating tumour classes using age and tumour size.](../assets/intro-classification-boundary.png){#fig-intro-boundary fig-cap="A classification model uses the two measured features to place an example on one side or the other of a learned boundary."}
 
-**Classification** predicts one label from a finite set. In binary classification, the two labels are often encoded as $0$ and $1$, or as negative and positive. Examples in the lecture include spam versus not spam, malignant versus benign tumours, and whether an image contains a face.
+Predictive maintenance is another example where the target may be a quantity, such as a failure measure or remaining operating time. The same task family can be used in different application domains: what makes it regression is that the desired output is numerical and can vary continuously.
 
-A classifier can use measured features to define a decision boundary. In the tumour example, age and tumour size are two coordinates; the boundary separates regions assigned to the two classes. The boundary need not be a straight line. The later neural-network lectures explain how hidden layers can make nonlinear boundaries.
+## Classification: predicting a category
 
-Text classification illustrates why inputs need not begin as small tables: a message is converted into a numerical representation, potentially with a very large number of coordinates, and the classifier maps that representation to a label.
+**Classification** predicts one label from a finite set. For binary classification, the two categories are often encoded as $0$ and $1$, or described as negative and positive. In the tumour illustration, age and tumour size are input features and the class indicates whether the tumour is malignant or benign. The model's prediction is a category; the drawn line or curve separates regions of the feature space assigned to different classes.
 
-Music genres and object categories in images are additional multiclass examples from the lecture. Classification may be:
+A **decision boundary** is the set of input points at which the model changes its predicted class. It is useful to think geometrically: every point in the feature space is assigned a label, and the boundary separates neighbouring regions with different predictions. A straight boundary is appropriate only when a straight separation is adequate. The illustrated curved boundary shows that a classification rule can be more complex. Later neural-network material explains one way to learn such non-linear boundaries; here the point is to understand what the classification problem asks.
+
+Examples from the lecture include:
+
+- tumour diagnosis from measurements such as age and size;
+- spam versus non-spam messages;
+- an arm-pathology classification task;
+- music genre recognition; and
+- assigning object categories to images.
+
+The input need not be a small table. A text message can be converted into a numerical representation with many coordinates, after which a classifier maps those values to a label. The representation is a means of making the input usable by a mathematical model; it does not change the fact that the output is a category.
+
+A classification problem can be:
 
 - **binary**, with two possible classes; or
 - **multiclass**, with more than two possible classes.
 
-The target may be a single label (univariate output) or several outputs (multivariate output). Classification is called discrete because the predicted label comes from a finite set, unlike the continuous prediction in regression.
+The lecture also distinguishes the number and type of outputs. A single target label is a univariate output; a task that predicts several target values is multivariate. Separately, a target is called continuous when it varies over a numerical range and discrete when it belongs to a finite set of labels. These descriptions concern different aspects of the problem: how many outputs there are, and what type each output takes.
 
-# Unsupervised and generative learning
+The main distinction between regression and classification is therefore the target, not the input or application. An image can be used in a classification task, and measurements from a machine can be used in a regression task. The question is whether the model predicts a value or a category.
 
-In an unsupervised problem, the examples do not carry the positive/negative labels used in a supervised task. An algorithm may instead look for recurring structure. In the market-segmentation example, each customer is described by features such as age, income, number of children, and purchase count. A clustering method may group customers with similar feature patterns. The clusters are discovered from the inputs; they are not supplied as correct labels. DeepCluster is the named example in the lecture.
+# Unsupervised learning and generation
 
-The lecture also briefly introduces **generative learning** through systems that produce new images or videos from a learned pattern. The point at this stage is that a model can be used to generate data, not only to assign labels or predict a numeric value. The examples include image-generation tools such as Midjourney and DALL·E. The internal mechanisms of generative models are outside the scope of this introductory lecture.
+In **unsupervised learning**, examples are provided without the class labels that would tell the algorithm which answer is correct. The learner instead looks for structure within the inputs. A common illustration is **clustering**: examples that are similar according to the chosen representation or distance are grouped together.
+
+![Unlabelled customer examples are grouped into clusters in the lecture's market-segmentation illustration.](../assets/intro-unsupervised-clusters.png){#fig-intro-clusters fig-cap="The cluster groups are inferred from the input patterns; they are not supplied as target labels."}
+
+For market segmentation, each customer might be represented by age, income, number of children, and purchase counts. A clustering method can group customers whose feature patterns are similar. The algorithm is not checking its result against a preassigned “correct segment” for every customer; the group structure is inferred from the data. Such groups can help a person inspect or organise a large collection, but their meaning still depends on the features and interpretation. The lecture names **DeepCluster** as an example connected with this idea.
+
+The cluster picture is two-dimensional for ease of explanation, but the same conceptual task can involve more coordinates. It also does not mean that every unsupervised method must produce clusters. Clustering is the example used to make the absence of target labels concrete.
+
+The lecture briefly adds **generative learning**. A generative system produces new examples, such as images or videos, using patterns learned from data. The cited examples include Midjourney and DALL·E for image generation and systems that produce video. This distinguishes generation from the prediction tasks just introduced: a model is used to create an example rather than only to assign a label or numerical target. The lecture introduces this role at an overview level; the internal mechanisms of generative models are outside its scope.
 
 # Reinforcement learning
 
-Reinforcement learning is organised around an agent interacting with an environment. The lecture describes the ingredients as:
+**Reinforcement learning** studies an agent that interacts with an environment. At each point, the agent observes a situation, chooses an action, and receives feedback. The lecture identifies three ingredients:
 
-- a set of **states** describing the situation;
-- a set of **actions** available to the agent; and
-- a set of **rewards** indicating the value of outcomes.
+- a **state**, describing the situation relevant to the agent;
+- an **action**, one of the choices available in that state; and
+- a **reward**, a numerical signal indicating whether an outcome is useful or undesirable.
 
-The goal is to choose actions that change the state and, over time, obtain rewards. In chess, a state is a legal board configuration, an action is a legal move, and rewards can be positive for capturing pieces and negative for losing them. The agent explores the environment and gathers its own experience instead of receiving a complete correct action for every situation.
+![The agent observes the game state, chooses an action, and receives feedback from the environment.](../assets/intro-reinforcement-loop.png){#fig-intro-rl fig-cap="The agent's actions affect the environment, which supplies a new state and a reward."}
 
-Three difficulties are highlighted:
+In chess, a state can be a legal board configuration and an action can be a legal move. A reward might be positive for a favourable outcome and negative for an unfavourable one. Unlike supervised learning, the agent is not given the correct action for every board position. It must use interaction and reward feedback to learn which actions tend to produce good outcomes.
 
-1. **Stochasticity:** the same action may not always lead to the same transition or reward in a general environment.
-2. **Temporal credit assignment:** a reward may arrive after a sequence of actions, so the agent must determine which earlier decisions contributed to it.
-3. **Exploration versus exploitation:** the agent must balance trying unfamiliar actions to learn about them with choosing actions that already appear rewarding.
+Several features make this learning problem difficult:
 
-These are reasons reinforcement learning can be difficult even when the state, action, and reward descriptions are simple.
+1. **Stochasticity.** In a general environment, an action may not always lead to the same next state or reward. The learner must cope with uncertainty in what follows from its choice.
+2. **Temporal credit assignment.** A reward can arrive after a sequence of actions. The learner must determine how much earlier actions contributed to the eventual outcome. A good or bad result may not immediately reveal which decision caused it.
+3. **Exploration versus exploitation.** The agent must balance trying actions whose consequences it has not yet learned against choosing actions that already appear rewarding. Purely repeating known actions can miss better choices; always experimenting can waste opportunities to use what has been learned.
+
+These issues concern the learning feedback and interaction over time. They help explain why reinforcement learning is not simply supervised learning with a different label.
 
 # A short history of neural networks
 
-The lecture uses the history of neural networks to motivate why modern deep learning became practical only after several ideas and resources came together.
+The lecture's historical sequence explains why neural networks appeared, lost momentum, and later became practical. The dates and examples below are included as milestones, not as detailed algorithm descriptions.
 
-## Perceptrons and the first AI winter
+## The perceptron and the first AI winter
 
-Frank Rosenblatt introduced the perceptron in 1958. A single perceptron combines weighted inputs and a threshold to make a simple decision. Its learning rule adjusts weights when the prediction is wrong.
+Frank Rosenblatt introduced the perceptron in 1958. It combines an input vector with weights and a bias and then applies a threshold to make a binary decision. The weighted sum lets different inputs influence the decision by different amounts. The threshold converts that numerical score into one of two outputs.
 
-A single-layer perceptron cannot represent the XOR function: the positive XOR cases cannot be separated from the negative cases by one linear decision boundary. A multilayer perceptron can represent such a function, but training networks with hidden layers was difficult before effective backpropagation methods became available.
+A training procedure begins with an initial choice of weights and repeatedly considers labelled examples. It predicts a class, compares that prediction with the target, and changes weights when the prediction is wrong. The lecture describes the correction direction:
 
-The period of reduced enthusiasm known as an **AI winter** followed earlier expectations that had exceeded what the systems could deliver. The lecture notes that important work on backpropagation and recurrent neural networks continued during this period, while limited training data and computation constrained practical progress.
+- if the perceptron predicts $0$ but the true label is $1$, increase weights that support the input's positive evidence;
+- if it predicts $1$ but the true label is $0$, decrease that support.
 
-## Data, computation, and landmark systems
+If $x$ is the current input and the model uses a thresholded score $w^\top x+b$, this direction can be represented schematically as moving $w$ toward $x$ after a false negative and away from $x$ after a false positive. This describes the update direction, not a particular numerical step size. The procedure cycles through examples until the predictions have no errors, when that is attainable for the data and model.
 
-The ImageNet effort, beginning in 2009, assembled a large image collection organised around WordNet concepts. The lecture gives the scale as about 100,000 concepts and 16 million images. The ImageNet Large Scale Visual Recognition Challenge (ILSVRC) used about one million images and 1,000 classes, and evaluated systems with top-1 and top-5 error. AlexNet's 2012 result became a landmark demonstration that a deep convolutional network could perform strongly on this task.
+The limitation that motivates a multilayer network is **XOR**. For two binary inputs, XOR is 1 when exactly one input is 1 and 0 when both inputs agree:
 
-The lecture then places several milestones on a timeline: generative adversarial networks in 2014, AlphaGo's match against Lee Sedol in 2016, the Transformer architecture in 2017, the 2018 Turing Award recognising foundational deep-learning contributions, ChatGPT in 2022, multimodal GPT-4 in 2023, and the 2024 Nobel Prizes awarded to John Hopfield and Geoffrey Hinton for work connected to neural networks. These are historical examples in the lecture; their internal algorithms are not developed here.
+| $x_1$ | $x_2$ | XOR |
+|---:|---:|---:|
+| 0 | 0 | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 1 | 1 | 0 |
 
-# Why scale matters
+No single straight decision boundary separates the two positive cases from the two negative cases. A single-layer perceptron can represent a linearly separable rule, so it cannot represent XOR. A network with a hidden layer can represent the necessary intermediate combinations. However, the perceptron learning rule does not directly train those hidden units: the training data specify the desired output of the whole network, not the correct internal activation at each hidden unit. This is the training difficulty that later backpropagation addresses.
 
-The closing motivation is that deep-learning performance can change substantially with scale. With little data, a classical method may perform better; as the amount of data grows, a suitably trained deep model can benefit from learning richer representations. This is a trend, not a guarantee that a larger network or dataset always wins.
+The **AI winter** refers to a period when expectations for AI exceeded what available systems could deliver and enthusiasm and funding declined. The lecture stresses that research did not stop: work on backpropagation and recurrent neural networks continued. Practical progress was restricted by the scale of available data and computation as well as by training methods.
 
-The lecture identifies three factors that support this development:
+## ImageNet and the modern deep-learning period
 
-- **Data:** more examples can expose a model to more variation.
-- **Computation and hardware:** accelerators make large training runs feasible.
-- **Algorithms:** improvements in architectures and training procedures make better use of data and computation.
+The ImageNet effort began in 2009 and organised images using concepts associated with WordNet. The lecture gives its scale as about 100,000 concepts and 16 million images. The ImageNet Large Scale Visual Recognition Challenge (ILSVRC) used about one million images in 1,000 classes. This large, labelled dataset made it possible to train and compare systems on a demanding common task.
 
-GPT-3 is cited as an example of a model with 175 billion parameters. A parameter is a learned numerical value in the model; the number illustrates scale, not a claim that parameter count alone determines quality. The central lesson is that data, computation, and algorithms reinforce one another in modern deep learning. The textbook gives additional introductory context for neural networks and their historical development [@Aggarwal2023, pp. 1--23].
+Two error measures used in the challenge are:
+
+- **Top-1 error:** the model's highest-scoring class is not the correct class.
+- **Top-5 error:** the correct class does not appear among the model's five highest-scoring predictions.
+
+Top-5 error allows credit when the correct class is among the plausible alternatives the model ranks highest, even if it is not first. AlexNet's 2012 win became a landmark demonstration that a deep convolutional neural network could perform strongly on large-scale image recognition. It linked several ingredients: many labelled images, greater computational resources, and a network architecture that learned image features.
+
+The lecture places the following milestones on a broader timeline:
+
+| Year | Milestone mentioned in the lecture |
+|---:|---|
+| 2014 | Generative adversarial networks (GANs). |
+| 2016 | AlphaGo defeated Lee Sedol in Go. |
+| 2017 | Transformer architecture. |
+| 2018 | Turing Award recognising foundational deep-learning contributions. |
+| 2022 | ChatGPT. |
+| 2023 | GPT-4 with multimodal capability. |
+| 2024 | Nobel Prizes awarded to John Hopfield and Geoffrey Hinton for work connected with neural networks. |
+
+The lecture also points to image and video generation as visible developments. These milestones illustrate the widening impact of learned models; the chapter does not develop their internal architectures.
+
+# Why data, computation, and algorithms matter
+
+The last lecture theme is the relationship between scale and performance. A classical machine-learning method can be very effective when only a limited number of examples are available. As more data become available, a sufficiently capable deep model may learn richer representations and continue to improve where a fixed feature representation has reached a limit. This is a trend illustrated by the lecture, not a guarantee that every larger model will outperform every smaller one.
+
+![The slide contrasts performance trends for classical methods and neural networks as training-set size increases.](../assets/intro-scale-chart.png){#fig-intro-scaling fig-cap="The lecture's scaling sketch motivates why neural-network performance can keep improving as data become more plentiful."}
+
+Three factors support modern deep learning:
+
+- **Data** provide examples of the variation the model must handle.
+- **Computation and hardware** make it possible to train large models on large datasets.
+- **Algorithms** determine how efficiently the architecture and training procedure use that data and computation.
+
+These factors reinforce one another. More data are useful only if a model and training procedure can exploit them; more computation makes larger experiments feasible; algorithmic improvements can make both data and computation more effective. The lecture's example of GPT-3 has 175 billion parameters. A parameter is one learned numerical value in a model. This count illustrates the scale of a modern model, but parameter count alone does not determine model quality.
+
+The textbook's introductory discussion situates neural networks among learning methods and provides additional context for their development [@Aggarwal2023, pp. 1--23].
