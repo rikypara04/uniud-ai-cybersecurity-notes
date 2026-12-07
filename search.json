@@ -112,7 +112,7 @@
     "href": "02-automated-reasoning/index.html",
     "title": "Automated Reasoning",
     "section": "",
-    "text": "MSc Artificial Intelligence & Cybersecurity\n\n\n\nLectures (16)\n\n\n\nIntroduction to Automated Reasoning and Constraint Programming\n\n\nSAT Encodings and DPLL\n\n\nConstraint Propagation and Local Consistency\n\n\nBounds, Hyper-Arc, and Path Consistency\n\n\nMiniZinc Search Annotations and Constraint Modelling\n\n\nMiniZinc Modelling through Classical Constraint Problems\n\n\nScheduling Models, Hamming Codes, and Timetabling\n\n\nConstraint Optimization, Large Neighbourhood Search, and Bioinformatics Models\n\n\nGlobal Constraints, Matching-Based Filtering, and Cumulative Scheduling\n\n\nSyntax of Logic Programming and Definite-Clause Programs\n\n\nSemantics of Logic Programs\n\n\nUnification, SLD Resolution, and the Limits of Computation\n\n\nBottom-Up Semantics and Fixpoint Computation\n\n\nNegation, Program Completion, and Stable Models\n\n\nStable Models and Answer Set Programming\n\n\nASP Programming: Syntactic Extensions and Modelling Examples",
+    "text": "MSc Artificial Intelligence & Cybersecurity\n\n\n\nLectures (18)\n\n\n\nIntroduction to Automated Reasoning and Constraint Programming\n\n\nSAT Encodings and DPLL\n\n\nConstraint Propagation and Local Consistency\n\n\nBounds, Hyper-Arc, and Path Consistency\n\n\nMiniZinc Search Annotations and Constraint Modelling\n\n\nMiniZinc Modelling through Classical Constraint Problems\n\n\nScheduling Models, Hamming Codes, and Timetabling\n\n\nConstraint Optimization, Large Neighbourhood Search, and Bioinformatics Models\n\n\nGlobal Constraints, Matching-Based Filtering, and Cumulative Scheduling\n\n\nSyntax of Logic Programming and Definite-Clause Programs\n\n\nSemantics of Logic Programs\n\n\nUnification, SLD Resolution, and the Limits of Computation\n\n\nBottom-Up Semantics and Fixpoint Computation\n\n\nNegation, Program Completion, and Stable Models\n\n\nStable Models and Answer Set Programming\n\n\nASP Programming: Syntactic Extensions and Modelling Examples\n\n\nASP Modelling: Combinatorial Problems and Optimization\n\n\nKnowledge Representation and Commonsense Reasoning",
     "crumbs": [
       "Home",
       "Automated Reasoning",
@@ -300,159 +300,291 @@
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html",
-    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html",
-    "title": "Constraint Propagation and Local Consistency",
+    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html",
+    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html",
+    "title": "Bottom-Up Semantics and Fixpoint Computation",
     "section": "",
-    "text": "A Constraint Satisfaction Problem (CSP) is a triple\n\\[\nP=\\langle V,D,C\\rangle,\n\\]\nwhere:\n\n\\(V=\\{V_1,\\ldots,V_n\\}\\) is a finite set of variables;\n\\(D=\\{D_1,\\ldots,D_n\\}\\) associates domain \\(D_i\\) with variable \\(V_i\\);\n\\(C\\) is a set of constraints.\n\nA constraint \\(c\\) involving variables\n\\[\nV_{i_1},\\ldots,V_{i_m}\n\\]\nis a relation over their domains:\n\\[\nc\\subseteq D_{i_1}\\times\\cdots\\times D_{i_m}.\n\\]\nThus, a constraint is the set of tuples admitted for the variables in its scope. It normally contains only some tuples of the Cartesian product, not every possible tuple.\nAn assignment is a mapping\n\\[\n\\sigma:V\\to D_1\\cup\\cdots\\cup D_n\n\\]\nsuch that\n\\[\n\\sigma(V_i)\\in D_i\n\\]\nfor every \\(i\\). The assignment is a solution when, for every constraint \\(c\\) on variables \\(V_{i_1},\\ldots,V_{i_m}\\),\n\\[\n\\bigl(\\sigma(V_{i_1}),\\ldots,\\sigma(V_{i_m})\\bigr)\\in c.\n\\]\nThis definition is independent of the concrete syntax used to write constraints. When the context is clear, one can write a familiar expression such as\n\\[\nX\\neq Y\n\\]\ninstead of explicitly listing the corresponding relation.\nA Constraint Optimization Problem additionally contains an objective function to minimise or maximise. The feasible assignments are still the solutions of the underlying CSP; optimisation selects the best feasible solution according to the objective.\n\n\nThe set of solutions of a CSP \\(P\\) is denoted by\n\\[\n\\operatorname{Sol}(P).\n\\]\nThe problem is consistent or satisfiable if\n\\[\n\\operatorname{Sol}(P)\\neq\\varnothing.\n\\]\nIt is inconsistent or unsatisfiable if\n\\[\n\\operatorname{Sol}(P)=\\varnothing.\n\\]\nThe same notation may be applied to a single constraint or a subset of constraints. For a constraint \\(c\\), or a set of constraints \\(C\\), the notation\n\\[\nFV(C)\n\\]\ndenotes the variables occurring in \\(C\\).",
+    "text": "For a definite-clause program \\(P\\), let \\(B_P\\) denote its Herbrand base and \\(M_P\\) its minimum Herbrand model. The preceding lecture established the central equivalence\n\\[\nP \\models A\n\\quad\\Longleftrightarrow\\quad\nA\\in M_P\n\\]\nfor every ground atom \\(A\\in B_P\\).\nThe test \\(A\\in M_P\\) can be approached top-down by SLD resolution. A successful SLD derivation not only establishes that \\(A\\) is a logical consequence of \\(P\\), but also explains which program clauses justify the conclusion. This explanatory derivation is relevant to explainable artificial intelligence: the proof structure records why the answer follows.\nThe present lecture develops the complementary bottom-up method. Instead of starting from a query, bottom-up evaluation starts from known facts and repeatedly derives every immediate consequence until a fixpoint is reached.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Constraint Propagation and Local Consistency"
+      "Bottom-Up Semantics and Fixpoint Computation"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#solutions-consistency-and-free-variables",
-    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#solutions-consistency-and-free-variables",
-    "title": "Constraint Propagation and Local Consistency",
+    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#finite-grounding",
+    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#finite-grounding",
+    "title": "Bottom-Up Semantics and Fixpoint Computation",
+    "section": "2.1 Finite grounding",
+    "text": "2.1 Finite grounding\nSuppose\n\\[\nH_P=\\{a,b\\}\n\\]\nand the program contains the rule\nq(X) :- r(X,Y), p(Y).\nEvery pair of substitutions for \\(X\\) and \\(Y\\) produces one ground instance:\nq(a) :- r(a,a), p(a).\nq(a) :- r(a,b), p(b).\nq(b) :- r(b,a), p(a).\nq(b) :- r(b,b), p(b).\nThe grounding contains four rules because each of the two variables has two possible ground values.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Bottom-Up Semantics and Fixpoint Computation"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#infinite-grounding",
+    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#infinite-grounding",
+    "title": "Bottom-Up Semantics and Fixpoint Computation",
+    "section": "2.2 Infinite grounding",
+    "text": "2.2 Infinite grounding\nIf\n\\[\nH_P=\\{0,s(0),s(s(0)),\\ldots\\},\n\\]\nthen the rule\nnum(s(X)) :- num(X).\nhas infinitely many ground instances:\nnum(s(0))       :- num(0).\nnum(s(s(0)))    :- num(s(0)).\nnum(s(s(s(0)))) :- num(s(s(0))).\n...\nThe syntactic program is finite, but its grounding can be infinite because function symbols generate infinitely many ground terms.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Bottom-Up Semantics and Fixpoint Computation"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#a-finite-bottom-up-computation",
+    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#a-finite-bottom-up-computation",
+    "title": "Bottom-Up Semantics and Fixpoint Computation",
+    "section": "3.1 A finite bottom-up computation",
+    "text": "3.1 A finite bottom-up computation\nConsider\nr(a).\nr(b).\np(a).\nq(X) :- r(X), p(X).\nStarting from the empty interpretation:\n\\[\nT_P(\\varnothing)\n=\n\\{r(a),r(b),p(a)\\}.\n\\]\nThe ground instance\nq(a) :- r(a), p(a).\nnow has its complete body in the interpretation, so the next application also derives \\(q(a)\\):\n\\[\nT_P\\bigl(\\{r(a),r(b),p(a)\\}\\bigr)\n=\n\\{q(a),r(a),r(b),p(a)\\}.\n\\]\nA further application produces no change:\n\\[\nT_P\\bigl(\\{q(a),r(a),r(b),p(a)\\}\\bigr)\n=\n\\{q(a),r(a),r(b),p(a)\\}.\n\\]\nThe computation has reached a fixpoint.\n\n\n\nIteration\nInterpretation\n\n\n\n\n\\(0\\)\n\\(\\varnothing\\)\n\n\n\\(1\\)\n\\(\\{r(a),r(b),p(a)\\}\\)\n\n\n\\(2\\)\n\\(\\{q(a),r(a),r(b),p(a)\\}\\)\n\n\n\\(3\\)\nunchanged, hence a fixpoint",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Bottom-Up Semantics and Fixpoint Computation"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#a-looping-top-down-derivation",
+    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#a-looping-top-down-derivation",
+    "title": "Bottom-Up Semantics and Fixpoint Computation",
+    "section": "4.1 A looping top-down derivation",
+    "text": "4.1 A looping top-down derivation\nConsider\np(a).\nq(X) :- q(X).\nA top-down attempt to prove q(a) may repeatedly select the recursive rule:\n\\[\n\\leftarrow q(a)\n\\Longrightarrow\n\\leftarrow q(a)\n\\Longrightarrow\n\\leftarrow q(a)\n\\Longrightarrow\\cdots\n\\]\nAt each step a fresh variable is introduced and unified with \\(a\\), but the selected goal remains q(a). SLD resolution may therefore loop.\nBottom-up evaluation terminates immediately:\n\\[\nT_P(\\varnothing)=\\{p(a)\\},\n\\]\nand\n\\[\nT_P(\\{p(a)\\})=\\{p(a)\\}.\n\\]\nThe atom \\(q(a)\\) is never derived. The fixpoint is simply \\(\\{p(a)\\}\\).",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Bottom-Up Semantics and Fixpoint Computation"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#finite-query-infinite-bottom-up-construction",
+    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#finite-query-infinite-bottom-up-construction",
+    "title": "Bottom-Up Semantics and Fixpoint Computation",
+    "section": "4.2 Finite query, infinite bottom-up construction",
+    "text": "4.2 Finite query, infinite bottom-up construction\nNow consider\nnat(0).\nnat(s(X)) :- nat(X).\nA top-down derivation for the specific query\n?- nat(s(s(s(0)))).\nis finite. Each resolution step removes one outer occurrence of \\(s\\):\n\\[\n\\begin{aligned}\n\\leftarrow \\operatorname{nat}(s(s(s(0))))\n&\\Longrightarrow \\leftarrow \\operatorname{nat}(s(s(0)))\\\\\n&\\Longrightarrow \\leftarrow \\operatorname{nat}(s(0))\\\\\n&\\Longrightarrow \\leftarrow \\operatorname{nat}(0)\\\\\n&\\Longrightarrow \\square.\n\\end{aligned}\n\\]\nThe bottom-up construction instead enumerates the complete infinite model:\n\\[\n\\begin{aligned}\nT_P(\\varnothing)\n&=\\{\\operatorname{nat}(0)\\},\\\\\nT_P^2(\\varnothing)\n&=\\{\\operatorname{nat}(0),\\operatorname{nat}(s(0))\\},\\\\\nT_P^3(\\varnothing)\n&=\\{\\operatorname{nat}(0),\\operatorname{nat}(s(0)),\n\\operatorname{nat}(s(s(0)))\\},\\\\\n&\\hspace{1em}\\vdots\n\\end{aligned}\n\\]\nNo finite iteration contains every natural-number atom. The limit is\n\\[\n\\{\\operatorname{nat}(0),\\operatorname{nat}(s(0)),\n\\operatorname{nat}(s(s(0))),\\ldots\\}.\n\\]\nThus, in practice, naive bottom-up execution may continue forever even though the semantic limit is well defined.\n\n\n\n\n\n\n\n\nProgram and request\nTop-down behaviour\nBottom-up behaviour\n\n\n\n\nq(X) :- q(X) with query q(a)\nMay loop on the recursive goal\nImmediately reaches \\(\\{p(a)\\}\\)\n\n\nNaturals with one ground query\nFinite derivation for a fixed numeral\nEnumerates an infinite ascending chain",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Bottom-Up Semantics and Fixpoint Computation"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof",
+    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof",
+    "title": "Bottom-Up Semantics and Fixpoint Computation",
+    "section": "5.1 Proof",
+    "text": "5.1 Proof\n\n5.1.1 If \\(T_P(I)\\subseteq I\\), then \\(I\\) is a model\nSuppose\n\\[\nT_P(I)\\subseteq I.\n\\]\nTake any ground rule\n\\[\na\\leftarrow b_1,\\ldots,b_n\n\\]\nin \\(\\operatorname{ground}(P)\\). If the body is not contained in \\(I\\), the implication is satisfied because its antecedent is false. If\n\\[\n\\{b_1,\\ldots,b_n\\}\\subseteq I,\n\\]\nthen \\(a\\in T_P(I)\\). By the hypothesis \\(T_P(I)\\subseteq I\\), it follows that \\(a\\in I\\). Hence the rule is satisfied. Since this holds for every ground rule, \\(I\\) is a model of \\(P\\).\n\n\n5.1.2 If \\(I\\) is a model, then \\(T_P(I)\\subseteq I\\)\nWe prove the contrapositive. Suppose\n\\[\nT_P(I)\\setminus I\\ne\\varnothing.\n\\]\nChoose \\(a\\in T_P(I)\\setminus I\\). By the definition of \\(T_P\\), some ground rule\n\\[\na\\leftarrow b_1,\\ldots,b_n\n\\]\nhas its body contained in \\(I\\), while its head \\(a\\) is absent from \\(I\\). That rule is false in \\(I\\), so \\(I\\) is not a model.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Bottom-Up Semantics and Fixpoint Computation"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof-1",
+    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof-1",
+    "title": "Bottom-Up Semantics and Fixpoint Computation",
+    "section": "6.1 Proof",
+    "text": "6.1 Proof\nTake any \\(a\\in T_P(I)\\). Some ground rule\n\\[\na\\leftarrow b_1,\\ldots,b_n\n\\]\nhas\n\\[\n\\{b_1,\\ldots,b_n\\}\\subseteq I.\n\\]\nSince \\(I\\subseteq J\\), the same body is contained in \\(J\\). Therefore \\(a\\in T_P(J)\\).\nMonotonicity ensures that iteration from the bottom produces an ascending chain:\n\\[\n\\varnothing\n\\subseteq\nT_P(\\varnothing)\n\\subseteq\nT_P^2(\\varnothing)\n\\subseteq\nT_P^3(\\varnothing)\n\\subseteq\\cdots\n\\]\n\n\n\n\n\n\nflowchart LR\n  I0[\"Empty interpretation\"] --&gt; I1[\"T_P at stage 1\"]\n  I1 --&gt; I2[\"T_P at stage 2\"]\n  I2 --&gt; I3[\"T_P at stage 3\"]\n  I3 --&gt; IL[\"Limit at omega\"]\n  classDef stage fill:#0d6efd,color:#ffffff,stroke:#084298\n  class I0,I1,I2,I3,IL stage\n\n\n Repeated application of the monotone immediate-consequence operator builds an ascending chain from the empty interpretation. \n\n\n\nAt any finite stage there are two possibilities:\n\nif \\(T_P^{n+1}(\\varnothing)=T_P^n(\\varnothing)\\), a fixpoint has been reached;\nif the inclusion is strict, the current interpretation is not yet a model because \\(T_P(I)\\nsubseteq I\\).",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Bottom-Up Semantics and Fixpoint Computation"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof-2",
+    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof-2",
+    "title": "Bottom-Up Semantics and Fixpoint Computation",
+    "section": "7.1 Proof",
+    "text": "7.1 Proof\n\n7.1.1 Left-to-right inclusion\nSuppose\n\\[\na\\in T_P\\left(\\bigcup_{i\\ge0}I_i\\right).\n\\]\nThen there is a ground rule\n\\[\na\\leftarrow b_1,\\ldots,b_n\n\\]\nwhose body atoms all belong to the union. For each \\(b_j\\), choose an index \\(k_j\\) such that \\(b_j\\in I_{k_j}\\). Because the body is finite, the maximum\n\\[\nk=\\max\\{k_1,\\ldots,k_n\\}\n\\]\nexists. Since the chain is ascending, every body atom belongs to \\(I_k\\). Hence\n\\[\na\\in T_P(I_k)\n\\subseteq\n\\bigcup_{i\\ge0}T_P(I_i).\n\\]\nThe finiteness of rule bodies is crucial here: finitely many witnessing stages can be replaced by one largest stage.\n\n\n7.1.2 Right-to-left inclusion\nSuppose\n\\[\na\\in\\bigcup_{i\\ge0}T_P(I_i).\n\\]\nThen \\(a\\in T_P(I_k)\\) for some \\(k\\). A ground rule derives \\(a\\) from body atoms contained in \\(I_k\\). Since\n\\[\nI_k\\subseteq\\bigcup_{i\\ge0}I_i,\n\\]\nthe same rule derives \\(a\\) from the union. Thus\n\\[\na\\in T_P\\left(\\bigcup_{i\\ge0}I_i\\right).\n\\]",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Bottom-Up Semantics and Fixpoint Computation"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof-3",
+    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof-3",
+    "title": "Bottom-Up Semantics and Fixpoint Computation",
+    "section": "8.1 Proof",
+    "text": "8.1 Proof\nDefine the upward iterates of \\(T_P\\) by\n\\[\nT_P\\uparrow 0=\\varnothing,\n\\]\n\\[\nT_P\\uparrow(n+1)=T_P(T_P\\uparrow n),\n\\]\nand\n\\[\nT_P\\uparrow\\omega\n=\n\\bigcup_{n\\ge0}T_P\\uparrow n.\n\\]\nUpward continuity shows that the limit is a fixpoint:\n\\[\n\\begin{aligned}\nT_P(T_P\\uparrow\\omega)\n&=T_P\\left(\\bigcup_{n\\ge0}T_P\\uparrow n\\right)\\\\\n&=\\bigcup_{n\\ge0}T_P(T_P\\uparrow n)\\\\\n&=\\bigcup_{n\\ge0}T_P\\uparrow(n+1)\\\\\n&=T_P\\uparrow\\omega.\n\\end{aligned}\n\\]\nMoreover, every model \\(I\\) contains every stage of this construction. The proof is by induction:\n\n\\(T_P\\uparrow0=\\varnothing\\subseteq I\\);\nif \\(T_P\\uparrow n\\subseteq I\\), monotonicity gives \\[\nT_P\\uparrow(n+1)=T_P(T_P\\uparrow n)\\subseteq T_P(I),\n\\] and because \\(I\\) is a model, \\(T_P(I)\\subseteq I\\).\n\nTherefore the union of all stages is contained in every model.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Bottom-Up Semantics and Fixpoint Computation"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#example-why-descending-iteration-may-require-more-than-omega",
+    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#example-why-descending-iteration-may-require-more-than-omega",
+    "title": "Bottom-Up Semantics and Fixpoint Computation",
+    "section": "9.1 Example: why descending iteration may require more than \\(\\omega\\)",
+    "text": "9.1 Example: why descending iteration may require more than \\(\\omega\\)\nConsider\nr(0) :- r(0).\np(0) :- q(X).\nq(s(X)) :- q(X).\nThe upward construction derives nothing:\n\\[\nT_P\\uparrow\\omega=\\varnothing.\n\\]\nFor the descending construction, \\(T_P\\downarrow0=B_P\\) contains every ground atom over the predicates \\(r\\), \\(p\\) and \\(q\\). The first stages are:\n\\[\n\\begin{aligned}\nT_P\\downarrow1\n&=\\{r(0),p(0),q(s(0)),q(s(s(0))),\\ldots\\},\\\\\nT_P\\downarrow2\n&=\\{r(0),p(0),q(s(s(0))),q(s(s(s(0)))),\\ldots\\},\\\\\nT_P\\downarrow3\n&=\\{r(0),p(0),q(s(s(s(0)))),\\ldots\\}.\n\\end{aligned}\n\\]\nEach finite stage removes one more \\(q\\)-atom from the beginning of the chain. Their intersection is\n\\[\nT_P\\downarrow\\omega=\\{r(0),p(0)\\}.\n\\]\nThis set is not a fixpoint:\n\\[\nT_P(\\{r(0),p(0)\\})=\\{r(0)\\}.\n\\]\nApplying \\(T_P\\) once more produces \\(\\{r(0)\\}\\), which is the greatest fixpoint. Hence the construction needs a stage after \\(\\omega\\).\n\n\n\nStage\nRemaining atoms, schematically\n\n\n\n\n\\(0\\)\nall atoms in \\(B_P\\)\n\n\n\\(1\\)\n\\(r(0)\\), \\(p(0)\\), and \\(q\\)-atoms from \\(q(s(0))\\) onward\n\n\n\\(2\\)\n\\(r(0)\\), \\(p(0)\\), and \\(q\\)-atoms from \\(q(s(s(0)))\\) onward\n\n\n\\(\\omega\\)\n\\(\\{r(0),p(0)\\}\\), not a fixpoint\n\n\n\\(\\omega+1\\)\n\\(\\{r(0)\\}\\), the greatest fixpoint\n\n\n\nThe asymmetry between the least and greatest fixpoints is therefore structural: upward continuity guarantees that the least fixpoint is reached at \\(\\omega\\), while lack of downward continuity allows the greatest-fixpoint construction to continue beyond \\(\\omega\\).",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Bottom-Up Semantics and Fixpoint Computation"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html",
+    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html",
+    "title": "Semantics of Logic Programs",
     "section": "",
-    "text": "The set of solutions of a CSP \\(P\\) is denoted by\n\\[\n\\operatorname{Sol}(P).\n\\]\nThe problem is consistent or satisfiable if\n\\[\n\\operatorname{Sol}(P)\\neq\\varnothing.\n\\]\nIt is inconsistent or unsatisfiable if\n\\[\n\\operatorname{Sol}(P)=\\varnothing.\n\\]\nThe same notation may be applied to a single constraint or a subset of constraints. For a constraint \\(c\\), or a set of constraints \\(C\\), the notation\n\\[\nFV(C)\n\\]\ndenotes the variables occurring in \\(C\\).",
+    "text": "A logic program, like a first-order theory, is initially only a collection of symbols and formulas. Semantics assigns meanings to those symbols over a chosen universe of objects.\nConsider the program\nq(a).\nq(b).\nIts signature contains constants \\(a\\) and \\(b\\) and a unary predicate symbol \\(q\\). An interpretation must choose:\n\na nonempty universe \\(D\\);\nan element \\(a^{\\mathcal I}\\in D\\) for the constant \\(a\\);\nan element \\(b^{\\mathcal I}\\in D\\) for the constant \\(b\\);\na unary relation \\(q^{\\mathcal I}\\subseteq D\\) for the predicate \\(q\\).\n\nThe notation \\(s^{\\mathcal I}\\) denotes the meaning assigned to a symbol \\(s\\) by interpretation \\(\\mathcal I\\).\n\n\nA constant symbol denotes one object of the universe, but distinct constant symbols need not denote distinct objects. Thus an interpretation may satisfy either\n\\[\na^{\\mathcal I}\\ne b^{\\mathcal I}\n\\]\nor\n\\[\na^{\\mathcal I}=b^{\\mathcal I}.\n\\]\nThis choice changes the truth of formulas involving equality. The three situations illustrated in the deck are:\n\n\n\n\n\n\n\nInterpretation of the constants\nFormula made true\n\n\n\n\n\\(a^{\\mathcal I}\\ne b^{\\mathcal I}\\)\n\\(a\\ne b\\)\n\n\nA third object exists besides the denotations of \\(a\\) and \\(b\\)\n\\(\\exists X\\,(X\\ne a\\land X\\ne b)\\)\n\n\n\\(a^{\\mathcal I}=b^{\\mathcal I}\\)\n\\(a=b\\)\n\n\n\nThese are semantic alternatives. The symbols by themselves do not decide which alternative holds.\n\n\n\nThe next program uses a constant \\(a\\), a unary function symbol \\(s/1\\), a binary function symbol \\(g/2\\), and predicates \\(r/1\\) and \\(q/1\\):\nr(a).\nr(s(X)) :- r(X).\nq(g(X,Y)) :- r(X), r(Y).\nA function symbol must be interpreted as an actual total function over the universe. In an interpretation \\(\\mathcal I\\),\n\\[\ns^{\\mathcal I}:D\\to D,\n\\qquad\ng^{\\mathcal I}:D^2\\to D.\n\\]\nEquivalently, the binary function \\(g^{\\mathcal I}\\) may be represented by its graph\n\\[\nG=\\left\\{(x,y,z)\\in D^3\\mid g^{\\mathcal I}(x,y)=z\\right\\}.\n\\]\nCalling \\(g\\) a function imposes functionality and totality: each pair \\((x,y)\\) must determine exactly one output \\(z\\).\nThe progressive slide animation uses the universe\n\\[\nD=\\{0,1,2,3,4,\\ldots\\}\n\\]\nand first maps \\(a\\) to \\(0\\). It then illustrates one possible interpretation of the successor-like function:\n\\[\ns^{\\mathcal I}(0)=1,\n\\quad\ns^{\\mathcal I}(1)=2,\n\\quad\ns^{\\mathcal I}(2)=3,\n\\quad\\ldots\n\\]\nConsequently,\n\\[\n(s(a))^{\\mathcal I}=1,\n\\qquad\n(s(s(a)))^{\\mathcal I}=2,\n\\]\nand so on. A later animation frame illustrates a possible interpretation of \\(g\\) as a binary function on the same universe. The precise set of triples is part of the interpretation, not part of the syntax of \\(g\\).\n\n\n\nAn \\(n\\)-ary predicate symbol is interpreted as an \\(n\\)-ary relation:\n\\[\np^{\\mathcal I}\\subseteq D^n.\n\\]\nFor a unary predicate \\(q\\), there are two equivalent ways to present the same interpretation:\n\nby assigning a truth value to \\(q(d)\\) for every \\(d\\in D\\);\nby listing the extension \\[\nq^{\\mathcal I}=\\{d\\in D\\mid q(d)\\text{ is true in }\\mathcal I\\}.\n\\]\n\nThe handwritten annotation explicitly identifies these as “two ways of showing the same thing.” For a universe containing a triangle, a square, and a circle, for example,\n\\[\nq^{\\mathcal I}=\\{\\triangle,\\square\\}\n\\]\nmeans that \\(q(\\triangle)\\) and \\(q(\\square)\\) are true while \\(q(\\circ)\\) is false.\nA unary predicate over a universe of three objects has\n\\[\n2^3=8\n\\]\npossible interpretations, because each object may independently belong or not belong to the predicate extension. The deck highlights several characteristic cases:\n\n\n\n\n\n\n\nExtension of \\(q^{\\mathcal I}\\)\nFormula true in the interpretation\n\n\n\n\n\\(\\varnothing\\)\n\\(\\forall X\\,\\neg q(X)\\)\n\n\nA nonempty proper subset\n\\(\\exists X\\,q(X)\\) and, when applicable, two distinct objects outside or inside the extension\n\n\n\\(D\\)\n\\(\\forall X\\,q(X)\\)\n\n\n\nThe concrete formulas in the slide include\n\\[\n\\exists X\\,q(X)\n\\land\n\\exists X\\exists Y\\,(X\\ne Y\\land\\neg q(X)\\land\\neg q(Y)),\n\\]\nand\n\\[\n\\exists X\\,\\neg q(X)\n\\land\n\\exists X\\exists Y\\,(X\\ne Y\\land q(X)\\land q(Y)).\n\\]",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Constraint Propagation and Local Consistency"
+      "Semantics of Logic Programs"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#horizontal-constraints-as-relations",
-    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#horizontal-constraints-as-relations",
-    "title": "Constraint Propagation and Local Consistency",
-    "section": "2.1 Horizontal constraints as relations",
-    "text": "2.1 Horizontal constraints as relations\nFor two columns \\(i\\) and \\(j\\), the condition\n\\[\nX_i\\neq X_j\n\\]\nstands for the binary relation\n\\[\n\\begin{aligned}\n\\{&(1,2),(1,3),(1,4),\n(2,1),(2,3),(2,4),\\\\\n&(3,1),(3,2),(3,4),\n(4,1),(4,2),(4,3)\\}.\n\\end{aligned}\n\\]\nEvery tuple with distinct row values is admitted. The four tuples\n\\[\n(1,1),(2,2),(3,3),(4,4)\n\\]\nare excluded because they place two queens on the same row.",
+    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#constants-and-equality",
+    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#constants-and-equality",
+    "title": "Semantics of Logic Programs",
+    "section": "",
+    "text": "A constant symbol denotes one object of the universe, but distinct constant symbols need not denote distinct objects. Thus an interpretation may satisfy either\n\\[\na^{\\mathcal I}\\ne b^{\\mathcal I}\n\\]\nor\n\\[\na^{\\mathcal I}=b^{\\mathcal I}.\n\\]\nThis choice changes the truth of formulas involving equality. The three situations illustrated in the deck are:\n\n\n\n\n\n\n\nInterpretation of the constants\nFormula made true\n\n\n\n\n\\(a^{\\mathcal I}\\ne b^{\\mathcal I}\\)\n\\(a\\ne b\\)\n\n\nA third object exists besides the denotations of \\(a\\) and \\(b\\)\n\\(\\exists X\\,(X\\ne a\\land X\\ne b)\\)\n\n\n\\(a^{\\mathcal I}=b^{\\mathcal I}\\)\n\\(a=b\\)\n\n\n\nThese are semantic alternatives. The symbols by themselves do not decide which alternative holds.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Constraint Propagation and Local Consistency"
+      "Semantics of Logic Programs"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#diagonal-constraints-as-relations",
-    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#diagonal-constraints-as-relations",
-    "title": "Constraint Propagation and Local Consistency",
-    "section": "2.2 Diagonal constraints as relations",
-    "text": "2.2 Diagonal constraints as relations\nFor \\(i&lt;j\\), the diagonal condition is\n\\[\n|X_j-X_i|\\neq j-i.\n\\]\nFor example, if \\(i=2\\) and \\(j=4\\), the horizontal distance is \\(2\\). Therefore, row pairs at distance \\(2\\) are not admitted. In particular,\n\\[\n(2,4)\n\\]\nis excluded because\n\\[\n|4-2|=4-2=2.\n\\]\nThe tuple \\((2,2)\\) is also not admitted in the full queens model because it violates the horizontal constraint.",
+    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#function-symbols",
+    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#function-symbols",
+    "title": "Semantics of Logic Programs",
+    "section": "",
+    "text": "The next program uses a constant \\(a\\), a unary function symbol \\(s/1\\), a binary function symbol \\(g/2\\), and predicates \\(r/1\\) and \\(q/1\\):\nr(a).\nr(s(X)) :- r(X).\nq(g(X,Y)) :- r(X), r(Y).\nA function symbol must be interpreted as an actual total function over the universe. In an interpretation \\(\\mathcal I\\),\n\\[\ns^{\\mathcal I}:D\\to D,\n\\qquad\ng^{\\mathcal I}:D^2\\to D.\n\\]\nEquivalently, the binary function \\(g^{\\mathcal I}\\) may be represented by its graph\n\\[\nG=\\left\\{(x,y,z)\\in D^3\\mid g^{\\mathcal I}(x,y)=z\\right\\}.\n\\]\nCalling \\(g\\) a function imposes functionality and totality: each pair \\((x,y)\\) must determine exactly one output \\(z\\).\nThe progressive slide animation uses the universe\n\\[\nD=\\{0,1,2,3,4,\\ldots\\}\n\\]\nand first maps \\(a\\) to \\(0\\). It then illustrates one possible interpretation of the successor-like function:\n\\[\ns^{\\mathcal I}(0)=1,\n\\quad\ns^{\\mathcal I}(1)=2,\n\\quad\ns^{\\mathcal I}(2)=3,\n\\quad\\ldots\n\\]\nConsequently,\n\\[\n(s(a))^{\\mathcal I}=1,\n\\qquad\n(s(s(a)))^{\\mathcal I}=2,\n\\]\nand so on. A later animation frame illustrates a possible interpretation of \\(g\\) as a binary function on the same universe. The precise set of triples is part of the interpretation, not part of the syntax of \\(g\\).",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Constraint Propagation and Local Consistency"
+      "Semantics of Logic Programs"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#proof-rules",
-    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#proof-rules",
-    "title": "Constraint Propagation and Local Consistency",
-    "section": "4.1 Proof rules",
-    "text": "4.1 Proof rules\nA propagator is based on repeated applications of proof rules of the form\n\\[\n\\frac{\\phi}{\\psi},\n\\]\nwhere \\(\\phi\\) and \\(\\psi\\) are CSPs. The lower CSP may contain new variables that do not occur in the upper CSP.\nA rule is equivalence preserving when\n\\[\n\\operatorname{Sol}(\\phi)\n=\n\\operatorname{Sol}(\\psi)\\big|_{FV(\\phi)}.\n\\]\nThe restriction is essential because \\(\\psi\\) may introduce auxiliary variables. The transformed CSP can therefore have assignments over a larger variable set, while its projections onto the original variables must coincide with the original solutions.\n\n\n\n\n\n\nflowchart LR\n    A[\"Solutions of phi\"] --&gt; O[\"Assignments on original variables\"]\n    B[\"Solutions of psi\"] --&gt; R[\"Restrict to FV(phi)\"]\n    R --&gt; O\n\n\n Meaning of an equivalence-preserving propagation rule.",
+    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#predicate-symbols",
+    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#predicate-symbols",
+    "title": "Semantics of Logic Programs",
+    "section": "",
+    "text": "An \\(n\\)-ary predicate symbol is interpreted as an \\(n\\)-ary relation:\n\\[\np^{\\mathcal I}\\subseteq D^n.\n\\]\nFor a unary predicate \\(q\\), there are two equivalent ways to present the same interpretation:\n\nby assigning a truth value to \\(q(d)\\) for every \\(d\\in D\\);\nby listing the extension \\[\nq^{\\mathcal I}=\\{d\\in D\\mid q(d)\\text{ is true in }\\mathcal I\\}.\n\\]\n\nThe handwritten annotation explicitly identifies these as “two ways of showing the same thing.” For a universe containing a triangle, a square, and a circle, for example,\n\\[\nq^{\\mathcal I}=\\{\\triangle,\\square\\}\n\\]\nmeans that \\(q(\\triangle)\\) and \\(q(\\square)\\) are true while \\(q(\\circ)\\) is false.\nA unary predicate over a universe of three objects has\n\\[\n2^3=8\n\\]\npossible interpretations, because each object may independently belong or not belong to the predicate extension. The deck highlights several characteristic cases:\n\n\n\n\n\n\n\nExtension of \\(q^{\\mathcal I}\\)\nFormula true in the interpretation\n\n\n\n\n\\(\\varnothing\\)\n\\(\\forall X\\,\\neg q(X)\\)\n\n\nA nonempty proper subset\n\\(\\exists X\\,q(X)\\) and, when applicable, two distinct objects outside or inside the extension\n\n\n\\(D\\)\n\\(\\forall X\\,q(X)\\)\n\n\n\nThe concrete formulas in the slide include\n\\[\n\\exists X\\,q(X)\n\\land\n\\exists X\\exists Y\\,(X\\ne Y\\land\\neg q(X)\\land\\neg q(Y)),\n\\]\nand\n\\[\n\\exists X\\,\\neg q(X)\n\\land\n\\exists X\\exists Y\\,(X\\ne Y\\land q(X)\\land q(Y)).\n\\]",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Constraint Propagation and Local Consistency"
+      "Semantics of Logic Programs"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#example-propagating-xy",
-    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#example-propagating-xy",
-    "title": "Constraint Propagation and Local Consistency",
-    "section": "6.1 Example: propagating \\(X<Y\\)",
-    "text": "6.1 Example: propagating \\(X&lt;Y\\)\nStart with\n\\[\n\\langle X&lt;Y;\nX\\in5..15,\nY\\in0..10\\rangle.\n\\]\nFor \\(X\\) to have a supporting value in \\(Y\\)’s domain, \\(X\\) cannot exceed \\(9\\). For \\(Y\\) to have a supporting value in \\(X\\)’s domain, \\(Y\\) must be at least \\(6\\). Propagation therefore yields\n\\[\n\\langle X&lt;Y;\nX\\in5..9,\nY\\in6..10\\rangle.\n\\]\nThe relation represented by the remaining values is\n\\[\n\\begin{aligned}\n\\{&(5,6),(5,7),(5,8),(5,9),(5,10),\\\\\n&(6,7),(6,8),(6,9),(6,10),\\\\\n&(7,8),(7,9),(7,10),\\\\\n&(8,9),(8,10),(9,10)\\}.\n\\end{aligned}\n\\]\nEvery retained value participates in at least one admitted pair.",
+    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#logical-consequence",
+    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#logical-consequence",
+    "title": "Semantics of Logic Programs",
+    "section": "2.1 Logical consequence",
+    "text": "2.1 Logical consequence\nAn atom \\(q(t_1,\\ldots,t_n)\\) is a logical consequence of a program or theory \\(P\\) when it is true in every model of \\(P\\). This is written\n\\[\nP\\models q(t_1,\\ldots,t_n).\n\\]\nIf \\(Q\\) is the relation interpreting \\(q\\), this means\n\\[\n\\left(t_1^{\\mathcal I},\\ldots,t_n^{\\mathcal I}\\right)\\in Q\n\\]\nfor every model \\(\\mathcal I\\) of \\(P\\).\nThe set of logical consequences is the semantic information that the program forces, independently of arbitrary choices made by individual models. The lecture therefore asks two questions:\n\nDoes a suitable semantic object always exist?\nIf it exists, how can it be computed?\n\nThis lecture answers the existence and characterization questions for definite programs. Computation is left as the next step.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Constraint Propagation and Local Consistency"
+      "Semantics of Logic Programs"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#example-over-the-real-numbers",
-    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#example-over-the-real-numbers",
-    "title": "Constraint Propagation and Local Consistency",
-    "section": "8.1 Example over the real numbers",
-    "text": "8.1 Example over the real numbers\nConsider\n\\[\nX^2-2XY+Y^2&lt;5,\n\\qquad\nX&gt;0,\n\\qquad\nY&gt;0.\n\\]\nSince\n\\[\nX^2-2XY+Y^2=(X-Y)^2,\n\\]\nwe have\n\\[\n(X-Y)^2&lt;5.\n\\]\nThe lecture adds the weaker but simpler implied constraint\n\\[\nX-Y&lt;3.\n\\]\nThis does not add new semantic information, because it follows from the original inequality, but the simpler constraint can help later propagation.",
+    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#herbrand-universe",
+    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#herbrand-universe",
+    "title": "Semantics of Logic Programs",
+    "section": "3.1 Herbrand universe",
+    "text": "3.1 Herbrand universe\nThe Herbrand universe \\(H_P\\) is the set of all ground terms that can be constructed using the constant and function symbols occurring in \\(P\\). Ground terms are interpreted as themselves.\nExamples from the deck are:\n\nwith constants \\(a\\) and \\(b\\) and no function symbols, \\[\nH_P=\\{a,b\\};\n\\]\nwith the constant \\(0\\) and unary function \\(s\\), \\[\nH_P=\\{0,s(0),s(s(0)),s(s(s(0))),\\ldots\\}.\n\\]\n\nThus, in a Herbrand interpretation,\n\\[\na^{\\mathcal I}=a,\n\\qquad\nb^{\\mathcal I}=b,\n\\qquad\ns^{\\mathcal I}(s(0))=s(s(0)).\n\\]\nThe syntactic terms themselves are the universe elements. This removes the earlier ambiguity in which \\(a\\) and \\(b\\) could denote the same external object.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Constraint Propagation and Local Consistency"
+      "Semantics of Logic Programs"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#examples",
-    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#examples",
-    "title": "Constraint Propagation and Local Consistency",
-    "section": "11.1 Examples",
-    "text": "11.1 Examples\nThe CSP\n\\[\n\\langle X_1\\geq0,\nX_2\\geq0;\nX_1\\in\\mathbb N,\nX_2\\in\\mathbb N\\rangle\n\\]\nis node consistent because the natural-number domains already satisfy the unary lower bounds.\nThe CSP\n\\[\n\\langle X_1\\geq5,\nX_2\\geq1;\nX_1\\in\\mathbb N,\nX_2\\in\\mathbb N\\rangle\n\\]\nis not node consistent, although it is consistent: it admits solutions, but the domains have not yet been restricted to the unary constraints.\nThe CSP\n\\[\n\\langle X_1\\neq X_2,\nX_1=0,\nX_2=0;\nX_1\\in0..0,\nX_2\\in0..0\\rangle\n\\]\nis node consistent because the unary equalities coincide with the singleton domains. Nevertheless, it is inconsistent because the binary disequality cannot be satisfied.\n\n\n\n\n\n\nImportantLocal consistency is not global consistency\n\n\n\nNode consistency considers unary constraints only. A node-consistent CSP may still be unsatisfiable because a binary or higher-arity constraint produces a contradiction.",
+    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#herbrand-models-as-sets-of-atoms",
+    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#herbrand-models-as-sets-of-atoms",
+    "title": "Semantics of Logic Programs",
+    "section": "3.2 Herbrand models as sets of atoms",
+    "text": "3.2 Herbrand models as sets of atoms\nAn interpretation over \\(H_P\\) may or may not be a model. For the program\nu(a).\nq(b).\nr(X) :- u(X).\nthe Herbrand interpretation\n\\[\nU=\\{a\\},\n\\qquad\nQ=\\{b\\},\n\\qquad\nR=\\{a,b\\}\n\\]\nis a model, whereas\n\\[\nU=\\{a,b\\},\n\\qquad\nQ=\\{b\\},\n\\qquad\nR=\\{a\\}\n\\]\nis not.\nBecause all ground terms have fixed meanings, a Herbrand interpretation can be represented uniquely by the ground atoms it makes true:\n\n\n\nInterpretation\nSet-of-atoms representation\nModel?\n\n\n\n\n\\(U=\\{a\\}\\), \\(Q=\\{b\\}\\), \\(R=\\{a,b\\}\\)\n\\(\\{u(a),q(b),r(a),r(b)\\}\\)\nYes\n\n\n\\(U=\\{a,b\\}\\), \\(Q=\\{b\\}\\), \\(R=\\{a\\}\\)\n\\(\\{u(a),u(b),q(b),r(a)\\}\\)\nNo",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Constraint Propagation and Local Consistency"
+      "Semantics of Logic Programs"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#achieving-node-consistency",
-    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#achieving-node-consistency",
-    "title": "Constraint Propagation and Local Consistency",
-    "section": "11.2 Achieving node consistency",
-    "text": "11.2 Achieving node consistency\nTo achieve node consistency, each unary constraint must be incorporated into the domain of the variable on which it is defined.\nLet (u) be a unary constraint on variable (X), and let (D_X) be the current domain of (X). The corresponding domain-reduction rule is\n\\[\n\\langle u; X\\in D_X\\rangle\n\\quad\\longrightarrow\\quad\n\\langle u; X\\in D_X\\cap u\\rangle.\n\\]\nHere, the unary constraint (u) can be viewed as the set of values that it permits. Therefore,\n\\[\nD_X\\cap u\n\\]\ncontains exactly the values that:\n\nalready belong to the current domain (D_X); and\nsatisfy the unary constraint (u).\n\nFor example, consider\n\\[\nX\\in\\{1,2,3,4,5\\}\n\\]\nand the unary constraint\n\\[\nX\\geq3.\n\\]\nThe constraint admits the values\n\\[\nu=\\{3,4,5,\\ldots\\}.\n\\]\nAfter intersecting the domain with the constraint, we obtain\n\\[\nD_X\\cap u\n=\n\\{1,2,3,4,5\\}\\cap\\{3,4,5,\\ldots\\}\n=\n\\{3,4,5\\}.\n\\]\nThe values (1) and (2) are removed because they cannot satisfy the unary constraint.\n\n11.2.1 Complexity of achieving node consistency\nLet\n\\[\nc=|C|\n\\]\nbe the total number of constraints in the CSP, and let\n\\[\nd=\\max_i |D_i|\n\\]\nbe the size of the largest variable domain.\nThe notation\n\\[\nO(cd)\n\\]\nis an asymptotic upper bound on the running time. It means that, in the worst case, the amount of work grows proportionally to the product of:\n\nthe number (c) of constraints that must be examined; and\nthe maximum number (d) of domain values that may need to be checked for each constraint.\n\nFor one unary constraint on a variable (X), the algorithm may need to inspect every value in (D_X) to determine whether that value satisfies the constraint. Since\n\\[\n|D_X|\\leq d,\n\\]\nprocessing one unary constraint requires at most (d) value checks. Its worst-case cost is therefore\n\\[\nO(d).\n\\]\nIf there are at most (c) constraints to examine, and each one may require up to (d) checks, the total number of checks is bounded by\n\\[\nc\\cdot d.\n\\]\nTherefore, the overall worst-case running time is\n\\[\n\\boxed{O(cd)}.\n\\]\nFor example, if the CSP contains (c=10) unary constraints and every domain contains at most (d=20) values, a direct implementation performs at most approximately\n\\[\n10\\cdot20=200\n\\]\nconstraint-value checks, ignoring constant implementation costs.\n\n\n\n\n\n\nNoteMeaning of big-O notation\n\n\n\nThe expression (O(cd)) does not mean that the algorithm always performs exactly (cd) operations. It describes how the worst-case running time grows as the input becomes larger.\nConstant factors and lower-order terms are omitted. For example, running times such as\n\\[\n2cd,\\qquad 5cd+c,\\qquad cd+3d\n\\]\nare all represented asymptotically as\n\\[\nO(cd),\n\\]\nbecause the product (cd) determines the dominant growth when the numbers of constraints and domain values increase.\n\n\n\n\n11.2.2 Why the process terminates\nNode-consistency rules only remove values from domains:\n\\[\nD'_X\\subseteq D_X.\n\\]\nThey never reintroduce a value that has already been removed. Domain reduction is therefore monotone.\nSince every domain is finite, only finitely many values can be removed. The process must eventually reach a state in which no unary constraint can remove any additional value. At that point, the CSP is node consistent.\nBecause each unary constraint acts only on the domain of its own variable, the order in which the node-consistency rules are applied does not affect the final reduced domains.",
+    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#herbrand-base",
+    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#herbrand-base",
+    "title": "Semantics of Logic Programs",
+    "section": "4.1 Herbrand base",
+    "text": "4.1 Herbrand base\nThe Herbrand base \\(B_P\\) is the set of all ground atoms that can be formed from the predicate symbols of \\(P\\) and the ground terms in \\(H_P\\):\n\\[\nB_P\n=\n\\left\\{\nq(t_1,\\ldots,t_n)\n\\ \\middle|\\\n\\begin{array}{l}\nq/n\\text{ is a predicate symbol in }P,\\\\\nt_1,\\ldots,t_n\\in H_P\n\\end{array}\n\\right\\}.\n\\]\nEvery subset \\(I\\subseteq B_P\\) uniquely determines a Herbrand interpretation: precisely the atoms in \\(I\\) are true. Therefore the collection of all Herbrand interpretations is the power set\n\\[\n\\mathcal P(B_P).\n\\]\nThe lecture uses two examples to show that the base may be finite or infinite. A program containing only \\(a\\), \\(b\\), and predicates has a finite Herbrand universe, while\nnat(0).\nnat(s(X)) :- nat(X).\ngenerates the infinite universe \\(\\{0,s(0),s(s(0)),\\ldots\\}\\) and corresponding atoms \\(nat(0)\\), \\(nat(s(0))\\), and so forth.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Constraint Propagation and Local Consistency"
+      "Semantics of Logic Programs"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#example-a-consistent-but-non-arc-consistent-csp",
-    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#example-a-consistent-but-non-arc-consistent-csp",
-    "title": "Constraint Propagation and Local Consistency",
-    "section": "12.1 Example: a consistent but non-arc-consistent CSP",
-    "text": "12.1 Example: a consistent but non-arc-consistent CSP\nConsider\n\\[\n\\langle X&lt;Y;\nX\\in5..10,\nY\\in3..7\\rangle.\n\\]\nThe CSP is consistent because, for example, \\((5,6)\\) is a solution. It is not arc consistent:\n\n\\(X=7,8,9,10\\) have no larger supporting value in \\(D_Y\\);\n\\(Y=3,4,5\\) have no smaller supporting value in \\(D_X\\).\n\nArc-consistency filtering reduces the domains to\n\\[\nX\\in5..6,\n\\qquad\nY\\in6..7.\n\\]",
+    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#complete-lattice-structure",
+    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#complete-lattice-structure",
+    "title": "Semantics of Logic Programs",
+    "section": "4.2 Complete lattice structure",
+    "text": "4.2 Complete lattice structure\nOrdered by set inclusion, the interpretations form\n\\[\n\\left(\\mathcal P(B_P),\\subseteq\\right).\n\\]\nA complete lattice is a partially ordered set in which every collection of elements, finite or infinite, has both a supremum and an infimum. For a family \\(\\{S_i\\}_{i\\in J}\\) of subsets of \\(B_P\\),\n\\[\n\\sup_{i\\in J}S_i\n=\n\\bigcup_{i\\in J}S_i,\n\\]\nand\n\\[\n\\inf_{i\\in J}S_i\n=\n\\bigcap_{i\\in J}S_i.\n\\]\nThe least element is \\(\\varnothing\\), which makes no ground atom true. The greatest element is \\(B_P\\), which makes every ground atom true.\n\n\n\n\n\n\nflowchart TD\n  TOP[\"B_P\"] --&gt; I1[\"Interpretation I_1\"]\n  TOP --&gt; I2[\"Interpretation I_2\"]\n  I1 --&gt; MEET[\"I_1 intersection I_2\"]\n  I2 --&gt; MEET\n  MEET --&gt; BOT[\"Empty interpretation\"]\n  classDef boundary fill:#6f42c1,color:#ffffff,stroke:#432874\n  classDef interp fill:#0d6efd,color:#ffffff,stroke:#084298\n  class TOP,BOT boundary\n  class I1,I2,MEET interp\n\n\n Herbrand interpretations form a complete lattice ordered by inclusion, with intersection as meet and union as join. \n\n\n\nThis lattice structure matters because the semantics of a definite program will be obtained by taking the intersection of all its Herbrand models.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Constraint Propagation and Local Consistency"
+      "Semantics of Logic Programs"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#arc-consistency-does-not-imply-satisfiability",
-    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#arc-consistency-does-not-imply-satisfiability",
-    "title": "Constraint Propagation and Local Consistency",
-    "section": "12.2 Arc consistency does not imply satisfiability",
-    "text": "12.2 Arc consistency does not imply satisfiability\nConsider\n\\[\nX\\neq Y,\n\\qquad\nY\\neq Z,\n\\qquad\nX\\neq Z\n\\]\nwith\n\\[\nX,Y,Z\\in\\{0,1\\}.\n\\]\nEach binary disequality is arc consistent: every value has the opposite value as support in the neighbouring domain. However, three variables cannot be pairwise different using only two values. The complete CSP is therefore inconsistent.\nThis example shows that arc consistency is local to individual binary constraints. It does not detect every global contradiction.",
+    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#a-satisfiable-theory-with-no-positive-ground-consequence",
+    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#a-satisfiable-theory-with-no-positive-ground-consequence",
+    "title": "Semantics of Logic Programs",
+    "section": "6.1 A satisfiable theory with no positive ground consequence",
+    "text": "6.1 A satisfiable theory with no positive ground consequence\nLet\n\\[\nT=q(a)\\lor q(b).\n\\]\nIts Herbrand base is \\(B_T=\\{q(a),q(b)\\}\\), so there are four Herbrand interpretations:\n\\[\n\\varnothing,\n\\quad\n\\{q(a)\\},\n\\quad\n\\{q(b)\\},\n\\quad\n\\{q(a),q(b)\\}.\n\\]\nExactly three are models; only \\(\\varnothing\\) fails to satisfy the disjunction.\n\n\n\nHerbrand interpretation\nModel of \\(q(a)\\lor q(b)\\)?\n\n\n\n\n\\(\\varnothing\\)\nNo\n\n\n\\(\\{q(a)\\}\\)\nYes\n\n\n\\(\\{q(b)\\}\\)\nYes\n\n\n\\(\\{q(a),q(b)\\}\\)\nYes\n\n\n\nThere is no ground atom \\(A\\) such that \\(T\\models A\\): one model makes only \\(q(a)\\) true and another makes only \\(q(b)\\) true. Moreover, the intersection of all three models is \\(\\varnothing\\), which is not itself a model. This failure of closure under intersection is exactly what prevents a minimum model.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Constraint Propagation and Local Consistency"
+      "Semantics of Logic Programs"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#branch-x_11-propagation-detects-failure",
-    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#branch-x_11-propagation-detects-failure",
-    "title": "Constraint Propagation and Local Consistency",
-    "section": "15.1 Branch \\(X_1=1\\): propagation detects failure",
-    "text": "15.1 Branch \\(X_1=1\\): propagation detects failure\nAfter choosing\n\\[\nD(X_1)=\\{1\\},\n\\]\npropagation first removes values attacked by the queen at column \\(1\\), row \\(1\\):\n\\[\nD(X_2)=\\{3,4\\},\n\\qquad\nD(X_3)=\\{2,4\\},\n\\qquad\nD(X_4)=\\{2,3\\}.\n\\]\nFurther support checks force\n\\[\nD(X_2)=\\{4\\}\n\\]\nand then\n\\[\nD(X_3)=\\{2\\}.\n\\]\nAt this point, the remaining constraints remove the last support for \\(X_3\\), yielding\n\\[\nD(X_3)=\\varnothing.\n\\]\nThe branch becomes \\(\\mathit{fail}\\) before a complete assignment is generated.\n\n\n\n\n\n\n\n\n\n\nPropagation stage\n\\(D(X_1)\\)\n\\(D(X_2)\\)\n\\(D(X_3)\\)\n\\(D(X_4)\\)\n\n\n\n\nAfter decision\n\\(\\{1\\}\\)\n\\(\\{1,2,3,4\\}\\)\n\\(\\{1,2,3,4\\}\\)\n\\(\\{1,2,3,4\\}\\)\n\n\nInitial filtering\n\\(\\{1\\}\\)\n\\(\\{3,4\\}\\)\n\\(\\{2,4\\}\\)\n\\(\\{2,3\\}\\)\n\n\nFurther propagation\n\\(\\{1\\}\\)\n\\(\\{4\\}\\)\n\\(\\{2,4\\}\\)\n\\(\\{2,3\\}\\)\n\n\nMore propagation\n\\(\\{1\\}\\)\n\\(\\{4\\}\\)\n\\(\\{2\\}\\)\n\\(\\{2,3\\}\\)\n\n\nFailure\n\\(\\{1\\}\\)\n\\(\\{4\\}\\)\n\\(\\varnothing\\)\n\\(\\{2,3\\}\\)",
+    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#an-inconsistent-theory",
+    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#an-inconsistent-theory",
+    "title": "Semantics of Logic Programs",
+    "section": "6.2 An inconsistent theory",
+    "text": "6.2 An inconsistent theory\nThe second example conjoins all four possible disjunctions over \\(q(a)\\) and \\(q(b)\\):\n\\[\n\\begin{aligned}\nT={}&(q(a)\\lor q(b))\n\\land(\\neg q(a)\\lor q(b))\\\\\n&\\land(q(a)\\lor\\neg q(b))\n\\land(\\neg q(a)\\lor\\neg q(b)).\n\\end{aligned}\n\\]\nEach of the four Herbrand interpretations falsifies at least one conjunct. Therefore \\(T\\) has no model.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Constraint Propagation and Local Consistency"
+      "Semantics of Logic Programs"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#branch-x_12-propagation-reaches-a-solution",
-    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#branch-x_12-propagation-reaches-a-solution",
-    "title": "Constraint Propagation and Local Consistency",
-    "section": "15.2 Branch \\(X_1=2\\): propagation reaches a solution",
-    "text": "15.2 Branch \\(X_1=2\\): propagation reaches a solution\nNow choose\n\\[\nD(X_1)=\\{2\\}.\n\\]\nArc-consistency filtering produces\n\\[\nD(X_2)=\\{4\\},\n\\qquad\nD(X_3)=\\{1,3\\},\n\\qquad\nD(X_4)=\\{1,3,4\\}.\n\\]\nFurther propagation removes unsupported values:\n\\[\nD(X_3)=\\{1\\},\n\\qquad\nD(X_4)=\\{3,4\\},\n\\]\nand finally\n\\[\nD(X_4)=\\{3\\}.\n\\]\nAll domains are singleton, so the solved assignment is\n\\[\n(X_1,X_2,X_3,X_4)=(2,4,1,3).\n\\]\n\n\n\n\n\n\n\n\n\n\nPropagation stage\n\\(D(X_1)\\)\n\\(D(X_2)\\)\n\\(D(X_3)\\)\n\\(D(X_4)\\)\n\n\n\n\nAfter decision\n\\(\\{2\\}\\)\n\\(\\{1,2,3,4\\}\\)\n\\(\\{1,2,3,4\\}\\)\n\\(\\{1,2,3,4\\}\\)\n\n\nInitial filtering\n\\(\\{2\\}\\)\n\\(\\{4\\}\\)\n\\(\\{1,3\\}\\)\n\\(\\{1,3,4\\}\\)\n\n\nFurther propagation\n\\(\\{2\\}\\)\n\\(\\{4\\}\\)\n\\(\\{1\\}\\)\n\\(\\{3,4\\}\\)\n\n\nSolved form\n\\(\\{2\\}\\)\n\\(\\{4\\}\\)\n\\(\\{1\\}\\)\n\\(\\{3\\}\\)\n\n\n\nThe two branches demonstrate why propagation is useful:\n\nan impossible choice can be rejected without enumerating complete continuations;\na promising choice can cause a chain of deterministic reductions that constructs the solution.",
+    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#intersection-of-two-models",
+    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#intersection-of-two-models",
+    "title": "Semantics of Logic Programs",
+    "section": "7.1 Intersection of two models",
+    "text": "7.1 Intersection of two models\n\n\nBinary intersection lemma\n\nLet \\(P\\) be a definite-clause program. If \\(I_1\\) and \\(I_2\\) are Herbrand models of \\(P\\), then\n\\[\nI_1\\cap I_2\n\\]\nis also a Herbrand model of \\(P\\).\n\nTo see why, take a ground instance\n\\[\na\\leftarrow b_1,\\ldots,b_n\n\\]\nof a rule in \\(P\\). Suppose that its body is true in \\(I_1\\cap I_2\\):\n\\[\n\\{b_1,\\ldots,b_n\\}\\subseteq I_1\\cap I_2.\n\\]\nThen all body atoms belong to both \\(I_1\\) and \\(I_2\\). Since both interpretations are models, the head \\(a\\) belongs to both of them. Hence\n\\[\na\\in I_1\\cap I_2,\n\\]\nso the rule remains satisfied in the intersection.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Constraint Propagation and Local Consistency"
+      "Semantics of Logic Programs"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#intersection-of-any-family-of-models",
+    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#intersection-of-any-family-of-models",
+    "title": "Semantics of Logic Programs",
+    "section": "7.2 Intersection of any family of models",
+    "text": "7.2 Intersection of any family of models\n\n\nArbitrary intersection lemma\n\nLet \\(P\\) be a definite-clause program and let \\(I_1,I_2,I_3,\\ldots\\) be Herbrand models of \\(P\\). Then\n\\[\n\\bigcap_i I_i\n\\]\nis a Herbrand model of \\(P\\).\n\nThe complete-lattice property guarantees that the intersection is still a subset of \\(B_P\\), hence a Herbrand interpretation. If the body of a ground rule belongs to the intersection, it belongs to every \\(I_i\\). Every model must then contain the head, so the head also belongs to the intersection.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Semantics of Logic Programs"
     ]
   },
   {
@@ -5697,291 +5829,387 @@
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html",
-    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html",
-    "title": "Semantics of Logic Programs",
+    "objectID": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html",
+    "href": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html",
+    "title": "ASP Modelling: Combinatorial Problems and Optimization",
     "section": "",
-    "text": "A logic program, like a first-order theory, is initially only a collection of symbols and formulas. Semantics assigns meanings to those symbols over a chosen universe of objects.\nConsider the program\nq(a).\nq(b).\nIts signature contains constants \\(a\\) and \\(b\\) and a unary predicate symbol \\(q\\). An interpretation must choose:\n\na nonempty universe \\(D\\);\nan element \\(a^{\\mathcal I}\\in D\\) for the constant \\(a\\);\nan element \\(b^{\\mathcal I}\\in D\\) for the constant \\(b\\);\na unary relation \\(q^{\\mathcal I}\\subseteq D\\) for the predicate \\(q\\).\n\nThe notation \\(s^{\\mathcal I}\\) denotes the meaning assigned to a symbol \\(s\\) by interpretation \\(\\mathcal I\\).\n\n\nA constant symbol denotes one object of the universe, but distinct constant symbols need not denote distinct objects. Thus an interpretation may satisfy either\n\\[\na^{\\mathcal I}\\ne b^{\\mathcal I}\n\\]\nor\n\\[\na^{\\mathcal I}=b^{\\mathcal I}.\n\\]\nThis choice changes the truth of formulas involving equality. The three situations illustrated in the deck are:\n\n\n\n\n\n\n\nInterpretation of the constants\nFormula made true\n\n\n\n\n\\(a^{\\mathcal I}\\ne b^{\\mathcal I}\\)\n\\(a\\ne b\\)\n\n\nA third object exists besides the denotations of \\(a\\) and \\(b\\)\n\\(\\exists X\\,(X\\ne a\\land X\\ne b)\\)\n\n\n\\(a^{\\mathcal I}=b^{\\mathcal I}\\)\n\\(a=b\\)\n\n\n\nThese are semantic alternatives. The symbols by themselves do not decide which alternative holds.\n\n\n\nThe next program uses a constant \\(a\\), a unary function symbol \\(s/1\\), a binary function symbol \\(g/2\\), and predicates \\(r/1\\) and \\(q/1\\):\nr(a).\nr(s(X)) :- r(X).\nq(g(X,Y)) :- r(X), r(Y).\nA function symbol must be interpreted as an actual total function over the universe. In an interpretation \\(\\mathcal I\\),\n\\[\ns^{\\mathcal I}:D\\to D,\n\\qquad\ng^{\\mathcal I}:D^2\\to D.\n\\]\nEquivalently, the binary function \\(g^{\\mathcal I}\\) may be represented by its graph\n\\[\nG=\\left\\{(x,y,z)\\in D^3\\mid g^{\\mathcal I}(x,y)=z\\right\\}.\n\\]\nCalling \\(g\\) a function imposes functionality and totality: each pair \\((x,y)\\) must determine exactly one output \\(z\\).\nThe progressive slide animation uses the universe\n\\[\nD=\\{0,1,2,3,4,\\ldots\\}\n\\]\nand first maps \\(a\\) to \\(0\\). It then illustrates one possible interpretation of the successor-like function:\n\\[\ns^{\\mathcal I}(0)=1,\n\\quad\ns^{\\mathcal I}(1)=2,\n\\quad\ns^{\\mathcal I}(2)=3,\n\\quad\\ldots\n\\]\nConsequently,\n\\[\n(s(a))^{\\mathcal I}=1,\n\\qquad\n(s(s(a)))^{\\mathcal I}=2,\n\\]\nand so on. A later animation frame illustrates a possible interpretation of \\(g\\) as a binary function on the same universe. The precise set of triples is part of the interpretation, not part of the syntax of \\(g\\).\n\n\n\nAn \\(n\\)-ary predicate symbol is interpreted as an \\(n\\)-ary relation:\n\\[\np^{\\mathcal I}\\subseteq D^n.\n\\]\nFor a unary predicate \\(q\\), there are two equivalent ways to present the same interpretation:\n\nby assigning a truth value to \\(q(d)\\) for every \\(d\\in D\\);\nby listing the extension \\[\nq^{\\mathcal I}=\\{d\\in D\\mid q(d)\\text{ is true in }\\mathcal I\\}.\n\\]\n\nThe handwritten annotation explicitly identifies these as “two ways of showing the same thing.” For a universe containing a triangle, a square, and a circle, for example,\n\\[\nq^{\\mathcal I}=\\{\\triangle,\\square\\}\n\\]\nmeans that \\(q(\\triangle)\\) and \\(q(\\square)\\) are true while \\(q(\\circ)\\) is false.\nA unary predicate over a universe of three objects has\n\\[\n2^3=8\n\\]\npossible interpretations, because each object may independently belong or not belong to the predicate extension. The deck highlights several characteristic cases:\n\n\n\n\n\n\n\nExtension of \\(q^{\\mathcal I}\\)\nFormula true in the interpretation\n\n\n\n\n\\(\\varnothing\\)\n\\(\\forall X\\,\\neg q(X)\\)\n\n\nA nonempty proper subset\n\\(\\exists X\\,q(X)\\) and, when applicable, two distinct objects outside or inside the extension\n\n\n\\(D\\)\n\\(\\forall X\\,q(X)\\)\n\n\n\nThe concrete formulas in the slide include\n\\[\n\\exists X\\,q(X)\n\\land\n\\exists X\\exists Y\\,(X\\ne Y\\land\\neg q(X)\\land\\neg q(Y)),\n\\]\nand\n\\[\n\\exists X\\,\\neg q(X)\n\\land\n\\exists X\\exists Y\\,(X\\ne Y\\land q(X)\\land q(Y)).\n\\]",
+    "text": "The lecture turns the previously introduced Answer Set Programming (ASP) language into a modelling tool. The input describes a finite problem instance; rules generate candidate assignments; integrity constraints reject assignments that violate hard requirements; and aggregates or optimization statements compare the remaining candidates.\nThe examples progress from compact assignment problems to scheduling, bioinformatics, and a geometric protein-folding model. The same modelling pattern recurs throughout:\n\ndefine the finite objects and domains;\nchoose one or more values for each object;\nstate the required relationships as rules or constraints;\noptionally optimize among the valid models.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Semantics of Logic Programs"
+      "ASP Modelling: Combinatorial Problems and Optimization"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#constants-and-equality",
-    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#constants-and-equality",
-    "title": "Semantics of Logic Programs",
+    "objectID": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#magic-squares",
+    "href": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#magic-squares",
+    "title": "ASP Modelling: Combinatorial Problems and Optimization",
+    "section": "2.1 Magic squares",
+    "text": "2.1 Magic squares\nAn (nn) magic square contains every integer from (1) through (n^2) exactly once. The sum in every row, column, and main diagonal must be equal. The total of the numbers is\n\\[\n1+2+\\cdots+n^2=\\frac{n^2(n^2+1)}{2}.\n\\]\nSince there are (n) rows with a common sum, the target for each row, column, and diagonal is\n\\[\n\\operatorname{magicval}=\\frac{n(n^2+1)}{2}.\n\\]\nFor (n=3), this target is (15).\nThe ASP model uses lato for indices (1,,n), valore for the numbers, and magic(X,Y,V) to mean that cell ((X,Y)) contains (V).\nlato(1..n).\nvalore(1..n*n).\ndiag(1..2).\nmagicval(((n*n)*(n*n+1))/(2*n)).\n\n1 { magic(X,Y,V) : valore(V) } 1 :- lato(X), lato(Y).\n1 { magic(X,Y,V) : lato(X), lato(Y) } 1 :- valore(V).\n\nsum_cols(X,S) :- S = #sum{V : magic(X,L,V), lato(L)}, lato(X).\nsum_rows(Y,S) :- S = #sum{V : magic(L,Y,V), lato(L)}, lato(Y).\nsum_diag(1,S) :- S = #sum{V : magic(L,L,V), lato(L)}.\nsum_diag(2,S) :- S = #sum{V : magic(L,n-L+1,V), lato(L)}.\n\n% Equal columns\n:- lato(X), sum_cols(X,V), magicval(T), V != T.\n% Equal rows\n:- lato(X), sum_rows(X,V), magicval(T), V != T.\n% Equal diagonals\n:- diag(D), sum_diag(D,V), magicval(T), V != T.\nThe first cardinality rule is instantiated for every cell. Its lower and upper bounds are both (1), so exactly one magic(X,Y,V) is selected for each pair ((X,Y)). The second rule is instantiated for each value (V), and requires that value to occur in exactly one cell. Together, they express a bijection between the (n^2) cells and the (n^2) values.\nThe aggregate rules calculate one sum per column, one per row, and the two diagonal sums. For the second diagonal, (n-L+1) traverses the opposite direction. Each integrity constraint rejects a candidate as soon as one computed sum differs from the target.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "ASP Modelling: Combinatorial Problems and Optimization"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#sudoku",
+    "href": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#sudoku",
+    "title": "ASP Modelling: Combinatorial Problems and Optimization",
+    "section": "2.2 Sudoku",
+    "text": "2.2 Sudoku\nA Sudoku is another finite assignment problem. Each cell of a (9) grid receives a value from (1) to (9), subject to four requirements:\n\nevery cell has exactly one value;\neach value occurs once in each row;\neach value occurs once in each column;\neach value occurs once in each (3) subsquare.\n\nThe puzzle supplied in the lecture is shown below. Coordinates are written as ((,)). Its clue facts include x(1,3,6), x(1,8,9), x(2,4,5), x(2,6,1), and x(2,7,7); the other givens appear in the grid.\n\n\n\nThe lecture’s initial 9-by-9 Sudoku puzzle, with row and column coordinates.\n\n\nThe predicate x(X,Y,N) means that row (X), column (Y) contains digit (N). Clue facts fix selected atoms. The remaining rules generate values for the empty cells while enforcing the four requirements.\ncoord(1..9).\nval(1..9).\n\n% Assign a pair (X,Y) to a subsquare\nsquare(I,X,Y) :-\n    coord(X), coord(Y), coord(I),\n    I == (X-1) / 3 + 3*((Y-1) / 3) + 1.\n\n% x is a function\n1 { x(X,Y,N) : val(N) } 1 :- coord(X), coord(Y).\n\n% Each value appears once in each column\n1 { x(X,Y,N) : coord(X) } 1 :- coord(Y), val(N).\n\n% Each value appears once in each row\n1 { x(X,Y,N) : coord(Y) } 1 :- coord(X), val(N).\n\n% Each value appears once in each subsquare\n1 { x(X,Y,N) : square(I,X,Y) } 1 :- val(N), coord(I).\nFor the subsquare rule, square(I,X,Y) groups each coordinate into one of nine (3) boxes. The arithmetic uses integer division: as (X) and (Y) range from 1 to 9, each quotient ((X-1)/3) or ((Y-1)/3) is 0, 1, or 2. Thus each cell belongs to exactly one box. The formula numbers those boxes; the particular numbering is only an internal label.\nThe clue facts and the four families of constraints play different roles. A clue fixes one cell, while the rules restrict all cells. If the clues conflict with any Sudoku requirement, no answer set satisfies the program.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "ASP Modelling: Combinatorial Problems and Optimization"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#symmetry-breaking-and-display",
+    "href": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#symmetry-breaking-and-display",
+    "title": "ASP Modelling: Combinatorial Problems and Optimization",
+    "section": "3.1 Symmetry breaking and display",
+    "text": "3.1 Symmetry breaking and display\nThe word labels themselves have no meaning: renaming codewords does not change the code. For binary words, the first word can also be assumed to be all zero. XOR-ing every codeword positionwise with the first word makes that word zero and preserves every pairwise distance. The lecture fixes the first word and orders the codewords lexicographically:\n% Zero is in the code\ntupla(1,J,0) :- position(J).\n\n% Tuples are lexicographically ordered\nordered(I1,I2) :-\n    word(I1), word(I2), I1 &lt; I2,\n    ordered(I1,I2,1).\n\nordered(I1,I2,J) :-\n    position(J), word(I1), word(I2), I1 &lt; I2,\n    val(V1), val(V2),\n    tupla(I1,J,V1), tupla(I2,J,V2), V1 &lt; V2.\n\nordered(I1,I2,J) :-\n    position(J), position(J+1),\n    word(I1), word(I2), I1 &lt; I2,\n    val(V), tupla(I1,J,V), tupla(I2,J,V),\n    ordered(I1,I2,J+1).\n\n:- word(I1), word(I2), I1 &lt; I2, not ordered(I1,I2).\nAt a pair’s first differing position, the lower-indexed word must have the smaller symbol. If their symbols are equal at one position, the rule continues to the next position. Ordering removes models that differ only by a permutation of the word labels; it does not impose a new coding requirement on the set.\nThe output section fixes a display width of ten symbols. It introduces x as a padding value for positions (n+1,,10), and uses #show mostra/10 to display ten-place tuples. When (n&lt;10), these additional symbols are placeholders rather than code symbols. If (n&gt;10), the fixed display predicate shows only the first ten positions; the width affects presentation, not the underlying code.\n% Complete with placeholder values if n &lt; 10\nextrapos(n+1..10).\ntupla(I,J,x) :- word(I), extrapos(J).\n\nmostra(X1,X2,X3,X4,X5,X6,X7,X8,X9,X10) :-\n    word(I),\n    tupla(I,1,X1), tupla(I,2,X2), tupla(I,3,X3),\n    tupla(I,4,X4), tupla(I,5,X5), tupla(I,6,X6),\n    tupla(I,7,X7), tupla(I,8,X8), tupla(I,9,X9),\n    tupla(I,10,X10).\n#show mostra/10.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "ASP Modelling: Combinatorial Problems and Optimization"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#teams-calendar-and-match-slots",
+    "href": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#teams-calendar-and-match-slots",
+    "title": "ASP Modelling: Combinatorial Problems and Optimization",
+    "section": "4.1 Teams, calendar, and match slots",
+    "text": "4.1 Teams, calendar, and match slots\nThere are eight teams, a through h, seven days in each week, (s) weeks, and three daily kick-off times: 17:00, 19:00, and 21:00. A match is represented by gioca(X,Y,G,S,O): teams (X,Y), day (G), week (S), and time (O). Teams are stored in canonical order so that each unordered pair has only one representation.\nsquadra(a;b;c;d;e;f;g;h).\ngiorno(1..7).       % 1 Monday, ..., 7 Sunday\nferiale(1..5).\nsettimana(1..s).\norario(17;19;21).\n\nslot(G,S,O) :- giorno(G), settimana(S), orario(O).\nsquadreord(X,Y) :- squadra(X), squadra(Y), X &lt; Y.\nEight teams produce (=28) distinct pairings. Each pair must play exactly once, and each slot can contain at most one match:\ntestaserie(a;b;c;d).\ntesteserie(A,B) :- testaserie(A), testeserie(B), A &lt; B.\n\n% Every pair of teams plays each other exactly once\n1 { gioca(X,Y,G,S,O) : slot(G,S,O) } 1 :-\n    squadreord(X,Y).\n\n% Each time slot contains at most one match\n0 { gioca(X,Y,G,S,O) : squadreord(X,Y) } 1 :- slot(G,S,O).\nThe teams (a,b,c,d) are the “best teams” in the lecture’s example; testeserie(A,B) enumerates their six pairings.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "ASP Modelling: Combinatorial Problems and Optimization"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#rest-days-and-calendar-rollover",
+    "href": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#rest-days-and-calendar-rollover",
+    "title": "ASP Modelling: Combinatorial Problems and Optimization",
+    "section": "4.2 Rest days and calendar rollover",
+    "text": "4.2 Rest days and calendar rollover\nThe schedule requires at least three calendar days between any two matches played by the same team. The auxiliary predicates oggi, domani, and dopodomani encode whether two day/week pairs are the same day, one day apart, or two days apart. The definitions include the rollover from Sunday to Monday of the following week.\noggi(X,S,X,S) :- giorno(X), settimana(S).\n\ndomani(X,S,X+1,S) :- giorno(X), giorno(X+1), settimana(S).\ndomani(7,S,1,S+1) :- settimana(S), settimana(S+1).\n\ndopodomani(X,S,X+2,S) :- giorno(X), giorno(X+2), settimana(S).\ndopodomani(7,S,2,S+1) :- settimana(S), settimana(S+1).\ndopodomani(6,S,1,S+1) :- settimana(S), settimana(S+1).\n\ngood(X1,S1,X2,S2) :-\n    giorno(X1), giorno(X2), settimana(S1), settimana(S2),\n    not oggi(X1,S1,X2,S2),\n    not domani(X1,S1,X2,S2),\n    not domani(X2,S2,X1,S1),\n    not dopodomani(X1,S1,X2,S2),\n    not dopodomani(X2,S2,X1,S1).\nThus good holds when the two dates are neither identical nor one or two days apart in either order. The three denials cover all ways the same team can appear in two canonical pairings: first in both pairs, second in both, or first in one and second in the other. In every case, the two dates must satisfy good.\n% The same team, first in both pairs\n:- squadreord(X,Y), squadreord(X,Z), Y &lt; Z,\n   slot(G1,S1,O1), slot(G2,S2,O2),\n   gioca(X,Y,G1,S1,O1), gioca(X,Z,G2,S2,O2),\n   not good(G1,S1,G2,S2).\n\n% The same team, second in both pairs\n:- squadreord(Y,X), squadreord(Z,X), Y &lt; Z,\n   slot(G1,S1,O1), slot(G2,S2,O2),\n   gioca(Y,X,G1,S1,O1), gioca(Z,X,G2,S2,O2),\n   not good(G1,S1,G2,S2).\n\n% The same team, first in one pair and second in the other\n:- squadreord(X,Y), squadreord(Z,X), Y != Z,\n   slot(G1,S1,O1), slot(G2,S2,O2),\n   gioca(X,Y,G1,S1,O1), gioca(Z,X,G2,S2,O2),\n   not good(G1,S1,G2,S2).",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "ASP Modelling: Combinatorial Problems and Optimization"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#broadcast-team-and-weekly-restrictions",
+    "href": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#broadcast-team-and-weekly-restrictions",
+    "title": "ASP Modelling: Combinatorial Problems and Optimization",
+    "section": "4.3 Broadcast, team, and weekly restrictions",
+    "text": "4.3 Broadcast, team, and weekly restrictions\nThe remaining hard constraints encode the tournament’s practical requirements:\n\n\n\n\n\n\n\nRequirement\nModel interpretation\n\n\n\n\nNo match Tuesday or Wednesday at 21:00\nThose slots are reserved for Champions League broadcasts.\n\n\nNo match Saturday or Sunday at 21:00\nThose slots are reserved for Serie A broadcasts.\n\n\nBest teams do not meet in the first week\nAll testeserie pairings are excluded when (S=1).\n\n\nAt most one best-team match per day\nTwo different top-team pairings cannot occupy the same day’s slots.\n\n\nEach weekday in each week has a match\nDays 1 through 5 must have at least one occupied slot.\n\n\nTeam a is unavailable Saturday; team b Monday\nBoth possible positions in the canonical pair are constrained.\n\n\nFirst and last calendar days have at least two matches\nAt most one of the three slots may be empty on day 1 of week 1 and day 7 of week (s).\n\n\n\nThe slide motivates the unavailability of team (a) with players who play basketball and gives a light-hearted parenthetical explanation for team (b)’s Monday restriction. The encoding itself makes the intended unavailable days precise.\nFor example, the television restrictions and the requirement that every weekday has at least one match have this form:\n% No matches Tuesday or Wednesday at 21:00\n:- squadreord(X,Y), settimana(S), gioca(X,Y,2,S,21).\n:- squadreord(X,Y), settimana(S), gioca(X,Y,3,S,21).\n\n% No matches Saturday or Sunday at 21:00\n:- squadreord(X,Y), settimana(S), gioca(X,Y,6,S,21).\n:- squadreord(X,Y), settimana(S), gioca(X,Y,7,S,21).\n\nslotoccupato(G,S,O) :-\n    slot(G,S,O), squadreord(X,Y), gioca(X,Y,G,S,O).\ngiorno_occupato(G,S) :- slot(G,S,O), slotoccupato(G,S,O).\n:- feriale(G), settimana(S), not giorno_occupato(G,S).\nThe best-team and availability restrictions are additional hard constraints. The lecture excludes matches between the four designated best teams in week 1, limits their matches to at most one per day, makes team a unavailable on Saturday (day 6) and team b unavailable on Monday (day 1). Both canonical team positions are covered in each unavailability rule.\n% Best teams do not meet in the first week\n:- testeserie(X,Y), slot(G,S,O), gioca(X,Y,G,S,O), S &lt; 2.\n\n% At most one match between best teams on a day\n:- testeserie(X1,X2), testeserie(X3,X4),\n   slot(G,S,O1), slot(G,S,O2), O1 &lt; O2,\n   gioca(X1,X2,G,S,O1), gioca(X3,X4,G,S,O2).\n\n% Team a cannot play on Saturday\n:- settimana(S), orario(O), squadra(Y), gioca(a,Y,6,S,O).\n:- settimana(S), orario(O), squadra(Y), gioca(Y,a,6,S,O).\n\n% Team b cannot play on Monday\n:- settimana(S), orario(O), squadra(Y), gioca(b,Y,1,S,O).\n:- settimana(S), orario(O), squadra(Y), gioca(Y,b,1,S,O).\n\n% The first and last day each contain at least two matches\n:- orario(O1), orario(O2), O1 &lt; O2,\n   not slotoccupato(1,1,O1), not slotoccupato(1,1,O2).\n:- orario(O1), orario(O2), O1 &lt; O2,\n   not slotoccupato(7,s,O1), not slotoccupato(7,s,O2).\nThe two final denials reject any schedule in which two of the three slots are empty on the first or last calendar day.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "ASP Modelling: Combinatorial Problems and Optimization"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#preferences-and-schedule-output",
+    "href": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#preferences-and-schedule-output",
+    "title": "ASP Modelling: Combinatorial Problems and Optimization",
+    "section": "4.4 Preferences and schedule output",
+    "text": "4.4 Preferences and schedule output\nThe model prefers fewer days with exactly one match. A single-match day must use the 19:00 slot. If matches occupy both 17:00 and 21:00, the 19:00 slot cannot be left empty.\ngiorno_singolo(G,S) :-\n    giorno(G), settimana(S), orario(O1), orario(O2), orario(O3),\n    O1 != O2, O1 != O3, O2 &lt; O3,\n    slotoccupato(G,S,O1),\n    not slotoccupato(G,S,O2),\n    not slotoccupato(G,S,O3).\n\n% A single match cannot be at 17:00 or 21:00\n:- giorno(G), settimana(S), giorno_singolo(G,S), slotoccupato(G,S,17).\n:- giorno(G), settimana(S), giorno_singolo(G,S), slotoccupato(G,S,21).\n\n% Do not leave a gap between 17:00 and 21:00\n:- giorno(G), settimana(S), not giorno_singolo(G,S),\n   slotoccupato(G,S,17), not slotoccupato(G,S,19), slotoccupato(G,S,21).\n\ncontagiornisingoli(N) :- N = #count{G,S : giorno_singolo(G,S)}.\n#minimize {N : contagiornisingoli(N)}.\nThe aggregate counts pairs ((G,S)) with one match. The minimize statement asks the solver for a valid schedule with the smallest such count. It does not replace the hard constraints.\nOn the first and last day, the slide forbids any pair of empty slots. Since there are three possible times, this leaves at least two occupied slots. The output predicate converts a day/week pair into a linear day number (A=G+7(S-1)) and records the two teams in each time slot. Empty slots are displayed as nil,nil:\nday(A,X1,X2,X3,X4,X5,X6) :-\n    giorno(G), settimana(S),\n    A = G + 7*(S-1),\n    completamento(X1,X2,G,S,17),\n    completamento(X3,X4,G,S,19),\n    completamento(X5,X6,G,S,21).\n\ncompletamento(X,Y,G,S,O) :-\n    slot(G,S,O), squadreord(X,Y), gioca(X,Y,G,S,O).\ncompletamento(nil,nil,G,S,O) :-\n    slot(G,S,O), not slotoccupato(G,S,O).",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "ASP Modelling: Combinatorial Problems and Optimization"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#pairing-each-genotype-with-candidate-haplotypes",
+    "href": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#pairing-each-genotype-with-candidate-haplotypes",
+    "title": "ASP Modelling: Combinatorial Problems and Optimization",
+    "section": "5.1 Pairing each genotype with candidate haplotypes",
+    "text": "5.1 Pairing each genotype with candidate haplotypes\nWith (m) input genotypes, the model creates (2m) candidate haplotypes. The (i)-th genotype is paired with indices (2i-1) and (2i). Candidate indices may denote identical sequences; this permits different genotypes to reuse the same haplotype.\nThe model uses the domains geno(1..m), site(1..n), and haplo(1..2*m). The fact g(I,J,V) means site (J) of genotype (I) has value (V). The atom h(A,J) is true exactly when haplotype (A) has allele 1 at site (J); if the atom is absent, the closed-world reading treats that bit as 0.\ngeno(1..m).\nsite(1..n).\nhaplo(1..2*m).\n% If genotype value is 1, both haplotypes have bit 1\nh(2*I-1,J) :- g(I,J,1).\nh(2*I,J)   :- g(I,J,1).\n\n% If genotype value is 0, both haplotypes have bit 0\n:- h(2*I-1,J), g(I,J,0).\n:- h(2*I,J),   g(I,J,0).\n\n% If genotype value is 2, exactly one bit is 1\nh(2*I-1,J) :- g(I,J,2), not h(2*I,J).\nh(2*I,J)   :- g(I,J,2), not h(2*I-1,J).\nFor value 2, the two default-negated rules support one of the two bits and exclude the all-zero and all-one cases in stable models. The result is one 0 and one 1. The input facts therefore determine a compatible pair at each site.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "ASP Modelling: Combinatorial Problems and Optimization"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#counting-distinct-haplotypes",
+    "href": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#counting-distinct-haplotypes",
+    "title": "ASP Modelling: Combinatorial Problems and Optimization",
+    "section": "5.2 Counting distinct haplotypes",
+    "text": "5.2 Counting distinct haplotypes\nThe (2m) candidates can contain duplicates. The model guesses which lower-indexed pairs are identical, checks the guess at every site, and counts only the lowest-indexed member of each selected equality class:\nrepresentative_haplo(A) :-\n    haplo(A), not cover_someone(A).\n\ncover_someone(B) :-\n    haplo(A), haplo(B), A &lt; B, samehaplo(A,B).\n\n{ samehaplo(A,B) } :- haplo(A), haplo(B), A &lt; B.\n\n:- samehaplo(A,B), haplo(A), haplo(B), A &lt; B,\n   site(S), h(A,S), not h(B,S).\n:- samehaplo(A,B), haplo(A), haplo(B), A &lt; B,\n   site(S), not h(A,S), h(B,S).\n\ndiff_haplo(N) :-\n    N = #count{A : representative_haplo(A)}.\n#minimize {N : diff_haplo(N)}.\nIf samehaplo(A,B) is selected, the two candidates must agree at every site. A candidate (B) is covered when an equal candidate with a smaller index exists. Consequently, the first candidate in each equal group is its representative. The aggregate counts these representatives and the minimize statement selects an explanation with the fewest distinct haplotypes. The optional equality atoms are a symmetry-handling device; they do not assert that every pair of candidates is different.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "ASP Modelling: Combinatorial Problems and Optimization"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#asp-representation-of-a-folding",
+    "href": "02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html#asp-representation-of-a-folding",
+    "title": "ASP Modelling: Combinatorial Problems and Optimization",
+    "section": "6.1 ASP representation of a folding",
+    "text": "6.1 ASP representation of a folding\nThe example sequence has eight facts, in the pattern (p,h,p,h,p,p,h,p):\nprot(1,p). prot(2,h). prot(3,p). prot(4,h).\nprot(5,p). prot(6,p). prot(7,h). prot(8,p).\nThe model counts the sequence length (N), creates a square coordinate domain, fixes the first two residues to remove translation and rotation symmetries, and chooses one location for every residue.\nsize(N) :- N = #count{I : prot(I,J)}.\nboard(1..2*N) :- size(N).\nrange(X,Y) :-\n    size(N), board(X), board(Y),\n    |X-N| &lt; N, |Y-N| &lt; N.\n\nsol(1,N,N)   :- size(N).\nsol(2,N,N+1) :- size(N).\n\n1 { sol(I,X,Y) : range(X,Y) } 1 :- prot(I,Amino).\n\n:- prot(I1,A1), prot(I2,A2), I1 &lt; I2,\n   sol(I1,X,Y), sol(I2,X,Y), range(X,Y).\nThe cardinality rule gives each sequence index exactly one location. The denial prevents two different indices from occupying the same cell, so the folding is self-avoiding. The first two residues are fixed to ((N,N)) and ((N,N+1)); this selects a representative among translated and rotated versions of the same shape.\nThe slide’s prose says the coordinate range is (1,,2N). The displayed rule also requires (|X-N|&lt;N) and (|Y-N|&lt;N), which restricts each coordinate to (1,,2N-1). This is a discrepancy between the stated range and the actual ASP condition; the chapter preserves the rule as displayed rather than silently changing it.\nA derived predicate next(I1,I2) holds when the two chosen grid points are at Manhattan distance 1. Every pair of consecutive indices must satisfy it. The model then identifies nonlocal hydrophobic contacts, counts them, and maximizes the count:\n% Consecutive residues must be adjacent in the grid\n:- prot(I1,A1), prot(I2,A2), I2 &gt; 1,\n   I1 == I2-1, not next(I1,I2).\n\nnext(I1,I2) :-\n    prot(I1,A1), prot(I2,A2), I1 &lt; I2,\n    sol(I1,X1,Y1), sol(I2,X2,Y2),\n    range(X1,Y1), range(X2,Y2),\n    1 == |X2-X1| + |Y2-Y1|.\n\nenergy_pair(I1,I2) :-\n    prot(I1,h), prot(I2,h), next(I1,I2),\n    I1+2 &lt; I2,\n    1 == (I2-I1) \\ 2.  % \\ is modulo\n\nenergy(N) :- N = #count{(I1,I2) : energy_pair(I1,I2)}.\n#maximize {N : energy(N)}.\nThe modulo condition keeps only odd sequence-index differences. A square grid is bipartite: each step changes the parity of (X+Y). Since the chain alternates parity at every step, a pair that are spatial neighbors can only have an odd index difference. The condition filters out differences that cannot yield a contact.\nThere is a second detail to check when reading the code. The displayed energy formula includes (j=i+2), which allows one intervening sequence position. The ASP condition I1+2 &lt; I2 requires (ji+3), so it excludes that boundary case. The slide’s explanatory bullet says there is at least one amino acid between contacting residues, which agrees with the formula but not with the stricter code. These are presented as written in the lecture, and the difference is left explicit.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "ASP Modelling: Combinatorial Problems and Optimization"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html",
+    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html",
+    "title": "Constraint Propagation and Local Consistency",
     "section": "",
-    "text": "A constant symbol denotes one object of the universe, but distinct constant symbols need not denote distinct objects. Thus an interpretation may satisfy either\n\\[\na^{\\mathcal I}\\ne b^{\\mathcal I}\n\\]\nor\n\\[\na^{\\mathcal I}=b^{\\mathcal I}.\n\\]\nThis choice changes the truth of formulas involving equality. The three situations illustrated in the deck are:\n\n\n\n\n\n\n\nInterpretation of the constants\nFormula made true\n\n\n\n\n\\(a^{\\mathcal I}\\ne b^{\\mathcal I}\\)\n\\(a\\ne b\\)\n\n\nA third object exists besides the denotations of \\(a\\) and \\(b\\)\n\\(\\exists X\\,(X\\ne a\\land X\\ne b)\\)\n\n\n\\(a^{\\mathcal I}=b^{\\mathcal I}\\)\n\\(a=b\\)\n\n\n\nThese are semantic alternatives. The symbols by themselves do not decide which alternative holds.",
+    "text": "A Constraint Satisfaction Problem (CSP) is a triple\n\\[\nP=\\langle V,D,C\\rangle,\n\\]\nwhere:\n\n\\(V=\\{V_1,\\ldots,V_n\\}\\) is a finite set of variables;\n\\(D=\\{D_1,\\ldots,D_n\\}\\) associates domain \\(D_i\\) with variable \\(V_i\\);\n\\(C\\) is a set of constraints.\n\nA constraint \\(c\\) involving variables\n\\[\nV_{i_1},\\ldots,V_{i_m}\n\\]\nis a relation over their domains:\n\\[\nc\\subseteq D_{i_1}\\times\\cdots\\times D_{i_m}.\n\\]\nThus, a constraint is the set of tuples admitted for the variables in its scope. It normally contains only some tuples of the Cartesian product, not every possible tuple.\nAn assignment is a mapping\n\\[\n\\sigma:V\\to D_1\\cup\\cdots\\cup D_n\n\\]\nsuch that\n\\[\n\\sigma(V_i)\\in D_i\n\\]\nfor every \\(i\\). The assignment is a solution when, for every constraint \\(c\\) on variables \\(V_{i_1},\\ldots,V_{i_m}\\),\n\\[\n\\bigl(\\sigma(V_{i_1}),\\ldots,\\sigma(V_{i_m})\\bigr)\\in c.\n\\]\nThis definition is independent of the concrete syntax used to write constraints. When the context is clear, one can write a familiar expression such as\n\\[\nX\\neq Y\n\\]\ninstead of explicitly listing the corresponding relation.\nA Constraint Optimization Problem additionally contains an objective function to minimise or maximise. The feasible assignments are still the solutions of the underlying CSP; optimisation selects the best feasible solution according to the objective.\n\n\nThe set of solutions of a CSP \\(P\\) is denoted by\n\\[\n\\operatorname{Sol}(P).\n\\]\nThe problem is consistent or satisfiable if\n\\[\n\\operatorname{Sol}(P)\\neq\\varnothing.\n\\]\nIt is inconsistent or unsatisfiable if\n\\[\n\\operatorname{Sol}(P)=\\varnothing.\n\\]\nThe same notation may be applied to a single constraint or a subset of constraints. For a constraint \\(c\\), or a set of constraints \\(C\\), the notation\n\\[\nFV(C)\n\\]\ndenotes the variables occurring in \\(C\\).",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Semantics of Logic Programs"
+      "Constraint Propagation and Local Consistency"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#function-symbols",
-    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#function-symbols",
-    "title": "Semantics of Logic Programs",
+    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#solutions-consistency-and-free-variables",
+    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#solutions-consistency-and-free-variables",
+    "title": "Constraint Propagation and Local Consistency",
     "section": "",
-    "text": "The next program uses a constant \\(a\\), a unary function symbol \\(s/1\\), a binary function symbol \\(g/2\\), and predicates \\(r/1\\) and \\(q/1\\):\nr(a).\nr(s(X)) :- r(X).\nq(g(X,Y)) :- r(X), r(Y).\nA function symbol must be interpreted as an actual total function over the universe. In an interpretation \\(\\mathcal I\\),\n\\[\ns^{\\mathcal I}:D\\to D,\n\\qquad\ng^{\\mathcal I}:D^2\\to D.\n\\]\nEquivalently, the binary function \\(g^{\\mathcal I}\\) may be represented by its graph\n\\[\nG=\\left\\{(x,y,z)\\in D^3\\mid g^{\\mathcal I}(x,y)=z\\right\\}.\n\\]\nCalling \\(g\\) a function imposes functionality and totality: each pair \\((x,y)\\) must determine exactly one output \\(z\\).\nThe progressive slide animation uses the universe\n\\[\nD=\\{0,1,2,3,4,\\ldots\\}\n\\]\nand first maps \\(a\\) to \\(0\\). It then illustrates one possible interpretation of the successor-like function:\n\\[\ns^{\\mathcal I}(0)=1,\n\\quad\ns^{\\mathcal I}(1)=2,\n\\quad\ns^{\\mathcal I}(2)=3,\n\\quad\\ldots\n\\]\nConsequently,\n\\[\n(s(a))^{\\mathcal I}=1,\n\\qquad\n(s(s(a)))^{\\mathcal I}=2,\n\\]\nand so on. A later animation frame illustrates a possible interpretation of \\(g\\) as a binary function on the same universe. The precise set of triples is part of the interpretation, not part of the syntax of \\(g\\).",
+    "text": "The set of solutions of a CSP \\(P\\) is denoted by\n\\[\n\\operatorname{Sol}(P).\n\\]\nThe problem is consistent or satisfiable if\n\\[\n\\operatorname{Sol}(P)\\neq\\varnothing.\n\\]\nIt is inconsistent or unsatisfiable if\n\\[\n\\operatorname{Sol}(P)=\\varnothing.\n\\]\nThe same notation may be applied to a single constraint or a subset of constraints. For a constraint \\(c\\), or a set of constraints \\(C\\), the notation\n\\[\nFV(C)\n\\]\ndenotes the variables occurring in \\(C\\).",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Semantics of Logic Programs"
+      "Constraint Propagation and Local Consistency"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#predicate-symbols",
-    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#predicate-symbols",
-    "title": "Semantics of Logic Programs",
+    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#horizontal-constraints-as-relations",
+    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#horizontal-constraints-as-relations",
+    "title": "Constraint Propagation and Local Consistency",
+    "section": "2.1 Horizontal constraints as relations",
+    "text": "2.1 Horizontal constraints as relations\nFor two columns \\(i\\) and \\(j\\), the condition\n\\[\nX_i\\neq X_j\n\\]\nstands for the binary relation\n\\[\n\\begin{aligned}\n\\{&(1,2),(1,3),(1,4),\n(2,1),(2,3),(2,4),\\\\\n&(3,1),(3,2),(3,4),\n(4,1),(4,2),(4,3)\\}.\n\\end{aligned}\n\\]\nEvery tuple with distinct row values is admitted. The four tuples\n\\[\n(1,1),(2,2),(3,3),(4,4)\n\\]\nare excluded because they place two queens on the same row.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Constraint Propagation and Local Consistency"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#diagonal-constraints-as-relations",
+    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#diagonal-constraints-as-relations",
+    "title": "Constraint Propagation and Local Consistency",
+    "section": "2.2 Diagonal constraints as relations",
+    "text": "2.2 Diagonal constraints as relations\nFor \\(i&lt;j\\), the diagonal condition is\n\\[\n|X_j-X_i|\\neq j-i.\n\\]\nFor example, if \\(i=2\\) and \\(j=4\\), the horizontal distance is \\(2\\). Therefore, row pairs at distance \\(2\\) are not admitted. In particular,\n\\[\n(2,4)\n\\]\nis excluded because\n\\[\n|4-2|=4-2=2.\n\\]\nThe tuple \\((2,2)\\) is also not admitted in the full queens model because it violates the horizontal constraint.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Constraint Propagation and Local Consistency"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#proof-rules",
+    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#proof-rules",
+    "title": "Constraint Propagation and Local Consistency",
+    "section": "4.1 Proof rules",
+    "text": "4.1 Proof rules\nA propagator is based on repeated applications of proof rules of the form\n\\[\n\\frac{\\phi}{\\psi},\n\\]\nwhere \\(\\phi\\) and \\(\\psi\\) are CSPs. The lower CSP may contain new variables that do not occur in the upper CSP.\nA rule is equivalence preserving when\n\\[\n\\operatorname{Sol}(\\phi)\n=\n\\operatorname{Sol}(\\psi)\\big|_{FV(\\phi)}.\n\\]\nThe restriction is essential because \\(\\psi\\) may introduce auxiliary variables. The transformed CSP can therefore have assignments over a larger variable set, while its projections onto the original variables must coincide with the original solutions.\n\n\n\n\n\n\nflowchart LR\n    A[\"Solutions of phi\"] --&gt; O[\"Assignments on original variables\"]\n    B[\"Solutions of psi\"] --&gt; R[\"Restrict to FV(phi)\"]\n    R --&gt; O\n\n\n Meaning of an equivalence-preserving propagation rule.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Constraint Propagation and Local Consistency"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#example-propagating-xy",
+    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#example-propagating-xy",
+    "title": "Constraint Propagation and Local Consistency",
+    "section": "6.1 Example: propagating \\(X<Y\\)",
+    "text": "6.1 Example: propagating \\(X&lt;Y\\)\nStart with\n\\[\n\\langle X&lt;Y;\nX\\in5..15,\nY\\in0..10\\rangle.\n\\]\nFor \\(X\\) to have a supporting value in \\(Y\\)’s domain, \\(X\\) cannot exceed \\(9\\). For \\(Y\\) to have a supporting value in \\(X\\)’s domain, \\(Y\\) must be at least \\(6\\). Propagation therefore yields\n\\[\n\\langle X&lt;Y;\nX\\in5..9,\nY\\in6..10\\rangle.\n\\]\nThe relation represented by the remaining values is\n\\[\n\\begin{aligned}\n\\{&(5,6),(5,7),(5,8),(5,9),(5,10),\\\\\n&(6,7),(6,8),(6,9),(6,10),\\\\\n&(7,8),(7,9),(7,10),\\\\\n&(8,9),(8,10),(9,10)\\}.\n\\end{aligned}\n\\]\nEvery retained value participates in at least one admitted pair.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Constraint Propagation and Local Consistency"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#example-over-the-real-numbers",
+    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#example-over-the-real-numbers",
+    "title": "Constraint Propagation and Local Consistency",
+    "section": "8.1 Example over the real numbers",
+    "text": "8.1 Example over the real numbers\nConsider\n\\[\nX^2-2XY+Y^2&lt;5,\n\\qquad\nX&gt;0,\n\\qquad\nY&gt;0.\n\\]\nSince\n\\[\nX^2-2XY+Y^2=(X-Y)^2,\n\\]\nwe have\n\\[\n(X-Y)^2&lt;5.\n\\]\nThe lecture adds the weaker but simpler implied constraint\n\\[\nX-Y&lt;3.\n\\]\nThis does not add new semantic information, because it follows from the original inequality, but the simpler constraint can help later propagation.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Constraint Propagation and Local Consistency"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#examples",
+    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#examples",
+    "title": "Constraint Propagation and Local Consistency",
+    "section": "11.1 Examples",
+    "text": "11.1 Examples\nThe CSP\n\\[\n\\langle X_1\\geq0,\nX_2\\geq0;\nX_1\\in\\mathbb N,\nX_2\\in\\mathbb N\\rangle\n\\]\nis node consistent because the natural-number domains already satisfy the unary lower bounds.\nThe CSP\n\\[\n\\langle X_1\\geq5,\nX_2\\geq1;\nX_1\\in\\mathbb N,\nX_2\\in\\mathbb N\\rangle\n\\]\nis not node consistent, although it is consistent: it admits solutions, but the domains have not yet been restricted to the unary constraints.\nThe CSP\n\\[\n\\langle X_1\\neq X_2,\nX_1=0,\nX_2=0;\nX_1\\in0..0,\nX_2\\in0..0\\rangle\n\\]\nis node consistent because the unary equalities coincide with the singleton domains. Nevertheless, it is inconsistent because the binary disequality cannot be satisfied.\n\n\n\n\n\n\nImportantLocal consistency is not global consistency\n\n\n\nNode consistency considers unary constraints only. A node-consistent CSP may still be unsatisfiable because a binary or higher-arity constraint produces a contradiction.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Constraint Propagation and Local Consistency"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#achieving-node-consistency",
+    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#achieving-node-consistency",
+    "title": "Constraint Propagation and Local Consistency",
+    "section": "11.2 Achieving node consistency",
+    "text": "11.2 Achieving node consistency\nTo achieve node consistency, each unary constraint must be incorporated into the domain of the variable on which it is defined.\nLet (u) be a unary constraint on variable (X), and let (D_X) be the current domain of (X). The corresponding domain-reduction rule is\n\\[\n\\langle u; X\\in D_X\\rangle\n\\quad\\longrightarrow\\quad\n\\langle u; X\\in D_X\\cap u\\rangle.\n\\]\nHere, the unary constraint (u) can be viewed as the set of values that it permits. Therefore,\n\\[\nD_X\\cap u\n\\]\ncontains exactly the values that:\n\nalready belong to the current domain (D_X); and\nsatisfy the unary constraint (u).\n\nFor example, consider\n\\[\nX\\in\\{1,2,3,4,5\\}\n\\]\nand the unary constraint\n\\[\nX\\geq3.\n\\]\nThe constraint admits the values\n\\[\nu=\\{3,4,5,\\ldots\\}.\n\\]\nAfter intersecting the domain with the constraint, we obtain\n\\[\nD_X\\cap u\n=\n\\{1,2,3,4,5\\}\\cap\\{3,4,5,\\ldots\\}\n=\n\\{3,4,5\\}.\n\\]\nThe values (1) and (2) are removed because they cannot satisfy the unary constraint.\n\n11.2.1 Complexity of achieving node consistency\nLet\n\\[\nc=|C|\n\\]\nbe the total number of constraints in the CSP, and let\n\\[\nd=\\max_i |D_i|\n\\]\nbe the size of the largest variable domain.\nThe notation\n\\[\nO(cd)\n\\]\nis an asymptotic upper bound on the running time. It means that, in the worst case, the amount of work grows proportionally to the product of:\n\nthe number (c) of constraints that must be examined; and\nthe maximum number (d) of domain values that may need to be checked for each constraint.\n\nFor one unary constraint on a variable (X), the algorithm may need to inspect every value in (D_X) to determine whether that value satisfies the constraint. Since\n\\[\n|D_X|\\leq d,\n\\]\nprocessing one unary constraint requires at most (d) value checks. Its worst-case cost is therefore\n\\[\nO(d).\n\\]\nIf there are at most (c) constraints to examine, and each one may require up to (d) checks, the total number of checks is bounded by\n\\[\nc\\cdot d.\n\\]\nTherefore, the overall worst-case running time is\n\\[\n\\boxed{O(cd)}.\n\\]\nFor example, if the CSP contains (c=10) unary constraints and every domain contains at most (d=20) values, a direct implementation performs at most approximately\n\\[\n10\\cdot20=200\n\\]\nconstraint-value checks, ignoring constant implementation costs.\n\n\n\n\n\n\nNoteMeaning of big-O notation\n\n\n\nThe expression (O(cd)) does not mean that the algorithm always performs exactly (cd) operations. It describes how the worst-case running time grows as the input becomes larger.\nConstant factors and lower-order terms are omitted. For example, running times such as\n\\[\n2cd,\\qquad 5cd+c,\\qquad cd+3d\n\\]\nare all represented asymptotically as\n\\[\nO(cd),\n\\]\nbecause the product (cd) determines the dominant growth when the numbers of constraints and domain values increase.\n\n\n\n\n11.2.2 Why the process terminates\nNode-consistency rules only remove values from domains:\n\\[\nD'_X\\subseteq D_X.\n\\]\nThey never reintroduce a value that has already been removed. Domain reduction is therefore monotone.\nSince every domain is finite, only finitely many values can be removed. The process must eventually reach a state in which no unary constraint can remove any additional value. At that point, the CSP is node consistent.\nBecause each unary constraint acts only on the domain of its own variable, the order in which the node-consistency rules are applied does not affect the final reduced domains.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Constraint Propagation and Local Consistency"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#example-a-consistent-but-non-arc-consistent-csp",
+    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#example-a-consistent-but-non-arc-consistent-csp",
+    "title": "Constraint Propagation and Local Consistency",
+    "section": "12.1 Example: a consistent but non-arc-consistent CSP",
+    "text": "12.1 Example: a consistent but non-arc-consistent CSP\nConsider\n\\[\n\\langle X&lt;Y;\nX\\in5..10,\nY\\in3..7\\rangle.\n\\]\nThe CSP is consistent because, for example, \\((5,6)\\) is a solution. It is not arc consistent:\n\n\\(X=7,8,9,10\\) have no larger supporting value in \\(D_Y\\);\n\\(Y=3,4,5\\) have no smaller supporting value in \\(D_X\\).\n\nArc-consistency filtering reduces the domains to\n\\[\nX\\in5..6,\n\\qquad\nY\\in6..7.\n\\]",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Constraint Propagation and Local Consistency"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#arc-consistency-does-not-imply-satisfiability",
+    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#arc-consistency-does-not-imply-satisfiability",
+    "title": "Constraint Propagation and Local Consistency",
+    "section": "12.2 Arc consistency does not imply satisfiability",
+    "text": "12.2 Arc consistency does not imply satisfiability\nConsider\n\\[\nX\\neq Y,\n\\qquad\nY\\neq Z,\n\\qquad\nX\\neq Z\n\\]\nwith\n\\[\nX,Y,Z\\in\\{0,1\\}.\n\\]\nEach binary disequality is arc consistent: every value has the opposite value as support in the neighbouring domain. However, three variables cannot be pairwise different using only two values. The complete CSP is therefore inconsistent.\nThis example shows that arc consistency is local to individual binary constraints. It does not detect every global contradiction.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Constraint Propagation and Local Consistency"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#branch-x_11-propagation-detects-failure",
+    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#branch-x_11-propagation-detects-failure",
+    "title": "Constraint Propagation and Local Consistency",
+    "section": "15.1 Branch \\(X_1=1\\): propagation detects failure",
+    "text": "15.1 Branch \\(X_1=1\\): propagation detects failure\nAfter choosing\n\\[\nD(X_1)=\\{1\\},\n\\]\npropagation first removes values attacked by the queen at column \\(1\\), row \\(1\\):\n\\[\nD(X_2)=\\{3,4\\},\n\\qquad\nD(X_3)=\\{2,4\\},\n\\qquad\nD(X_4)=\\{2,3\\}.\n\\]\nFurther support checks force\n\\[\nD(X_2)=\\{4\\}\n\\]\nand then\n\\[\nD(X_3)=\\{2\\}.\n\\]\nAt this point, the remaining constraints remove the last support for \\(X_3\\), yielding\n\\[\nD(X_3)=\\varnothing.\n\\]\nThe branch becomes \\(\\mathit{fail}\\) before a complete assignment is generated.\n\n\n\n\n\n\n\n\n\n\nPropagation stage\n\\(D(X_1)\\)\n\\(D(X_2)\\)\n\\(D(X_3)\\)\n\\(D(X_4)\\)\n\n\n\n\nAfter decision\n\\(\\{1\\}\\)\n\\(\\{1,2,3,4\\}\\)\n\\(\\{1,2,3,4\\}\\)\n\\(\\{1,2,3,4\\}\\)\n\n\nInitial filtering\n\\(\\{1\\}\\)\n\\(\\{3,4\\}\\)\n\\(\\{2,4\\}\\)\n\\(\\{2,3\\}\\)\n\n\nFurther propagation\n\\(\\{1\\}\\)\n\\(\\{4\\}\\)\n\\(\\{2,4\\}\\)\n\\(\\{2,3\\}\\)\n\n\nMore propagation\n\\(\\{1\\}\\)\n\\(\\{4\\}\\)\n\\(\\{2\\}\\)\n\\(\\{2,3\\}\\)\n\n\nFailure\n\\(\\{1\\}\\)\n\\(\\{4\\}\\)\n\\(\\varnothing\\)\n\\(\\{2,3\\}\\)",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Constraint Propagation and Local Consistency"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#branch-x_12-propagation-reaches-a-solution",
+    "href": "02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html#branch-x_12-propagation-reaches-a-solution",
+    "title": "Constraint Propagation and Local Consistency",
+    "section": "15.2 Branch \\(X_1=2\\): propagation reaches a solution",
+    "text": "15.2 Branch \\(X_1=2\\): propagation reaches a solution\nNow choose\n\\[\nD(X_1)=\\{2\\}.\n\\]\nArc-consistency filtering produces\n\\[\nD(X_2)=\\{4\\},\n\\qquad\nD(X_3)=\\{1,3\\},\n\\qquad\nD(X_4)=\\{1,3,4\\}.\n\\]\nFurther propagation removes unsupported values:\n\\[\nD(X_3)=\\{1\\},\n\\qquad\nD(X_4)=\\{3,4\\},\n\\]\nand finally\n\\[\nD(X_4)=\\{3\\}.\n\\]\nAll domains are singleton, so the solved assignment is\n\\[\n(X_1,X_2,X_3,X_4)=(2,4,1,3).\n\\]\n\n\n\n\n\n\n\n\n\n\nPropagation stage\n\\(D(X_1)\\)\n\\(D(X_2)\\)\n\\(D(X_3)\\)\n\\(D(X_4)\\)\n\n\n\n\nAfter decision\n\\(\\{2\\}\\)\n\\(\\{1,2,3,4\\}\\)\n\\(\\{1,2,3,4\\}\\)\n\\(\\{1,2,3,4\\}\\)\n\n\nInitial filtering\n\\(\\{2\\}\\)\n\\(\\{4\\}\\)\n\\(\\{1,3\\}\\)\n\\(\\{1,3,4\\}\\)\n\n\nFurther propagation\n\\(\\{2\\}\\)\n\\(\\{4\\}\\)\n\\(\\{1\\}\\)\n\\(\\{3,4\\}\\)\n\n\nSolved form\n\\(\\{2\\}\\)\n\\(\\{4\\}\\)\n\\(\\{1\\}\\)\n\\(\\{3\\}\\)\n\n\n\nThe two branches demonstrate why propagation is useful:\n\nan impossible choice can be rejected without enumerating complete continuations;\na promising choice can cause a chain of deterministic reductions that constructs the solution.",
+    "crumbs": [
+      "Home",
+      "Automated Reasoning",
+      "Constraint Propagation and Local Consistency"
+    ]
+  },
+  {
+    "objectID": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html",
+    "href": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html",
+    "title": "Knowledge Representation and Commonsense Reasoning",
     "section": "",
-    "text": "An \\(n\\)-ary predicate symbol is interpreted as an \\(n\\)-ary relation:\n\\[\np^{\\mathcal I}\\subseteq D^n.\n\\]\nFor a unary predicate \\(q\\), there are two equivalent ways to present the same interpretation:\n\nby assigning a truth value to \\(q(d)\\) for every \\(d\\in D\\);\nby listing the extension \\[\nq^{\\mathcal I}=\\{d\\in D\\mid q(d)\\text{ is true in }\\mathcal I\\}.\n\\]\n\nThe handwritten annotation explicitly identifies these as “two ways of showing the same thing.” For a universe containing a triangle, a square, and a circle, for example,\n\\[\nq^{\\mathcal I}=\\{\\triangle,\\square\\}\n\\]\nmeans that \\(q(\\triangle)\\) and \\(q(\\square)\\) are true while \\(q(\\circ)\\) is false.\nA unary predicate over a universe of three objects has\n\\[\n2^3=8\n\\]\npossible interpretations, because each object may independently belong or not belong to the predicate extension. The deck highlights several characteristic cases:\n\n\n\n\n\n\n\nExtension of \\(q^{\\mathcal I}\\)\nFormula true in the interpretation\n\n\n\n\n\\(\\varnothing\\)\n\\(\\forall X\\,\\neg q(X)\\)\n\n\nA nonempty proper subset\n\\(\\exists X\\,q(X)\\) and, when applicable, two distinct objects outside or inside the extension\n\n\n\\(D\\)\n\\(\\forall X\\,q(X)\\)\n\n\n\nThe concrete formulas in the slide include\n\\[\n\\exists X\\,q(X)\n\\land\n\\exists X\\exists Y\\,(X\\ne Y\\land\\neg q(X)\\land\\neg q(Y)),\n\\]\nand\n\\[\n\\exists X\\,\\neg q(X)\n\\land\n\\exists X\\exists Y\\,(X\\ne Y\\land q(X)\\land q(Y)).\n\\]",
+    "text": "Knowledge representation asks how an intelligent program can store facts about an environment in a form that supports inference, questions, and updates. The lecture opens with three motivations:\n\nAn agent needs enough information about its environment to choose appropriate behaviour.\nKnowledge should be expressed in a precise, unambiguous language, with a well-understood way to manipulate its sentences.\nDeclarative facts are more modular than embedding information in program steps or tables. A fact can be reused for several purposes without its author knowing exactly how a later system will use it.\n\nClassical predicate logic has a clear semantics and powerful inference rules, and it is expressive enough for mathematical knowledge. The difficulty raised in the lecture is commonsense information. Ordinary reasoning often uses defaults: we reach a likely conclusion from what is currently known, then withdraw it when an exception or new fact appears.\nThe earlier course topics are the foundation for this lecture: syllogistic reasoning and its history, undecidability, propositional logic and SAT, first-order logic, definite clauses and their monotonic minimum-model semantics, and general logic programs with stable models and NP-completeness.\n\n\n\n\nMonotonic consequence\n\nA consequence relation is monotonic if adding premises never removes an earlier consequence. If (), then for every extension (), ().\n\nIn monotonic reasoning, new information can add conclusions but cannot invalidate what was already entailed. Commonsense reasoning behaves differently: a likely conclusion may depend on the absence of contrary information. Discovering an exception can force us to retract that conclusion. Such reasoning is nonmonotonic.\n\n\n\nThe lecture introduces a progressively revealed story:\n\nYou want to cross a railway.\nYou can cross safely if the train is not there.\nIf the barriers are horizontal, the train is there.\nThe barriers are vertical.\nThe initial slide says that you will probably cross.\nNew information says that during a power failure the barriers may be horizontal or vertical.\nThe question “Would you cross now?” is asked again.\nThe story then adds that a power failure is occurring, asks again, and finally adds that you hear train noise.\n\nThe first conclusion is provisional. It relies on interpreting the vertical barriers and the absence of evidence for a train as good enough grounds to cross. The power-failure information makes the barrier position less informative; hearing train noise supplies further evidence against crossing.\nThe deck uses this as an intuition pump rather than a fully specified formal program: it does not give a complete set of rules for the barrier mechanism or a formal answer to each repeated question. The point is that the sensible conclusion depends on the information available at that stage and can be withdrawn as the story changes.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Semantics of Logic Programs"
+      "Knowledge Representation and Commonsense Reasoning"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#logical-consequence",
-    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#logical-consequence",
-    "title": "Semantics of Logic Programs",
-    "section": "2.1 Logical consequence",
-    "text": "2.1 Logical consequence\nAn atom \\(q(t_1,\\ldots,t_n)\\) is a logical consequence of a program or theory \\(P\\) when it is true in every model of \\(P\\). This is written\n\\[\nP\\models q(t_1,\\ldots,t_n).\n\\]\nIf \\(Q\\) is the relation interpreting \\(q\\), this means\n\\[\n\\left(t_1^{\\mathcal I},\\ldots,t_n^{\\mathcal I}\\right)\\in Q\n\\]\nfor every model \\(\\mathcal I\\) of \\(P\\).\nThe set of logical consequences is the semantic information that the program forces, independently of arbitrary choices made by individual models. The lecture therefore asks two questions:\n\nDoes a suitable semantic object always exist?\nIf it exists, how can it be computed?\n\nThis lecture answers the existence and characterization questions for definite programs. Computation is left as the next step.",
-    "crumbs": [
-      "Home",
-      "Automated Reasoning",
-      "Semantics of Logic Programs"
-    ]
-  },
-  {
-    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#herbrand-universe",
-    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#herbrand-universe",
-    "title": "Semantics of Logic Programs",
-    "section": "3.1 Herbrand universe",
-    "text": "3.1 Herbrand universe\nThe Herbrand universe \\(H_P\\) is the set of all ground terms that can be constructed using the constant and function symbols occurring in \\(P\\). Ground terms are interpreted as themselves.\nExamples from the deck are:\n\nwith constants \\(a\\) and \\(b\\) and no function symbols, \\[\nH_P=\\{a,b\\};\n\\]\nwith the constant \\(0\\) and unary function \\(s\\), \\[\nH_P=\\{0,s(0),s(s(0)),s(s(s(0))),\\ldots\\}.\n\\]\n\nThus, in a Herbrand interpretation,\n\\[\na^{\\mathcal I}=a,\n\\qquad\nb^{\\mathcal I}=b,\n\\qquad\ns^{\\mathcal I}(s(0))=s(s(0)).\n\\]\nThe syntactic terms themselves are the universe elements. This removes the earlier ambiguity in which \\(a\\) and \\(b\\) could denote the same external object.",
-    "crumbs": [
-      "Home",
-      "Automated Reasoning",
-      "Semantics of Logic Programs"
-    ]
-  },
-  {
-    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#herbrand-models-as-sets-of-atoms",
-    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#herbrand-models-as-sets-of-atoms",
-    "title": "Semantics of Logic Programs",
-    "section": "3.2 Herbrand models as sets of atoms",
-    "text": "3.2 Herbrand models as sets of atoms\nAn interpretation over \\(H_P\\) may or may not be a model. For the program\nu(a).\nq(b).\nr(X) :- u(X).\nthe Herbrand interpretation\n\\[\nU=\\{a\\},\n\\qquad\nQ=\\{b\\},\n\\qquad\nR=\\{a,b\\}\n\\]\nis a model, whereas\n\\[\nU=\\{a,b\\},\n\\qquad\nQ=\\{b\\},\n\\qquad\nR=\\{a\\}\n\\]\nis not.\nBecause all ground terms have fixed meanings, a Herbrand interpretation can be represented uniquely by the ground atoms it makes true:\n\n\n\nInterpretation\nSet-of-atoms representation\nModel?\n\n\n\n\n\\(U=\\{a\\}\\), \\(Q=\\{b\\}\\), \\(R=\\{a,b\\}\\)\n\\(\\{u(a),q(b),r(a),r(b)\\}\\)\nYes\n\n\n\\(U=\\{a,b\\}\\), \\(Q=\\{b\\}\\), \\(R=\\{a\\}\\)\n\\(\\{u(a),u(b),q(b),r(a)\\}\\)\nNo",
-    "crumbs": [
-      "Home",
-      "Automated Reasoning",
-      "Semantics of Logic Programs"
-    ]
-  },
-  {
-    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#herbrand-base",
-    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#herbrand-base",
-    "title": "Semantics of Logic Programs",
-    "section": "4.1 Herbrand base",
-    "text": "4.1 Herbrand base\nThe Herbrand base \\(B_P\\) is the set of all ground atoms that can be formed from the predicate symbols of \\(P\\) and the ground terms in \\(H_P\\):\n\\[\nB_P\n=\n\\left\\{\nq(t_1,\\ldots,t_n)\n\\ \\middle|\\\n\\begin{array}{l}\nq/n\\text{ is a predicate symbol in }P,\\\\\nt_1,\\ldots,t_n\\in H_P\n\\end{array}\n\\right\\}.\n\\]\nEvery subset \\(I\\subseteq B_P\\) uniquely determines a Herbrand interpretation: precisely the atoms in \\(I\\) are true. Therefore the collection of all Herbrand interpretations is the power set\n\\[\n\\mathcal P(B_P).\n\\]\nThe lecture uses two examples to show that the base may be finite or infinite. A program containing only \\(a\\), \\(b\\), and predicates has a finite Herbrand universe, while\nnat(0).\nnat(s(X)) :- nat(X).\ngenerates the infinite universe \\(\\{0,s(0),s(s(0)),\\ldots\\}\\) and corresponding atoms \\(nat(0)\\), \\(nat(s(0))\\), and so forth.",
-    "crumbs": [
-      "Home",
-      "Automated Reasoning",
-      "Semantics of Logic Programs"
-    ]
-  },
-  {
-    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#complete-lattice-structure",
-    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#complete-lattice-structure",
-    "title": "Semantics of Logic Programs",
-    "section": "4.2 Complete lattice structure",
-    "text": "4.2 Complete lattice structure\nOrdered by set inclusion, the interpretations form\n\\[\n\\left(\\mathcal P(B_P),\\subseteq\\right).\n\\]\nA complete lattice is a partially ordered set in which every collection of elements, finite or infinite, has both a supremum and an infimum. For a family \\(\\{S_i\\}_{i\\in J}\\) of subsets of \\(B_P\\),\n\\[\n\\sup_{i\\in J}S_i\n=\n\\bigcup_{i\\in J}S_i,\n\\]\nand\n\\[\n\\inf_{i\\in J}S_i\n=\n\\bigcap_{i\\in J}S_i.\n\\]\nThe least element is \\(\\varnothing\\), which makes no ground atom true. The greatest element is \\(B_P\\), which makes every ground atom true.\n\n\n\n\n\n\nflowchart TD\n  TOP[\"B_P\"] --&gt; I1[\"Interpretation I_1\"]\n  TOP --&gt; I2[\"Interpretation I_2\"]\n  I1 --&gt; MEET[\"I_1 intersection I_2\"]\n  I2 --&gt; MEET\n  MEET --&gt; BOT[\"Empty interpretation\"]\n  classDef boundary fill:#6f42c1,color:#ffffff,stroke:#432874\n  classDef interp fill:#0d6efd,color:#ffffff,stroke:#084298\n  class TOP,BOT boundary\n  class I1,I2,MEET interp\n\n\n Herbrand interpretations form a complete lattice ordered by inclusion, with intersection as meet and union as join. \n\n\n\nThis lattice structure matters because the semantics of a definite program will be obtained by taking the intersection of all its Herbrand models.",
-    "crumbs": [
-      "Home",
-      "Automated Reasoning",
-      "Semantics of Logic Programs"
-    ]
-  },
-  {
-    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#a-satisfiable-theory-with-no-positive-ground-consequence",
-    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#a-satisfiable-theory-with-no-positive-ground-consequence",
-    "title": "Semantics of Logic Programs",
-    "section": "6.1 A satisfiable theory with no positive ground consequence",
-    "text": "6.1 A satisfiable theory with no positive ground consequence\nLet\n\\[\nT=q(a)\\lor q(b).\n\\]\nIts Herbrand base is \\(B_T=\\{q(a),q(b)\\}\\), so there are four Herbrand interpretations:\n\\[\n\\varnothing,\n\\quad\n\\{q(a)\\},\n\\quad\n\\{q(b)\\},\n\\quad\n\\{q(a),q(b)\\}.\n\\]\nExactly three are models; only \\(\\varnothing\\) fails to satisfy the disjunction.\n\n\n\nHerbrand interpretation\nModel of \\(q(a)\\lor q(b)\\)?\n\n\n\n\n\\(\\varnothing\\)\nNo\n\n\n\\(\\{q(a)\\}\\)\nYes\n\n\n\\(\\{q(b)\\}\\)\nYes\n\n\n\\(\\{q(a),q(b)\\}\\)\nYes\n\n\n\nThere is no ground atom \\(A\\) such that \\(T\\models A\\): one model makes only \\(q(a)\\) true and another makes only \\(q(b)\\) true. Moreover, the intersection of all three models is \\(\\varnothing\\), which is not itself a model. This failure of closure under intersection is exactly what prevents a minimum model.",
-    "crumbs": [
-      "Home",
-      "Automated Reasoning",
-      "Semantics of Logic Programs"
-    ]
-  },
-  {
-    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#an-inconsistent-theory",
-    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#an-inconsistent-theory",
-    "title": "Semantics of Logic Programs",
-    "section": "6.2 An inconsistent theory",
-    "text": "6.2 An inconsistent theory\nThe second example conjoins all four possible disjunctions over \\(q(a)\\) and \\(q(b)\\):\n\\[\n\\begin{aligned}\nT={}&(q(a)\\lor q(b))\n\\land(\\neg q(a)\\lor q(b))\\\\\n&\\land(q(a)\\lor\\neg q(b))\n\\land(\\neg q(a)\\lor\\neg q(b)).\n\\end{aligned}\n\\]\nEach of the four Herbrand interpretations falsifies at least one conjunct. Therefore \\(T\\) has no model.",
-    "crumbs": [
-      "Home",
-      "Automated Reasoning",
-      "Semantics of Logic Programs"
-    ]
-  },
-  {
-    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#intersection-of-two-models",
-    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#intersection-of-two-models",
-    "title": "Semantics of Logic Programs",
-    "section": "7.1 Intersection of two models",
-    "text": "7.1 Intersection of two models\n\n\nBinary intersection lemma\n\nLet \\(P\\) be a definite-clause program. If \\(I_1\\) and \\(I_2\\) are Herbrand models of \\(P\\), then\n\\[\nI_1\\cap I_2\n\\]\nis also a Herbrand model of \\(P\\).\n\nTo see why, take a ground instance\n\\[\na\\leftarrow b_1,\\ldots,b_n\n\\]\nof a rule in \\(P\\). Suppose that its body is true in \\(I_1\\cap I_2\\):\n\\[\n\\{b_1,\\ldots,b_n\\}\\subseteq I_1\\cap I_2.\n\\]\nThen all body atoms belong to both \\(I_1\\) and \\(I_2\\). Since both interpretations are models, the head \\(a\\) belongs to both of them. Hence\n\\[\na\\in I_1\\cap I_2,\n\\]\nso the rule remains satisfied in the intersection.",
-    "crumbs": [
-      "Home",
-      "Automated Reasoning",
-      "Semantics of Logic Programs"
-    ]
-  },
-  {
-    "objectID": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#intersection-of-any-family-of-models",
-    "href": "02-automated-reasoning/notes/11-semantics-of-logic-programs.html#intersection-of-any-family-of-models",
-    "title": "Semantics of Logic Programs",
-    "section": "7.2 Intersection of any family of models",
-    "text": "7.2 Intersection of any family of models\n\n\nArbitrary intersection lemma\n\nLet \\(P\\) be a definite-clause program and let \\(I_1,I_2,I_3,\\ldots\\) be Herbrand models of \\(P\\). Then\n\\[\n\\bigcap_i I_i\n\\]\nis a Herbrand model of \\(P\\).\n\nThe complete-lattice property guarantees that the intersection is still a subset of \\(B_P\\), hence a Herbrand interpretation. If the body of a ground rule belongs to the intersection, it belongs to every \\(I_i\\). Every model must then contain the head, so the head also belongs to the intersection.",
-    "crumbs": [
-      "Home",
-      "Automated Reasoning",
-      "Semantics of Logic Programs"
-    ]
-  },
-  {
-    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html",
-    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html",
-    "title": "Bottom-Up Semantics and Fixpoint Computation",
+    "objectID": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html#monotonicity-and-commonsense-revision",
+    "href": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html#monotonicity-and-commonsense-revision",
+    "title": "Knowledge Representation and Commonsense Reasoning",
     "section": "",
-    "text": "For a definite-clause program \\(P\\), let \\(B_P\\) denote its Herbrand base and \\(M_P\\) its minimum Herbrand model. The preceding lecture established the central equivalence\n\\[\nP \\models A\n\\quad\\Longleftrightarrow\\quad\nA\\in M_P\n\\]\nfor every ground atom \\(A\\in B_P\\).\nThe test \\(A\\in M_P\\) can be approached top-down by SLD resolution. A successful SLD derivation not only establishes that \\(A\\) is a logical consequence of \\(P\\), but also explains which program clauses justify the conclusion. This explanatory derivation is relevant to explainable artificial intelligence: the proof structure records why the answer follows.\nThe present lecture develops the complementary bottom-up method. Instead of starting from a query, bottom-up evaluation starts from known facts and repeatedly derives every immediate consequence until a fixpoint is reached.",
+    "text": "Monotonic consequence\n\nA consequence relation is monotonic if adding premises never removes an earlier consequence. If (), then for every extension (), ().\n\nIn monotonic reasoning, new information can add conclusions but cannot invalidate what was already entailed. Commonsense reasoning behaves differently: a likely conclusion may depend on the absence of contrary information. Discovering an exception can force us to retract that conclusion. Such reasoning is nonmonotonic.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Bottom-Up Semantics and Fixpoint Computation"
+      "Knowledge Representation and Commonsense Reasoning"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#finite-grounding",
-    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#finite-grounding",
-    "title": "Bottom-Up Semantics and Fixpoint Computation",
-    "section": "2.1 Finite grounding",
-    "text": "2.1 Finite grounding\nSuppose\n\\[\nH_P=\\{a,b\\}\n\\]\nand the program contains the rule\nq(X) :- r(X,Y), p(Y).\nEvery pair of substitutions for \\(X\\) and \\(Y\\) produces one ground instance:\nq(a) :- r(a,a), p(a).\nq(a) :- r(a,b), p(b).\nq(b) :- r(b,a), p(a).\nq(b) :- r(b,b), p(b).\nThe grounding contains four rules because each of the two variables has two possible ground values.",
+    "objectID": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html#a-railway-crossing-example",
+    "href": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html#a-railway-crossing-example",
+    "title": "Knowledge Representation and Commonsense Reasoning",
+    "section": "",
+    "text": "The lecture introduces a progressively revealed story:\n\nYou want to cross a railway.\nYou can cross safely if the train is not there.\nIf the barriers are horizontal, the train is there.\nThe barriers are vertical.\nThe initial slide says that you will probably cross.\nNew information says that during a power failure the barriers may be horizontal or vertical.\nThe question “Would you cross now?” is asked again.\nThe story then adds that a power failure is occurring, asks again, and finally adds that you hear train noise.\n\nThe first conclusion is provisional. It relies on interpreting the vertical barriers and the absence of evidence for a train as good enough grounds to cross. The power-failure information makes the barrier position less informative; hearing train noise supplies further evidence against crossing.\nThe deck uses this as an intuition pump rather than a fully specified formal program: it does not give a complete set of rules for the barrier mechanism or a formal answer to each repeated question. The point is that the sensible conclusion depends on the information available at that stage and can be withdrawn as the story changes.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Bottom-Up Semantics and Fixpoint Computation"
+      "Knowledge Representation and Commonsense Reasoning"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#infinite-grounding",
-    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#infinite-grounding",
-    "title": "Bottom-Up Semantics and Fixpoint Computation",
-    "section": "2.2 Infinite grounding",
-    "text": "2.2 Infinite grounding\nIf\n\\[\nH_P=\\{0,s(0),s(s(0)),\\ldots\\},\n\\]\nthen the rule\nnum(s(X)) :- num(X).\nhas infinitely many ground instances:\nnum(s(0))       :- num(0).\nnum(s(s(0)))    :- num(s(0)).\nnum(s(s(s(0)))) :- num(s(s(0))).\n...\nThe syntactic program is finite, but its grounding can be infinite because function symbols generate infinitely many ground terms.",
+    "objectID": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html#birds-penguins-and-tweety",
+    "href": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html#birds-penguins-and-tweety",
+    "title": "Knowledge Representation and Commonsense Reasoning",
+    "section": "2.1 Birds, penguins, and Tweety",
+    "text": "2.1 Birds, penguins, and Tweety\nA typical default is “birds normally fly.” A logical system that treats this as an exception-free universal law would infer that every bird flies. Commonsense knowledge instead leaves room for abnormal birds. The lecture writes the rules using (ab(X)) for abnormality:\n\\[\n\\forall X\\; (bird(X)\\land \\neg ab(X)\\rightarrow flies(X)).\n\\]\nIt then adds the ordinary subclass and exception facts:\n\\[\n\\begin{aligned}\n&\\forall X\\; (penguin(X)\\rightarrow bird(X)),\\\\\n&\\forall X\\; (songbird(X)\\rightarrow bird(X)),\\\\\n&\\forall X\\; (penguin(X)\\rightarrow ab(X)),\\\\\n&\\forall X\\; (bird(X)\\land flies(X)\\rightarrow put\\_roof\\_cage(X)),\\\\\n&bird(tweety).\n\\end{aligned}\n\\]\nHere put_roof_cage(X) means that the cage for (X) should have a roof. If only bird(tweety) is known, the closed-world assumption (CWA) treats the unproved abnormality condition as absent, so the default yields flies(tweety) and then put_roof_cage(tweety). Adding songbird(tweety) does not defeat the conclusion: a songbird is a bird, and no rule makes Tweety abnormal.\nThe lecture repeats the reasoning with pingu. From bird(pingu), the default supports flying and a roofed cage. Adding penguin(pingu) also derives ab(pingu). The default no longer supports flies(pingu), so the roof conclusion is withdrawn. This change is the key distinction: the conclusion was a default, not an irrevocable theorem of classical logic.\nThe first-order display uses (ab(X)) together with the closed-world assumption. The ASP rendering uses not ab(X), which is default negation in a rule body. It is not the same notation as explicit classical negation.\nflies(X) :- bird(X), not ab(X).\nbird(X) :- penguin(X).\nbird(X) :- songbird(X).\nab(X) :- penguin(X).\nput_roof_cage(X) :- bird(X), flies(X).\n\nbird(tweety).\n% Add songbird(tweety) to test the non-exceptional extension.\n% For the second example, use bird(pingu).\n% Add penguin(pingu) to defeat the flying default.\nThis is a direct translation of the displayed rules into ASP, included to make the slide’s request to encode the example explicit. The comments are alternative facts for the lecture’s successive cases, not simultaneous input data.\n\n\n\n\n\n\nflowchart TD\n    bird[\"bird\"] --&gt;|\"normally flies\"| flies[\"flies\"]\n    penguin[\"penguin\"] --&gt; bird\n    songbird[\"songbird\"] --&gt; bird\n    penguin --&gt; abnormal[\"abnormal\"]\n    abnormal -. \"blocks the default\" .-&gt; flies\n\n\n The bird default and the penguin exception in the lecture example.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Bottom-Up Semantics and Fixpoint Computation"
+      "Knowledge Representation and Commonsense Reasoning"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#a-finite-bottom-up-computation",
-    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#a-finite-bottom-up-computation",
-    "title": "Bottom-Up Semantics and Fixpoint Computation",
-    "section": "3.1 A finite bottom-up computation",
-    "text": "3.1 A finite bottom-up computation\nConsider\nr(a).\nr(b).\np(a).\nq(X) :- r(X), p(X).\nStarting from the empty interpretation:\n\\[\nT_P(\\varnothing)\n=\n\\{r(a),r(b),p(a)\\}.\n\\]\nThe ground instance\nq(a) :- r(a), p(a).\nnow has its complete body in the interpretation, so the next application also derives \\(q(a)\\):\n\\[\nT_P\\bigl(\\{r(a),r(b),p(a)\\}\\bigr)\n=\n\\{q(a),r(a),r(b),p(a)\\}.\n\\]\nA further application produces no change:\n\\[\nT_P\\bigl(\\{q(a),r(a),r(b),p(a)\\}\\bigr)\n=\n\\{q(a),r(a),r(b),p(a)\\}.\n\\]\nThe computation has reached a fixpoint.\n\n\n\nIteration\nInterpretation\n\n\n\n\n\\(0\\)\n\\(\\varnothing\\)\n\n\n\\(1\\)\n\\(\\{r(a),r(b),p(a)\\}\\)\n\n\n\\(2\\)\n\\(\\{q(a),r(a),r(b),p(a)\\}\\)\n\n\n\\(3\\)\nunchanged, hence a fixpoint",
+    "objectID": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html#the-zebra-puzzle",
+    "href": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html#the-zebra-puzzle",
+    "title": "Knowledge Representation and Commonsense Reasoning",
+    "section": "3.1 The Zebra puzzle",
+    "text": "3.1 The Zebra puzzle\nThere are five houses. Each house has a different colour, nationality, pet, drink, and cigarette brand. The clues are:\n\nThere are five houses.\nThe Englishman lives in the red house.\nThe Spaniard owns the dog.\nCoffee is drunk in the green house.\nThe Ukrainian drinks tea.\nThe green house is immediately to the right of the ivory house.\nThe Old Gold smoker owns snails.\nKools are smoked in the yellow house.\nMilk is drunk in the middle house.\nThe Norwegian lives in the first house.\nThe Chesterfields smoker lives next to the house with the fox.\nKools are smoked next to the house with the horse.\nThe Lucky Strike smoker drinks orange juice.\nThe Japanese smokes Parliaments.\nThe Norwegian lives next to the blue house.\n\nThe puzzle asks who drinks water and who owns the zebra. The lecture’s encoding uses house(1..5). Each clue is represented by an indicator atom, such as i2 for clue 2 and i6 for clue 6. The program requires all indicators:\nhouse(1..5).\n\n% Each clue is checked by one indicator\ni2  :- house(C), owner_comes_from(C,england), colored(C,red).\ni3  :- house(C), owns_animal(C,dog), owner_comes_from(C,spain).\ni4  :- house(C), colored(C,green), drinks(C,coffee).\ni5  :- house(C), owner_comes_from(C,ukraina), drinks(C,tea).\ni6  :- house(C1), house(C2), lefttoright(C1,C2),\n       colored(C1,ivory), colored(C2,green).\ni7  :- house(C), owns_animal(C,snail), smokes(C,oldgold).\ni8  :- house(C), colored(C,yellow), smokes(C,kools).\ni9  :- house(C), middle(C), drinks(C,milk).\ni10 :- house(C), first(C), owner_comes_from(C,norway).\ni11 :- house(C1), house(C2), next(C1,C2),\n       smokes(C1,chesterfield), owns_animal(C2,fox).\ni12 :- house(C1), house(C2), next(C1,C2),\n       smokes(C1,kools), owns_animal(C2,horse).\ni13 :- house(C), smokes(C,luckystrike), drinks(C,orangejuice).\ni14 :- house(C), owner_comes_from(C,japan), smokes(C,parliaments).\ni15 :- house(C1), house(C2), next(C1,C2),\n       colored(C1,blue), owner_comes_from(C2,norway).\n\nhints :- i2, i3, i4, i5, i6, i7, i8, i9, i10,\n         i11, i12, i13, i14, i15.\n:- not hints.\n\nlefttoright(C,C+1) :- house(C), house(C+1).\nnext(A,B) :- lefttoright(A,B).\nnext(A,B) :- lefttoright(B,A).\nmiddle(3).\nfirst(1).\nThe indicator rules test whether the corresponding relation appears in the assignment. Requiring hints means every clue must be satisfied. For instance, lefttoright(C1,C2) is directional: house (C2) is exactly one position to the right of (C1). By contrast, next is symmetric, so the fox or horse can be in either neighbouring house.\nThe one-to-one assignments are encoded with paired cardinality constraints. For example, each house gets one nationality and each nationality is assigned to one house:\ncountry(japan;ukraina;norway;england;spain).\ncolor(red;green;ivory;blue;yellow).\nbeverage(coffee;milk;orangejuice;tea;water).\ncig(oldgold;kools;chesterfield;luckystrike;parliaments).\nanimal(dog;snail;horse;zebra;fox).\n\n1 { owner_comes_from(A,B) : country(B) } 1 :- house(A).\n1 { owner_comes_from(A,B) : house(A) } 1 :- country(B).\n\n1 { colored(A,B) : color(B) } 1 :- house(A).\n1 { colored(A,B) : house(A) } 1 :- color(B).\n\n1 { drinks(A,B) : beverage(B) } 1 :- house(A).\n1 { drinks(A,B) : house(A) } 1 :- beverage(B).\n\n1 { smokes(A,B) : cig(B) } 1 :- house(A).\n1 { smokes(A,B) : house(A) } 1 :- cig(B).\n\n1 { owns_animal(A,B) : animal(B) } 1 :- house(A).\n1 { owns_animal(A,B) : house(A) } 1 :- animal(B).\nThe same pattern is used for colours, beverages, cigarette brands, and animals. The first rule in each pair assigns exactly one category member to a house; the second ensures that each member occurs in exactly one house. This is how the model represents the distinctness condition, rather than relying on informal assumptions about permutations.\nThe deck presents the clue indicators and assignment rules, then asks whether the encoding works. It does not show a solver run or a resulting assignment, so no water-drinker or zebra-owner result is asserted here.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Bottom-Up Semantics and Fixpoint Computation"
+      "Knowledge Representation and Commonsense Reasoning"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#a-looping-top-down-derivation",
-    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#a-looping-top-down-derivation",
-    "title": "Bottom-Up Semantics and Fixpoint Computation",
-    "section": "4.1 A looping top-down derivation",
-    "text": "4.1 A looping top-down derivation\nConsider\np(a).\nq(X) :- q(X).\nA top-down attempt to prove q(a) may repeatedly select the recursive rule:\n\\[\n\\leftarrow q(a)\n\\Longrightarrow\n\\leftarrow q(a)\n\\Longrightarrow\n\\leftarrow q(a)\n\\Longrightarrow\\cdots\n\\]\nAt each step a fresh variable is introduced and unified with \\(a\\), but the selected goal remains q(a). SLD resolution may therefore loop.\nBottom-up evaluation terminates immediately:\n\\[\nT_P(\\varnothing)=\\{p(a)\\},\n\\]\nand\n\\[\nT_P(\\{p(a)\\})=\\{p(a)\\}.\n\\]\nThe atom \\(q(a)\\) is never derived. The fixpoint is simply \\(\\{p(a)\\}\\).",
+    "objectID": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html#the-jobs-puzzle",
+    "href": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html#the-jobs-puzzle",
+    "title": "Knowledge Representation and Commonsense Reasoning",
+    "section": "3.2 The jobs puzzle",
+    "text": "3.2 The jobs puzzle\nThe next exercise has four people—Roberta, Thelma, Robin, and Pete—and eight distinct jobs: chef, guard, nurse, telephone operator, police officer, teacher, actor, and boxer. Every person holds exactly two jobs. The clues say:\n\nthe nurse is male;\nthe chef’s husband is the telephone operator;\nRoberta is not a boxer;\nPete has no education beyond ninth grade;\nRoberta, the chef, and the police officer went golfing together.\n\nThe puzzle asks which person holds each job. The slide explicitly clarifies that “police officer” does not imply a gender. A faithful encoding must represent the people and jobs as finite domains, constrain two jobs per person and one holder per job, then translate the clues into relationships. In particular, the golf clue describes three distinct people; treating it as three job titles held by one person would misread the statement. The lecture supplies the puzzle but no ASP encoding or solution.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Bottom-Up Semantics and Fixpoint Computation"
+      "Knowledge Representation and Commonsense Reasoning"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#finite-query-infinite-bottom-up-construction",
-    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#finite-query-infinite-bottom-up-construction",
-    "title": "Bottom-Up Semantics and Fixpoint Computation",
-    "section": "4.2 Finite query, infinite bottom-up construction",
-    "text": "4.2 Finite query, infinite bottom-up construction\nNow consider\nnat(0).\nnat(s(X)) :- nat(X).\nA top-down derivation for the specific query\n?- nat(s(s(s(0)))).\nis finite. Each resolution step removes one outer occurrence of \\(s\\):\n\\[\n\\begin{aligned}\n\\leftarrow \\operatorname{nat}(s(s(s(0))))\n&\\Longrightarrow \\leftarrow \\operatorname{nat}(s(s(0)))\\\\\n&\\Longrightarrow \\leftarrow \\operatorname{nat}(s(0))\\\\\n&\\Longrightarrow \\leftarrow \\operatorname{nat}(0)\\\\\n&\\Longrightarrow \\square.\n\\end{aligned}\n\\]\nThe bottom-up construction instead enumerates the complete infinite model:\n\\[\n\\begin{aligned}\nT_P(\\varnothing)\n&=\\{\\operatorname{nat}(0)\\},\\\\\nT_P^2(\\varnothing)\n&=\\{\\operatorname{nat}(0),\\operatorname{nat}(s(0))\\},\\\\\nT_P^3(\\varnothing)\n&=\\{\\operatorname{nat}(0),\\operatorname{nat}(s(0)),\n\\operatorname{nat}(s(s(0)))\\},\\\\\n&\\hspace{1em}\\vdots\n\\end{aligned}\n\\]\nNo finite iteration contains every natural-number atom. The limit is\n\\[\n\\{\\operatorname{nat}(0),\\operatorname{nat}(s(0)),\n\\operatorname{nat}(s(s(0))),\\ldots\\}.\n\\]\nThus, in practice, naive bottom-up execution may continue forever even though the semantic limit is well defined.\n\n\n\n\n\n\n\n\nProgram and request\nTop-down behaviour\nBottom-up behaviour\n\n\n\n\nq(X) :- q(X) with query q(a)\nMay loop on the recursive goal\nImmediately reaches \\(\\{p(a)\\}\\)\n\n\nNaturals with one ground query\nFinite derivation for a fixed numeral\nEnumerates an infinite ascending chain",
+    "objectID": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html#arthur-bernard-and-charles",
+    "href": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html#arthur-bernard-and-charles",
+    "title": "Knowledge Representation and Commonsense Reasoning",
+    "section": "4.1 Arthur, Bernard, and Charles",
+    "text": "4.1 Arthur, Bernard, and Charles\nThe “Lie Detective” story follows an anthropologist named Abercrombie on an island of knights and knaves. Knights make only true statements; knaves make only false ones. He meets Arthur, Bernard, and Charles. Arthur is asked whether Bernard and Charles are both knights; he answers “Yes.” He is then asked whether Bernard is a knight and answers “No.” The question is whether Charles is a knight or a knave.\nArthur cannot be a knight: if both answers were true, Bernard and Charles would both be knights, but Bernard would then be a knight and Arthur’s second answer “No” would be false. Therefore Arthur is a knave, and both of his answers are false. The first answer being false means Bernard and Charles are not both knights. The second answer being false means Bernard is a knight. It follows that Charles is a knave.\nThis deduction uses the statements’ truth values directly; it does not require guessing each person’s identity independently.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Bottom-Up Semantics and Fixpoint Computation"
+      "Knowledge Representation and Commonsense Reasoning"
     ]
   },
   {
-    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof",
-    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof",
-    "title": "Bottom-Up Semantics and Fixpoint Computation",
-    "section": "5.1 Proof",
-    "text": "5.1 Proof\n\n5.1.1 If \\(T_P(I)\\subseteq I\\), then \\(I\\) is a model\nSuppose\n\\[\nT_P(I)\\subseteq I.\n\\]\nTake any ground rule\n\\[\na\\leftarrow b_1,\\ldots,b_n\n\\]\nin \\(\\operatorname{ground}(P)\\). If the body is not contained in \\(I\\), the implication is satisfied because its antecedent is false. If\n\\[\n\\{b_1,\\ldots,b_n\\}\\subseteq I,\n\\]\nthen \\(a\\in T_P(I)\\). By the hypothesis \\(T_P(I)\\subseteq I\\), it follows that \\(a\\in I\\). Hence the rule is satisfied. Since this holds for every ground rule, \\(I\\) is a model of \\(P\\).\n\n\n5.1.2 If \\(I\\) is a model, then \\(T_P(I)\\subseteq I\\)\nWe prove the contrapositive. Suppose\n\\[\nT_P(I)\\setminus I\\ne\\varnothing.\n\\]\nChoose \\(a\\in T_P(I)\\setminus I\\). By the definition of \\(T_P\\), some ground rule\n\\[\na\\leftarrow b_1,\\ldots,b_n\n\\]\nhas its body contained in \\(I\\), while its head \\(a\\) is absent from \\(I\\). That rule is false in \\(I\\), so \\(I\\) is not a model.",
+    "objectID": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html#who-is-the-sorcerers-apprentice",
+    "href": "02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html#who-is-the-sorcerers-apprentice",
+    "title": "Knowledge Representation and Commonsense Reasoning",
+    "section": "4.2 Who is the Sorcerer’s Apprentice?",
+    "text": "4.2 Who is the Sorcerer’s Apprentice?\nThe King tells the anthropologist that the Sorcerer has an apprentice, and that meeting the apprentice is a condition for meeting the Sorcerer. The apprentice is at home—the third house on Palm Grove—entertaining two guests. The anthropologist is asked to identify which of the three people is the apprentice. The first says “I am,” in answer to “Which of you is the Sorcerer’s Apprentice?” The second says, “I am the Sorcerer’s Apprentice.” The third is silent until asked, then says: “At most, only one of the three of us ever tells the truth.” The question is whether the apprentice can be identified.\nLet (A) and (B) indicate whether the first and second claims are true. Let (C) indicate whether the third person’s statement is true. The third statement says (A+B+C). Since the apprentice is exactly one of the three, (A+B) cannot be 2. If (A+B=0), the third statement is true and (C=1), so exactly the third person is the apprentice. If (A+B=1), then (C=1) would make two statements true, contradicting the third statement; but (C=0) would make the statement false even though only one person tells the truth. That is also inconsistent. Therefore the apprentice is the third person.\nThis is the deduction invited by the slide’s question. It depends on interpreting “I am” as a claim to be the apprentice, as the conversation requires.",
     "crumbs": [
       "Home",
       "Automated Reasoning",
-      "Bottom-Up Semantics and Fixpoint Computation"
-    ]
-  },
-  {
-    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof-1",
-    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof-1",
-    "title": "Bottom-Up Semantics and Fixpoint Computation",
-    "section": "6.1 Proof",
-    "text": "6.1 Proof\nTake any \\(a\\in T_P(I)\\). Some ground rule\n\\[\na\\leftarrow b_1,\\ldots,b_n\n\\]\nhas\n\\[\n\\{b_1,\\ldots,b_n\\}\\subseteq I.\n\\]\nSince \\(I\\subseteq J\\), the same body is contained in \\(J\\). Therefore \\(a\\in T_P(J)\\).\nMonotonicity ensures that iteration from the bottom produces an ascending chain:\n\\[\n\\varnothing\n\\subseteq\nT_P(\\varnothing)\n\\subseteq\nT_P^2(\\varnothing)\n\\subseteq\nT_P^3(\\varnothing)\n\\subseteq\\cdots\n\\]\n\n\n\n\n\n\nflowchart LR\n  I0[\"Empty interpretation\"] --&gt; I1[\"T_P at stage 1\"]\n  I1 --&gt; I2[\"T_P at stage 2\"]\n  I2 --&gt; I3[\"T_P at stage 3\"]\n  I3 --&gt; IL[\"Limit at omega\"]\n  classDef stage fill:#0d6efd,color:#ffffff,stroke:#084298\n  class I0,I1,I2,I3,IL stage\n\n\n Repeated application of the monotone immediate-consequence operator builds an ascending chain from the empty interpretation. \n\n\n\nAt any finite stage there are two possibilities:\n\nif \\(T_P^{n+1}(\\varnothing)=T_P^n(\\varnothing)\\), a fixpoint has been reached;\nif the inclusion is strict, the current interpretation is not yet a model because \\(T_P(I)\\nsubseteq I\\).",
-    "crumbs": [
-      "Home",
-      "Automated Reasoning",
-      "Bottom-Up Semantics and Fixpoint Computation"
-    ]
-  },
-  {
-    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof-2",
-    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof-2",
-    "title": "Bottom-Up Semantics and Fixpoint Computation",
-    "section": "7.1 Proof",
-    "text": "7.1 Proof\n\n7.1.1 Left-to-right inclusion\nSuppose\n\\[\na\\in T_P\\left(\\bigcup_{i\\ge0}I_i\\right).\n\\]\nThen there is a ground rule\n\\[\na\\leftarrow b_1,\\ldots,b_n\n\\]\nwhose body atoms all belong to the union. For each \\(b_j\\), choose an index \\(k_j\\) such that \\(b_j\\in I_{k_j}\\). Because the body is finite, the maximum\n\\[\nk=\\max\\{k_1,\\ldots,k_n\\}\n\\]\nexists. Since the chain is ascending, every body atom belongs to \\(I_k\\). Hence\n\\[\na\\in T_P(I_k)\n\\subseteq\n\\bigcup_{i\\ge0}T_P(I_i).\n\\]\nThe finiteness of rule bodies is crucial here: finitely many witnessing stages can be replaced by one largest stage.\n\n\n7.1.2 Right-to-left inclusion\nSuppose\n\\[\na\\in\\bigcup_{i\\ge0}T_P(I_i).\n\\]\nThen \\(a\\in T_P(I_k)\\) for some \\(k\\). A ground rule derives \\(a\\) from body atoms contained in \\(I_k\\). Since\n\\[\nI_k\\subseteq\\bigcup_{i\\ge0}I_i,\n\\]\nthe same rule derives \\(a\\) from the union. Thus\n\\[\na\\in T_P\\left(\\bigcup_{i\\ge0}I_i\\right).\n\\]",
-    "crumbs": [
-      "Home",
-      "Automated Reasoning",
-      "Bottom-Up Semantics and Fixpoint Computation"
-    ]
-  },
-  {
-    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof-3",
-    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#proof-3",
-    "title": "Bottom-Up Semantics and Fixpoint Computation",
-    "section": "8.1 Proof",
-    "text": "8.1 Proof\nDefine the upward iterates of \\(T_P\\) by\n\\[\nT_P\\uparrow 0=\\varnothing,\n\\]\n\\[\nT_P\\uparrow(n+1)=T_P(T_P\\uparrow n),\n\\]\nand\n\\[\nT_P\\uparrow\\omega\n=\n\\bigcup_{n\\ge0}T_P\\uparrow n.\n\\]\nUpward continuity shows that the limit is a fixpoint:\n\\[\n\\begin{aligned}\nT_P(T_P\\uparrow\\omega)\n&=T_P\\left(\\bigcup_{n\\ge0}T_P\\uparrow n\\right)\\\\\n&=\\bigcup_{n\\ge0}T_P(T_P\\uparrow n)\\\\\n&=\\bigcup_{n\\ge0}T_P\\uparrow(n+1)\\\\\n&=T_P\\uparrow\\omega.\n\\end{aligned}\n\\]\nMoreover, every model \\(I\\) contains every stage of this construction. The proof is by induction:\n\n\\(T_P\\uparrow0=\\varnothing\\subseteq I\\);\nif \\(T_P\\uparrow n\\subseteq I\\), monotonicity gives \\[\nT_P\\uparrow(n+1)=T_P(T_P\\uparrow n)\\subseteq T_P(I),\n\\] and because \\(I\\) is a model, \\(T_P(I)\\subseteq I\\).\n\nTherefore the union of all stages is contained in every model.",
-    "crumbs": [
-      "Home",
-      "Automated Reasoning",
-      "Bottom-Up Semantics and Fixpoint Computation"
-    ]
-  },
-  {
-    "objectID": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#example-why-descending-iteration-may-require-more-than-omega",
-    "href": "02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html#example-why-descending-iteration-may-require-more-than-omega",
-    "title": "Bottom-Up Semantics and Fixpoint Computation",
-    "section": "9.1 Example: why descending iteration may require more than \\(\\omega\\)",
-    "text": "9.1 Example: why descending iteration may require more than \\(\\omega\\)\nConsider\nr(0) :- r(0).\np(0) :- q(X).\nq(s(X)) :- q(X).\nThe upward construction derives nothing:\n\\[\nT_P\\uparrow\\omega=\\varnothing.\n\\]\nFor the descending construction, \\(T_P\\downarrow0=B_P\\) contains every ground atom over the predicates \\(r\\), \\(p\\) and \\(q\\). The first stages are:\n\\[\n\\begin{aligned}\nT_P\\downarrow1\n&=\\{r(0),p(0),q(s(0)),q(s(s(0))),\\ldots\\},\\\\\nT_P\\downarrow2\n&=\\{r(0),p(0),q(s(s(0))),q(s(s(s(0)))),\\ldots\\},\\\\\nT_P\\downarrow3\n&=\\{r(0),p(0),q(s(s(s(0)))),\\ldots\\}.\n\\end{aligned}\n\\]\nEach finite stage removes one more \\(q\\)-atom from the beginning of the chain. Their intersection is\n\\[\nT_P\\downarrow\\omega=\\{r(0),p(0)\\}.\n\\]\nThis set is not a fixpoint:\n\\[\nT_P(\\{r(0),p(0)\\})=\\{r(0)\\}.\n\\]\nApplying \\(T_P\\) once more produces \\(\\{r(0)\\}\\), which is the greatest fixpoint. Hence the construction needs a stage after \\(\\omega\\).\n\n\n\nStage\nRemaining atoms, schematically\n\n\n\n\n\\(0\\)\nall atoms in \\(B_P\\)\n\n\n\\(1\\)\n\\(r(0)\\), \\(p(0)\\), and \\(q\\)-atoms from \\(q(s(0))\\) onward\n\n\n\\(2\\)\n\\(r(0)\\), \\(p(0)\\), and \\(q\\)-atoms from \\(q(s(s(0)))\\) onward\n\n\n\\(\\omega\\)\n\\(\\{r(0),p(0)\\}\\), not a fixpoint\n\n\n\\(\\omega+1\\)\n\\(\\{r(0)\\}\\), the greatest fixpoint\n\n\n\nThe asymmetry between the least and greatest fixpoints is therefore structural: upward continuity guarantees that the least fixpoint is reached at \\(\\omega\\), while lack of downward continuity allows the greatest-fixpoint construction to continue beyond \\(\\omega\\).",
-    "crumbs": [
-      "Home",
-      "Automated Reasoning",
-      "Bottom-Up Semantics and Fixpoint Computation"
+      "Knowledge Representation and Commonsense Reasoning"
     ]
   },
   {
@@ -6361,7 +6589,7 @@
     "href": "index.html",
     "title": "MSc Artificial Intelligence & Cybersecurity",
     "section": "",
-    "text": "University of Udine | MSc programme\n\n\nArtificial Intelligence & Cybersecurity\n\n\nStructured lecture notes designed for study, revision, and clear oral explanation.\n\n\n\n\n4courses\n\n\n46lectures\n\n\n\n\n\n\n\nCourse\n\n\nComplexity and Information Theory\n\n\nInformation measures, coding, computability, and complexity.\n\n\n\n\nAvailable lectures (19)\n\n\n\nIntroduction to Information Theory\n\n\nInformation, Probability, and Random Variables\n\n\nProperties of Entropy and Conditional Entropy\n\n\nMutual Information, Relative Entropy, and Source Coding\n\n\nPrefix Codes and the Kraft-McMillan Inequality\n\n\nShannon Codes, Huffman Codes, and Asymptotic Optimality\n\n\nLZ77 Compression and Kolmogorov Complexity\n\n\nKolmogorov Complexity and Its Relation to Entropy\n\n\nComputational Complexity, Machine Models, and Cost Criteria\n\n\nOperational Semantics and Time Complexity of Turing Machines\n\n\nMultitape Simulation, Time Complexity, and Linear Speed-Up\n\n\nTime and Space Complexity Classes\n\n\nRandom-Access Machines and Nondeterministic Complexity\n\n\nReachability, Proper Complexity Bounds, and Complements\n\n\nThe Deterministic Time Hierarchy Theorem\n\n\nThe Gap Theorem and Relationships Between Time and Space Complexity\n\n\nReachability Methods and Space Complexity\n\n\nSpace Complementation, Reductions, and Completeness\n\n\nReachability, 2-SAT, and NL-Completeness\n\n\n\n\n\n\n\nCourse\n\n\nAutomated Reasoning\n\n\nConstraint solving, logic programming, semantics, and reasoning methods.\n\n\n\n\nAvailable lectures (16)\n\n\n\nIntroduction to Automated Reasoning and Constraint Programming\n\n\nSAT Encodings and DPLL\n\n\nConstraint Propagation and Local Consistency\n\n\nBounds, Hyper-Arc, and Path Consistency\n\n\nMiniZinc Search Annotations and Constraint Modelling\n\n\nMiniZinc Modelling through Classical Constraint Problems\n\n\nScheduling Models, Hamming Codes, and Timetabling\n\n\nConstraint Optimization, Large Neighbourhood Search, and Bioinformatics Models\n\n\nGlobal Constraints, Matching-Based Filtering, and Cumulative Scheduling\n\n\nSyntax of Logic Programming and Definite-Clause Programs\n\n\nSemantics of Logic Programs\n\n\nUnification, SLD Resolution, and the Limits of Computation\n\n\nBottom-Up Semantics and Fixpoint Computation\n\n\nNegation, Program Completion, and Stable Models\n\n\nStable Models and Answer Set Programming\n\n\nASP Programming: Syntactic Extensions and Modelling Examples\n\n\n\n\n\n\n\nCourse\n\n\nFoundations of Cybersecurity and Ethics\n\n\nFormal verification, logic, automata, and symbolic security analysis.\n\n\n\n\nAvailable lectures (8)\n\n\n\nIntroduction to Formal Verification and Logic\n\n\nClassical Logics: Propositional Logic, QBF, and First-Order Logic\n\n\nGames in Logic and First-Order Definability\n\n\nLearning Automata and Sequential Transducers\n\n\nModelling and Verification in UPPAAL\n\n\nSymbolic Verification of Security Protocols with Tamarin\n\n\nPreliminaries on Automata Theory: Finite Words and Finite-State Automata\n\n\nNondeterministic Automata, Epsilon Transitions, and Regular Expressions\n\n\n\n\n\n\n\nCourse\n\n\nDeep Learning\n\n\nNeural networks, training and optimisation, and convolutional models for visual recognition.\n\n\n\n\nAvailable lectures (3)\n\n\n\nIntroduction to Deep Learning\n\n\nNeural Networks, Training, and Optimization\n\n\nConvolutional Neural Networks for Visual Recognition"
+    "text": "University of Udine | MSc programme\n\n\nArtificial Intelligence & Cybersecurity\n\n\nStructured lecture notes designed for study, revision, and clear oral explanation.\n\n\n\n\n4courses\n\n\n48lectures\n\n\n\n\n\n\n\nCourse\n\n\nComplexity and Information Theory\n\n\nInformation measures, coding, computability, and complexity.\n\n\n\n\nAvailable lectures (19)\n\n\n\nIntroduction to Information Theory\n\n\nInformation, Probability, and Random Variables\n\n\nProperties of Entropy and Conditional Entropy\n\n\nMutual Information, Relative Entropy, and Source Coding\n\n\nPrefix Codes and the Kraft-McMillan Inequality\n\n\nShannon Codes, Huffman Codes, and Asymptotic Optimality\n\n\nLZ77 Compression and Kolmogorov Complexity\n\n\nKolmogorov Complexity and Its Relation to Entropy\n\n\nComputational Complexity, Machine Models, and Cost Criteria\n\n\nOperational Semantics and Time Complexity of Turing Machines\n\n\nMultitape Simulation, Time Complexity, and Linear Speed-Up\n\n\nTime and Space Complexity Classes\n\n\nRandom-Access Machines and Nondeterministic Complexity\n\n\nReachability, Proper Complexity Bounds, and Complements\n\n\nThe Deterministic Time Hierarchy Theorem\n\n\nThe Gap Theorem and Relationships Between Time and Space Complexity\n\n\nReachability Methods and Space Complexity\n\n\nSpace Complementation, Reductions, and Completeness\n\n\nReachability, 2-SAT, and NL-Completeness\n\n\n\n\n\n\n\nCourse\n\n\nAutomated Reasoning\n\n\nConstraint solving, logic programming, semantics, and reasoning methods.\n\n\n\n\nAvailable lectures (18)\n\n\n\nIntroduction to Automated Reasoning and Constraint Programming\n\n\nSAT Encodings and DPLL\n\n\nConstraint Propagation and Local Consistency\n\n\nBounds, Hyper-Arc, and Path Consistency\n\n\nMiniZinc Search Annotations and Constraint Modelling\n\n\nMiniZinc Modelling through Classical Constraint Problems\n\n\nScheduling Models, Hamming Codes, and Timetabling\n\n\nConstraint Optimization, Large Neighbourhood Search, and Bioinformatics Models\n\n\nGlobal Constraints, Matching-Based Filtering, and Cumulative Scheduling\n\n\nSyntax of Logic Programming and Definite-Clause Programs\n\n\nSemantics of Logic Programs\n\n\nUnification, SLD Resolution, and the Limits of Computation\n\n\nBottom-Up Semantics and Fixpoint Computation\n\n\nNegation, Program Completion, and Stable Models\n\n\nStable Models and Answer Set Programming\n\n\nASP Programming: Syntactic Extensions and Modelling Examples\n\n\nASP Modelling: Combinatorial Problems and Optimization\n\n\nKnowledge Representation and Commonsense Reasoning\n\n\n\n\n\n\n\nCourse\n\n\nFoundations of Cybersecurity and Ethics\n\n\nFormal verification, logic, automata, and symbolic security analysis.\n\n\n\n\nAvailable lectures (8)\n\n\n\nIntroduction to Formal Verification and Logic\n\n\nClassical Logics: Propositional Logic, QBF, and First-Order Logic\n\n\nGames in Logic and First-Order Definability\n\n\nLearning Automata and Sequential Transducers\n\n\nModelling and Verification in UPPAAL\n\n\nSymbolic Verification of Security Protocols with Tamarin\n\n\nPreliminaries on Automata Theory: Finite Words and Finite-State Automata\n\n\nNondeterministic Automata, Epsilon Transitions, and Regular Expressions\n\n\n\n\n\n\n\nCourse\n\n\nDeep Learning\n\n\nNeural networks, training and optimisation, and convolutional models for visual recognition.\n\n\n\n\nAvailable lectures (3)\n\n\n\nIntroduction to Deep Learning\n\n\nNeural Networks, Training, and Optimization\n\n\nConvolutional Neural Networks for Visual Recognition"
   },
   {
     "objectID": "04-deep-learning/notes/02-neural-networks-training-and-optimization.html",
