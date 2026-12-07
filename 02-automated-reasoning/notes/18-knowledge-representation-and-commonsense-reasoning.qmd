@@ -1,0 +1,260 @@
+---
+title: "Knowledge Representation and Commonsense Reasoning"
+subtitle: "Lecture 18 - 4 December 2026"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+---
+
+~~~{=html}
+<style>
+.formal-box {
+  border: 1px solid #c9d1d9; border-left: 0.45rem solid #6c757d;
+  border-radius: 0.45rem; padding: 0.9rem 1.1rem 0.8rem;
+  margin: 1.15rem 0; background: rgba(127, 127, 127, 0.055);
+}
+.formal-box > :first-child { margin-top: 0; }
+.formal-box > :last-child { margin-bottom: 0; }
+.formal-title { font-weight: 700; margin-bottom: 0.5rem; }
+.definition-box { border-left-color: #287a62; }
+.definition-box .formal-title { color: #287a62; }
+.formula-box { border-left-color: #55718e; }
+.formula-box .formal-title { color: #55718e; }
+.formula-scroll {
+  max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 0.75rem 1rem;
+  margin: 1rem 0; border: 1px solid #d0d7de; border-radius: 0.5rem;
+  background: rgba(127, 127, 127, 0.06); -webkit-overflow-scrolling: touch;
+}
+.formula-scroll .MathJax_Display { min-width: max-content; margin: 0; }
+body.quarto-dark .formal-box, body.quarto-dark .formula-scroll {
+  background: rgba(255, 255, 255, 0.045); border-color: #59636e;
+}
+body.quarto-dark .definition-box { border-left-color: #69b99d; }
+body.quarto-dark .definition-box .formal-title { color: #82cdb1; }
+body.quarto-dark .formula-box { border-left-color: #8eafd1; }
+body.quarto-dark .formula-box .formal-title { color: #a8c7e5; }
+</style>
+~~~
+
+# Knowledge representation and inference
+
+Knowledge representation asks how an intelligent program can store facts about an environment in a form that supports inference, questions, and updates. The lecture opens with three motivations:
+
+- An agent needs enough information about its environment to choose appropriate behaviour.
+- Knowledge should be expressed in a precise, unambiguous language, with a well-understood way to manipulate its sentences.
+- Declarative facts are more modular than embedding information in program steps or tables. A fact can be reused for several purposes without its author knowing exactly how a later system will use it.
+
+Classical predicate logic has a clear semantics and powerful inference rules, and it is expressive enough for mathematical knowledge. The difficulty raised in the lecture is commonsense information. Ordinary reasoning often uses defaults: we reach a likely conclusion from what is currently known, then withdraw it when an exception or new fact appears.
+
+The earlier course topics are the foundation for this lecture: syllogistic reasoning and its history, undecidability, propositional logic and SAT, first-order logic, definite clauses and their monotonic minimum-model semantics, and general logic programs with stable models and NP-completeness.
+
+## Monotonicity and commonsense revision
+
+::: {.formal-box .definition-box}
+<div class="formal-title">Monotonic consequence</div>
+
+A consequence relation is monotonic if adding premises never removes an earlier consequence. If \(\Gamma \models \varphi\), then for every extension \(\Delta\), \(\Gamma\cup\Delta \models \varphi\).
+:::
+
+In monotonic reasoning, new information can add conclusions but cannot invalidate what was already entailed. Commonsense reasoning behaves differently: a likely conclusion may depend on the absence of contrary information. Discovering an exception can force us to retract that conclusion. Such reasoning is nonmonotonic.
+
+## A railway-crossing example
+
+The lecture introduces a progressively revealed story:
+
+1. You want to cross a railway.
+2. You can cross safely if the train is not there.
+3. If the barriers are horizontal, the train is there.
+4. The barriers are vertical.
+5. The initial slide says that you will probably cross.
+6. New information says that during a power failure the barriers may be horizontal or vertical.
+7. The question “Would you cross now?” is asked again.
+8. The story then adds that a power failure is occurring, asks again, and finally adds that you hear train noise.
+
+The first conclusion is provisional. It relies on interpreting the vertical barriers and the absence of evidence for a train as good enough grounds to cross. The power-failure information makes the barrier position less informative; hearing train noise supplies further evidence against crossing.
+
+The deck uses this as an intuition pump rather than a fully specified formal program: it does not give a complete set of rules for the barrier mechanism or a formal answer to each repeated question. The point is that the sensible conclusion depends on the information available at that stage and can be withdrawn as the story changes.
+
+# Default rules and exceptions
+
+## Birds, penguins, and Tweety
+
+A typical default is “birds normally fly.” A logical system that treats this as an exception-free universal law would infer that every bird flies. Commonsense knowledge instead leaves room for abnormal birds. The lecture writes the rules using \(ab(X)\) for abnormality:
+
+$$
+\forall X\; (bird(X)\land \neg ab(X)\rightarrow flies(X)).
+$$
+
+It then adds the ordinary subclass and exception facts:
+
+$$
+\begin{aligned}
+&\forall X\; (penguin(X)\rightarrow bird(X)),\\
+&\forall X\; (songbird(X)\rightarrow bird(X)),\\
+&\forall X\; (penguin(X)\rightarrow ab(X)),\\
+&\forall X\; (bird(X)\land flies(X)\rightarrow put\_roof\_cage(X)),\\
+&bird(tweety).
+\end{aligned}
+$$
+
+Here <code>put_roof_cage(X)</code> means that the cage for \(X\) should have a roof. If only <code>bird(tweety)</code> is known, the closed-world assumption (CWA) treats the unproved abnormality condition as absent, so the default yields <code>flies(tweety)</code> and then <code>put_roof_cage(tweety)</code>. Adding <code>songbird(tweety)</code> does not defeat the conclusion: a songbird is a bird, and no rule makes Tweety abnormal.
+
+The lecture repeats the reasoning with <code>pingu</code>. From <code>bird(pingu)</code>, the default supports flying and a roofed cage. Adding <code>penguin(pingu)</code> also derives <code>ab(pingu)</code>. The default no longer supports <code>flies(pingu)</code>, so the roof conclusion is withdrawn. This change is the key distinction: the conclusion was a default, not an irrevocable theorem of classical logic.
+
+The first-order display uses \(\neg ab(X)\) together with the closed-world assumption. The ASP rendering uses <code>not ab(X)</code>, which is default negation in a rule body. It is not the same notation as explicit classical negation.
+
+~~~prolog
+flies(X) :- bird(X), not ab(X).
+bird(X) :- penguin(X).
+bird(X) :- songbird(X).
+ab(X) :- penguin(X).
+put_roof_cage(X) :- bird(X), flies(X).
+
+bird(tweety).
+% Add songbird(tweety) to test the non-exceptional extension.
+% For the second example, use bird(pingu).
+% Add penguin(pingu) to defeat the flying default.
+~~~
+
+This is a direct translation of the displayed rules into ASP, included to make the slide's request to encode the example explicit. The comments are alternative facts for the lecture's successive cases, not simultaneous input data.
+
+```{mermaid}
+%%| fig-cap: "The bird default and the penguin exception in the lecture example."
+flowchart TD
+    bird["bird"] -->|"normally flies"| flies["flies"]
+    penguin["penguin"] --> bird
+    songbird["songbird"] --> bird
+    penguin --> abnormal["abnormal"]
+    abnormal -. "blocks the default" .-> flies
+```
+
+# Encoding reasoning puzzles
+
+A reasoning puzzle can be represented declaratively by giving each person, object, or house a finite domain and encoding the clues as constraints. The resulting answer sets are complete assignments satisfying all clues. The lecture first demonstrates this pattern with the Zebra puzzle.
+
+## The Zebra puzzle
+
+There are five houses. Each house has a different colour, nationality, pet, drink, and cigarette brand. The clues are:
+
+1. There are five houses.
+2. The Englishman lives in the red house.
+3. The Spaniard owns the dog.
+4. Coffee is drunk in the green house.
+5. The Ukrainian drinks tea.
+6. The green house is immediately to the right of the ivory house.
+7. The Old Gold smoker owns snails.
+8. Kools are smoked in the yellow house.
+9. Milk is drunk in the middle house.
+10. The Norwegian lives in the first house.
+11. The Chesterfields smoker lives next to the house with the fox.
+12. Kools are smoked next to the house with the horse.
+13. The Lucky Strike smoker drinks orange juice.
+14. The Japanese smokes Parliaments.
+15. The Norwegian lives next to the blue house.
+
+The puzzle asks who drinks water and who owns the zebra. The lecture's encoding uses <code>house(1..5)</code>. Each clue is represented by an indicator atom, such as <code>i2</code> for clue 2 and <code>i6</code> for clue 6. The program requires all indicators:
+
+~~~prolog
+house(1..5).
+
+% Each clue is checked by one indicator
+i2  :- house(C), owner_comes_from(C,england), colored(C,red).
+i3  :- house(C), owns_animal(C,dog), owner_comes_from(C,spain).
+i4  :- house(C), colored(C,green), drinks(C,coffee).
+i5  :- house(C), owner_comes_from(C,ukraina), drinks(C,tea).
+i6  :- house(C1), house(C2), lefttoright(C1,C2),
+       colored(C1,ivory), colored(C2,green).
+i7  :- house(C), owns_animal(C,snail), smokes(C,oldgold).
+i8  :- house(C), colored(C,yellow), smokes(C,kools).
+i9  :- house(C), middle(C), drinks(C,milk).
+i10 :- house(C), first(C), owner_comes_from(C,norway).
+i11 :- house(C1), house(C2), next(C1,C2),
+       smokes(C1,chesterfield), owns_animal(C2,fox).
+i12 :- house(C1), house(C2), next(C1,C2),
+       smokes(C1,kools), owns_animal(C2,horse).
+i13 :- house(C), smokes(C,luckystrike), drinks(C,orangejuice).
+i14 :- house(C), owner_comes_from(C,japan), smokes(C,parliaments).
+i15 :- house(C1), house(C2), next(C1,C2),
+       colored(C1,blue), owner_comes_from(C2,norway).
+
+hints :- i2, i3, i4, i5, i6, i7, i8, i9, i10,
+         i11, i12, i13, i14, i15.
+:- not hints.
+
+lefttoright(C,C+1) :- house(C), house(C+1).
+next(A,B) :- lefttoright(A,B).
+next(A,B) :- lefttoright(B,A).
+middle(3).
+first(1).
+~~~
+
+The indicator rules test whether the corresponding relation appears in the assignment. Requiring <code>hints</code> means every clue must be satisfied. For instance, <code>lefttoright(C1,C2)</code> is directional: house \(C2\) is exactly one position to the right of \(C1\). By contrast, <code>next</code> is symmetric, so the fox or horse can be in either neighbouring house.
+
+The one-to-one assignments are encoded with paired cardinality constraints. For example, each house gets one nationality and each nationality is assigned to one house:
+
+~~~prolog
+country(japan;ukraina;norway;england;spain).
+color(red;green;ivory;blue;yellow).
+beverage(coffee;milk;orangejuice;tea;water).
+cig(oldgold;kools;chesterfield;luckystrike;parliaments).
+animal(dog;snail;horse;zebra;fox).
+
+1 { owner_comes_from(A,B) : country(B) } 1 :- house(A).
+1 { owner_comes_from(A,B) : house(A) } 1 :- country(B).
+
+1 { colored(A,B) : color(B) } 1 :- house(A).
+1 { colored(A,B) : house(A) } 1 :- color(B).
+
+1 { drinks(A,B) : beverage(B) } 1 :- house(A).
+1 { drinks(A,B) : house(A) } 1 :- beverage(B).
+
+1 { smokes(A,B) : cig(B) } 1 :- house(A).
+1 { smokes(A,B) : house(A) } 1 :- cig(B).
+
+1 { owns_animal(A,B) : animal(B) } 1 :- house(A).
+1 { owns_animal(A,B) : house(A) } 1 :- animal(B).
+~~~
+
+The same pattern is used for colours, beverages, cigarette brands, and animals. The first rule in each pair assigns exactly one category member to a house; the second ensures that each member occurs in exactly one house. This is how the model represents the distinctness condition, rather than relying on informal assumptions about permutations.
+
+The deck presents the clue indicators and assignment rules, then asks whether the encoding works. It does not show a solver run or a resulting assignment, so no water-drinker or zebra-owner result is asserted here.
+
+## The jobs puzzle
+
+The next exercise has four people—Roberta, Thelma, Robin, and Pete—and eight distinct jobs: chef, guard, nurse, telephone operator, police officer, teacher, actor, and boxer. Every person holds exactly two jobs. The clues say:
+
+- the nurse is male;
+- the chef's husband is the telephone operator;
+- Roberta is not a boxer;
+- Pete has no education beyond ninth grade;
+- Roberta, the chef, and the police officer went golfing together.
+
+The puzzle asks which person holds each job. The slide explicitly clarifies that “police officer” does not imply a gender. A faithful encoding must represent the people and jobs as finite domains, constrain two jobs per person and one holder per job, then translate the clues into relationships. In particular, the golf clue describes three distinct people; treating it as three job titles held by one person would misread the statement. The lecture supplies the puzzle but no ASP encoding or solution.
+
+# Knights and knaves
+
+The final reasoning examples use an island with two kinds of inhabitants: knights always tell the truth, and knaves always lie. The task is to combine the truth conditions of statements with the rule for each speaker.
+
+## Arthur, Bernard, and Charles
+
+The “Lie Detective” story follows an anthropologist named Abercrombie on an island of knights and knaves. Knights make only true statements; knaves make only false ones. He meets Arthur, Bernard, and Charles. Arthur is asked whether Bernard and Charles are both knights; he answers “Yes.” He is then asked whether Bernard is a knight and answers “No.” The question is whether Charles is a knight or a knave.
+
+Arthur cannot be a knight: if both answers were true, Bernard and Charles would both be knights, but Bernard would then be a knight and Arthur's second answer “No” would be false. Therefore Arthur is a knave, and both of his answers are false. The first answer being false means Bernard and Charles are not both knights. The second answer being false means Bernard is a knight. It follows that Charles is a knave.
+
+This deduction uses the statements' truth values directly; it does not require guessing each person's identity independently.
+
+## Who is the Sorcerer's Apprentice?
+
+The King tells the anthropologist that the Sorcerer has an apprentice, and that meeting the apprentice is a condition for meeting the Sorcerer. The apprentice is at home—the third house on Palm Grove—entertaining two guests. The anthropologist is asked to identify which of the three people is the apprentice. The first says “I am,” in answer to “Which of you is the Sorcerer's Apprentice?” The second says, “I am the Sorcerer's Apprentice.” The third is silent until asked, then says: “At most, only one of the three of us ever tells the truth.” The question is whether the apprentice can be identified.
+
+Let \(A\) and \(B\) indicate whether the first and second claims are true. Let \(C\) indicate whether the third person's statement is true. The third statement says \(A+B+C\le 1\). Since the apprentice is exactly one of the three, \(A+B\) cannot be 2. If \(A+B=0\), the third statement is true and \(C=1\), so exactly the third person is the apprentice. If \(A+B=1\), then \(C=1\) would make two statements true, contradicting the third statement; but \(C=0\) would make the statement false even though only one person tells the truth. That is also inconsistent. Therefore the apprentice is the third person.
+
+This is the deduction invited by the slide's question. It depends on interpreting “I am” as a claim to be the apprentice, as the conversation requires.
+
+# A family-relations exercise
+
+The last slide asks students to model a family story in ASP and compute the answers. A 25-year-old marries a 40-year-old widow who has a daughter of the same age as the speaker. The speaker's divorced father forms a relationship with the daughter and they marry. The speaker has a son with the wife. The final sentence says that the father has a son with “my daughter-in-law.” The questions are: “Am I married with my grandma?” and “Am I my grandfather?”
+
+The suggested simplification is to assign a distinct name to every person before writing rules. Then represent parentage, marriage, and age facts separately, and define the requested family relationships from those predicates. However, the last sentence is ambiguous as written: it does not identify a daughter-in-law through a prior marriage event in the story. The intended person and relationship must be clarified before an ASP model can have a unique meaning. The slide gives the exercise and the suggestion to use names, but no model or answers.

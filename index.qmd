@@ -13,7 +13,7 @@ page-layout: full
 </div>
 <div class="home-hero__stats" aria-label="Site overview">
 <div><strong>4</strong><span>courses</span></div>
-<div><strong>46</strong><span>lectures</span></div>
+<div><strong>48</strong><span>lectures</span></div>
 </div>
 </div>
 
@@ -56,7 +56,7 @@ page-layout: full
 <p>Constraint solving, logic programming, semantics, and reasoning methods.</p>
 </div>
 <details class="lecture-list" open>
-<summary>Available lectures <span aria-hidden="true">(16)</span></summary>
+<summary>Available lectures <span aria-hidden="true">(18)</span></summary>
 <ul>
   <li><a href="02-automated-reasoning/notes/01-introduction-to-automated-reasoning-and-constraint-programming.qmd">Introduction to Automated Reasoning and Constraint Programming</a></li>
   <li><a href="02-automated-reasoning/notes/02-sat-encodings-and-dpll.qmd">SAT Encodings and DPLL</a></li>
@@ -74,6 +74,8 @@ page-layout: full
   <li><a href="02-automated-reasoning/notes/14-negation-program-completion-stable-models.qmd">Negation, Program Completion, and Stable Models</a></li>
   <li><a href="02-automated-reasoning/notes/15-stable-models-and-answer-set-programming.qmd">Stable Models and Answer Set Programming</a></li>
   <li><a href="02-automated-reasoning/notes/16-asp-programming.qmd">ASP Programming: Syntactic Extensions and Modelling Examples</a></li>
+  <li><a href="02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.qmd">ASP Modelling: Combinatorial Problems and Optimization</a></li>
+  <li><a href="02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.qmd">Knowledge Representation and Commonsense Reasoning</a></li>
 </ul>
 </details>
 </section>

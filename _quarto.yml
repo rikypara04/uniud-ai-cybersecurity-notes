@@ -129,6 +129,10 @@ website:
 
           - href: 02-automated-reasoning/notes/16-asp-programming.qmd
             text: "ASP Programming: Syntactic Extensions and Modelling Examples"
+          - href: 02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.qmd
+            text: "ASP Modelling: Combinatorial Problems and Optimization"
+          - href: 02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.qmd
+            text: "Knowledge Representation and Commonsense Reasoning"
 
       - section: "Foundations of Cybersecurity and Ethics"
         contents:
