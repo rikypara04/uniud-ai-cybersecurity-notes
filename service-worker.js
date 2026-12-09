@@ -1,8 +1,8 @@
 const CACHE_PREFIX = "uniud-cybersecurity-notes-";
-const CACHE_NAME = CACHE_PREFIX + "v5";
+const CACHE_NAME = CACHE_PREFIX + "v6";
 const BASE_PATH = "/uniud-ai-cybersecurity-notes/";
 const START_URL = BASE_PATH;
-const COMPLETED_MARKER = new URL("__offline_download_v5_complete__", self.location.origin + BASE_PATH).href;
+const COMPLETED_MARKER = new URL("__offline_download_v6_complete__", self.location.origin + BASE_PATH).href;
 let cacheJob = null;
 
 self.addEventListener("install", (event) => {
@@ -47,6 +47,57 @@ function localUrl(raw, base) {
   }
 }
 
+// MathJax viene distribuito da CDN esterni: deve essere incluso nella cache
+// offline e le sue richieste devono essere intercettate anche fuori da BASE_PATH.
+function isMathJaxAsset(url) {
+  try {
+    const u = new URL(url);
+    const hostAllowed =
+      u.hostname === "cdn.jsdelivr.net" ||
+      u.hostname === "cdnjs.cloudflare.com" ||
+      u.hostname === "unpkg.com";
+    return hostAllowed && /mathjax/i.test(u.href);
+  } catch (_) {
+    return false;
+  }
+}
+
+function resourceUrl(raw, base) {
+  const local = localUrl(raw, base);
+  if (local) return local;
+  try {
+    const u = new URL(raw.replace(/&amp;/g, "&"), base);
+    u.hash = "";
+    return isMathJaxAsset(u.href) ? u.href : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function mathJaxPackageUrls(scriptUrl) {
+  // Mantiene lo stesso identificatore di versione/alias usato dalla pagina
+  // (ad es. @3), altrimenti le richieste del browser non corrisponderebbero
+  // alle chiavi presenti nella Cache API.
+  const match = scriptUrl.match(/^https:\/\/cdn\.jsdelivr\.net\/npm\/mathjax@([^/]+)\/es5\//i);
+  if (!match) throw new Error("URL MathJax non riconosciuto su jsDelivr");
+  const packageSpec = match[1];
+  const manifestUrl =
+    "https://data.jsdelivr.com/v1/package/npm/mathjax@" + packageSpec + "/flat";
+  const packageBase =
+    "https://cdn.jsdelivr.net/npm/mathjax@" + packageSpec;
+  const response = await fetch(manifestUrl, { mode: "cors", cache: "no-store" });
+  if (!response.ok) throw new Error("MathJax manifest HTTP " + response.status);
+  const manifest = await response.json();
+  const files = Array.isArray(manifest.files) ? manifest.files : [];
+  return files
+    .map((file) => file.name)
+    .filter((name) =>
+      name.startsWith("/es5/") &&
+      /\.(?:js|css|woff2?|ttf|otf|json)$/i.test(name)
+    )
+    .map((name) => packageBase + name);
+}
+
 function extractSitemapUrls(xml) {
   const found = [];
   const re = /<loc\b[^>]*>\s*([\s\S]*?)\s*<\/loc>/gi;
@@ -67,7 +118,7 @@ function extractHtmlUrls(html, base) {
     let attr;
     while ((attr = attrRe.exec(tag[0])) !== null) {
       const raw = attr[1] ?? attr[2] ?? attr[3] ?? "";
-      const url = localUrl(raw.trim(), base);
+      const url = resourceUrl(raw.trim(), base);
       if (url) found.push(url);
     }
   }
@@ -81,7 +132,7 @@ function extractCssUrls(css, base) {
   while ((match = re.exec(css)) !== null) {
     const raw = match[2].trim();
     if (raw && !raw.startsWith("data:")) {
-      const url = localUrl(raw, base);
+      const url = resourceUrl(raw, base);
       if (url) found.push(url);
     }
   }
@@ -130,6 +181,20 @@ async function runCacheSite() {
     await reportProgress(done, resources.size, "downloading");
   }
 
+  // Quarto usa normalmente MathJax 3 via CDN. Scarica anche il pacchetto ES5
+  // (componenti, CSS e font CHTML/woff) così le formule funzionano offline.
+  const mathJaxScript = [...resources].find((url) =>
+    /^https:\/\/cdn\.jsdelivr\.net\/npm\/mathjax@[^/]+\/es5\//i.test(url)
+  );
+  if (mathJaxScript) {
+    try {
+      for (const url of await mathJaxPackageUrls(mathJaxScript)) resources.add(url);
+    } catch (error) {
+      failures++;
+      failedUrls.push("MathJax package (" + error.message + ")");
+    }
+  }
+
   const queue = [...resources].filter((url) => !pages.includes(url));
   const attempted = new Set(pages);
   while (queue.length) {
@@ -176,8 +241,10 @@ async function cacheSite() {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
-  if (req.method !== "GET" || url.origin !== self.location.origin ||
-      !url.pathname.startsWith(BASE_PATH)) return;
+  const isLocalSiteRequest =
+    url.origin === self.location.origin && url.pathname.startsWith(BASE_PATH);
+  const isMathJaxRequest = isMathJaxAsset(url.href);
+  if (req.method !== "GET" || (!isLocalSiteRequest && !isMathJaxRequest)) return;
 
   if (req.mode === "navigate") {
     event.respondWith((async () => {
