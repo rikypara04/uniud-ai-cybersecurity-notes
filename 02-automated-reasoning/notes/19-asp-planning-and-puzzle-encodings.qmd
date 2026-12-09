@@ -1,0 +1,488 @@
+---
+title: "ASP Planning and Puzzle Encodings"
+subtitle: "Lecture 19 - 9 December 2026"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+---
+
+~~~{=html}
+<style>
+.formal-box {
+  border: 1px solid #c9d1d9; border-left: 0.45rem solid #6c757d;
+  border-radius: 0.45rem; padding: 0.9rem 1.1rem 0.8rem;
+  margin: 1.15rem 0; background: rgba(127, 127, 127, 0.055);
+}
+.formal-box > :first-child { margin-top: 0; }
+.formal-box > :last-child { margin-bottom: 0; }
+.formal-title { font-weight: 700; margin-bottom: 0.5rem; }
+.definition-box { border-left-color: #287a62; }
+.definition-box .formal-title { color: #287a62; }
+.formula-box { border-left-color: #55718e; }
+.formula-box .formal-title { color: #55718e; }
+.formula-scroll {
+  max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 0.75rem 1rem;
+  margin: 1rem 0; border: 1px solid #d0d7de; border-radius: 0.5rem;
+  background: rgba(127, 127, 127, 0.06); -webkit-overflow-scrolling: touch;
+}
+.formula-scroll .MathJax_Display { min-width: max-content; margin: 0; }
+body.quarto-dark .formal-box, body.quarto-dark .formula-scroll {
+  background: rgba(255, 255, 255, 0.045); border-color: #59636e;
+}
+body.quarto-dark .definition-box { border-left-color: #69b99d; }
+body.quarto-dark .definition-box .formal-title { color: #82cdb1; }
+body.quarto-dark .formula-box { border-left-color: #8eafd1; }
+body.quarto-dark .formula-box .formal-title { color: #a8c7e5; }
+</style>
+~~~
+
+# From static constraints to plans
+
+The lecture turns from the combinatorial models of earlier ASP examples to planning problems. A planning instance specifies a starting situation, actions that can change it, conditions that must remain valid, and a desired final situation. A candidate answer is therefore a sequence of states and actions, rather than only a static assignment.
+
+The examples use a recurring representation:
+
+- A predicate such as on(T,O,P) or contains(T,B,L) describes a fact about the state at time T.
+- A choice rule selects an action at each permitted time.
+- Effect rules describe what an action changes.
+- Inertia rules preserve facts about parts of the state that the action does not change.
+- Integrity constraints reject unsafe states or plans that do not reach the goal.
+
+The details differ between puzzles. The river-crossing model represents boarding and arrival in separate time steps, while the other encodings generally use one transition per action.
+
+# The Wolf, the Goat, and the Cabbage
+
+A man must transport a wolf, a goat, and a cabbage across a river. His small boat carries the man and at most one of the three. If the man leaves the goat alone with the wolf, the wolf eats it; if he leaves the goat alone with the cabbage, the goat eats it. The challenge is to move everyone safely and find the minimum number of crossings.
+
+## Representing locations and safe states
+
+The program uses time points 0 through n, locations left, right, and boat, and objects man, goat, cabbage, and wolf. The predicate on(T,O,P) means that object O is at place P at time T.
+
+~~~text
+time(0..n).
+place(left;right;boat).
+object(man;goat;cabbage;wolf).
+
+% Every object has exactly one place at every time.
+1 { on(T,O,P) : place(P) } 1 :- time(T), object(O).
+
+% Initial state
+on(0,goat,left).      on(0,cabbage,left).
+on(0,wolf,left).      on(0,man,left).
+~~~
+
+The cardinality rule chooses exactly one place for each object at each time. It prevents an object from being in two places simultaneously and prevents it from having no represented location. The four facts fix the initial state: all objects begin on the left bank.
+
+The safety conditions are integrity constraints: a model is rejected if the goat and either potential victim occupy the same bank without the man. These are the constraints as printed:
+
+~~~text
+:- on(T,goat,P), on(T,cabbage,P), time(T), place(P), not on(T,man,O).
+:- on(T,goat,P), on(T,wolf,P),     time(T), place(P), not on(T,man,O).
+~~~
+
+::: {.callout-warning}
+## A variable mismatch in the printed constraints
+
+The positive literals bind T and P, but the final literal tests on(T,man,O). Here O occurs only inside default negation, so it is not safely bound by the body. The condition also needs to check that the man is at the same place P.
+
+The apparent intended form is shown below for explanation; it is a correction of the displayed text, not the code as printed:
+
+~~~text
+:- on(T,goat,P), on(T,cabbage,P), time(T), place(P), not on(T,man,P).
+:- on(T,goat,P), on(T,wolf,P),     time(T), place(P), not on(T,man,P).
+~~~
+
+As printed, a clingo implementation is expected to reject these rules as unsafe. The intended safety idea is clear, but the literal program needs this variable corrected before it can be grounded.
+:::
+
+## Boarding, crossing, and the boat
+
+The program marks an object as boarding when it is on a bank at time T and in the boat at time T+1. The origin bank matters because it determines the destination at T+2.
+
+~~~text
+climb_boat(T,O) :- on(T,O,left),  on(T+1,O,boat), time(T), time(T+1), object(O).
+climb_boat(T,O) :- on(T,O,right), on(T+1,O,boat), time(T), time(T+1), object(O).
+
+on(T+2,O,right) :- on(T,O,left),  climb_boat(T,O), time(T), time(T+2), object(O).
+on(T+2,O,left)  :- on(T,O,right), climb_boat(T,O), time(T), time(T+2), object(O).
+~~~
+
+Thus one crossing is represented by two transitions: bank to boat, then boat to the opposite bank. climb_boat(T,O) records that object O began the crossing from a particular side. Without that remembered origin, the program could not distinguish a left-to-right trip from a right-to-left trip.
+
+The boat constraints say that it contains at most two objects and that any object in it must be accompanied by the man:
+
+~~~text
+:- on(T,O,boat), time(T), object(O), not on(T,man,boat).
+0 { on(T,O,boat) : object(O) } 2 :- time(T).
+~~~
+
+The cardinality includes the man, so the capacity allows the man plus at most one passenger. The lower bound is zero because the boat may be empty at a time point.
+
+## Inertia and the final state
+
+The model does not make every unchanged fact true by default. Instead, it forbids uncaused changes of bank. The first pair disallows an object from switching banks in one time step. The second pair disallows it from switching banks over the two-step crossing interval unless climb_boat records a crossing.
+
+~~~text
+:- on(T+1,O,left),  on(T,O,right), time(T), time(T+1), object(O).
+:- on(T+1,O,right), on(T,O,left),  time(T), time(T+1), object(O).
+
+:- on(T+2,O,right), on(T,O,left),  not climb_boat(T,O), time(T), time(T+2), object(O).
+:- on(T+2,O,left),  on(T,O,right), not climb_boat(T,O), time(T), time(T+2), object(O).
+~~~
+
+These are constraints on changes, rather than rules that explicitly copy every location forward. Combined with the exactly-one-location rule, they prevent an object from appearing on the opposite bank without the modeled boat effect.
+
+The goal predicate requires the man, goat, cabbage, and wolf all to be on the right at time n. The constraint :- not final. rejects every answer set in which that goal is absent. The display directive #show on/3. asks clingo to show the location atoms.
+
+~~~text
+final :- on(n,goat,right), on(n,cabbage,right),
+         on(n,wolf,right), on(n,man,right).
+:- not final.
+
+#show on/3.
+~~~
+
+The puzzle itself has a seven-crossing solution. The sequence below follows the safety conditions; it is a direct reasoning solution, not solver output. M, G, W, and C abbreviate the man, goat, wolf, and cabbage.
+
+| Crossing | Passenger | State after crossing |
+|---:|---|---|
+| 0 | — | All four on the left |
+| 1 | Goat | Right: M, G; left: W, C |
+| 2 | None | Right: G; left: M, W, C |
+| 3 | Wolf | Right: M, W, G; left: C |
+| 4 | Goat | Right: W; left: M, G, C |
+| 5 | Cabbage | Right: M, W, C; left: G |
+| 6 | None | Right: W, C; left: M, G |
+| 7 | Goat | All four on the right |
+
+The first outward crossing must take the goat: taking the wolf would leave the goat with the cabbage, and taking the cabbage would leave it with the wolf. The man then returns alone. After taking either the wolf or cabbage across, he must bring the goat back so that it is not left with the other dangerous item. He can then take the remaining item, return alone once more, and carry the goat over last. This accounts for the seven crossings in the table.
+
+The ASP model's n is a time horizon with intermediate boat states: each crossing uses a T+1 boat state and a T+2 arrival state. It should not be read as the number of river crossings. The displayed program contains no optimization statement, so the minimum is established here by the puzzle reasoning rather than by a shown solver result.
+
+# The three barrels
+
+The next planning example starts with three barrels of capacities $N$, $N/2+1$, and $N/2-1$, where N is even. The largest barrel begins full and the others empty. The goal is to make the two larger barrels contain the same amount. A pour continues until the source barrel is empty or the destination barrel is full; the amount transferred cannot be measured.
+
+![Initial and target configurations for the 12-, 7-, and 5-litre barrels.](../assets/19-asp-planning-and-puzzle-encodings/three-barrels-state-diagram.png){fig-alt="Three barrels labelled 12, 7, and 5. The initial state has the 12-litre barrel full; the target shows 6 litres in each larger barrel and the 5-litre barrel empty."}
+
+## State, actions, and goal for the 12-litre instance
+
+The slide instantiates the general puzzle with $N=12$, so the capacities are 12, 7, and 5. The predicate contains(T,B,L) says that barrel B contains L litres at time T. Here the barrel argument itself is also its capacity.
+
+~~~text
+litri(0..12).
+barrel(5;7;12).
+time(0..t).
+
+% Exactly one pour at every time T before the horizon.
+1 { pour(T,X,Y) : barrel(X), barrel(Y), X != Y } 1 :- time(T), T < t.
+
+% Initial state
+contains(0,12,12).
+contains(0,7,0).
+contains(0,5,0).
+
+% Goal state
+goal :- contains(t,12,6), contains(t,7,6), contains(t,5,0).
+:- not goal.
+~~~
+
+litri(0..12) gives the integer quantities used in the instance. pour(T,X,Y) means pour at time T from the barrel whose capacity is X into the one whose capacity is Y. The ordered pair is constrained to use different barrels. The choice rule selects exactly one directed pour per transition before t; it does not allow an idle step.
+
+The initial state contains twelve litres in the largest barrel. The goal fixes the final amounts to six litres in each of the two larger barrels and none in the five-litre barrel. A compact trace of the first two pours illustrates the amount calculation:
+
+| Time | Pour | Contents (12, 7, 5) |
+|---:|---|---|
+| 0 | — | (12, 0, 0) |
+| 1 | 12 to 7 | (5, 7, 0) |
+| 2 | 7 to 5 | (5, 2, 5) |
+
+The trace is derived directly from the stated capacities and pour rule; it is not reported solver output.
+
+## Pour effects and unchanged barrels
+
+Let LX be the source amount and LY the destination amount. The destination has Y-LY litres of free capacity. If that free capacity is greater than the source amount, the entire source empties into the destination. Otherwise, the destination fills and the source retains the excess.
+
+~~~text
+contains(T+1,X,0) :- time(T), time(T+1), barrel(X), barrel(Y), X != Y,
+    litri(LX), litri(LY), pour(T,X,Y),
+    contains(T,X,LX), contains(T,Y,LY), Y-LY > LX.
+
+contains(T+1,Y,LX+LY) :- time(T), time(T+1), barrel(X), barrel(Y), X != Y,
+    litri(LX), litri(LY), pour(T,X,Y),
+    contains(T,X,LX), contains(T,Y,LY), Y-LY > LX.
+
+contains(T+1,X,LX-(Y-LY)) :- time(T), time(T+1), barrel(X), barrel(Y), X != Y,
+    litri(LX), litri(LY), pour(T,X,Y),
+    contains(T,X,LX), contains(T,Y,LY), Y-LY <= LX.
+
+contains(T+1,Y,Y) :- time(T), time(T+1), barrel(X), barrel(Y), X != Y,
+    litri(LX), litri(LY), pour(T,X,Y),
+    contains(T,X,LX), contains(T,Y,LY), Y-LY <= LX.
+~~~
+
+The comparison uses the free capacity of the destination, not its total capacity. In the first case, the next state gives the source zero and adds LX to the destination's current LY. In the second case, the destination reaches its capacity Y; the source loses exactly the amount of free space that was filled. Equality belongs to the second case: if source quantity equals free capacity, the source becomes empty while the destination becomes full.
+
+There are exactly three barrels. The remaining barrel is distinct from both the source and destination, so the inertia rule carries its amount forward unchanged:
+
+~~~text
+contains(T+1,B,L) :-
+    time(T), time(T+1),
+    barrel(X), barrel(Y), barrel(B),
+    litri(L),
+    X != Y, X != B, Y != B,
+    pour(T,X,Y),
+    contains(T,B,L).
+~~~
+
+Two integrity constraints reject attempts to pour from an empty barrel or into a full one:
+
+~~~text
+:- barrel(X), barrel(Y), X != Y, time(T), pour(T,X,Y), contains(T,X,0).
+:- barrel(X), barrel(Y), X != Y, time(T), pour(T,X,Y), contains(T,Y,Y).
+
+#show pour/3.
+~~~
+
+The display directive requests the selected pours. No solver trace or run is included in the slides. The encoding describes a fixed horizon t and requires exactly one pour at each step; it does not show a minimization statement for finding a shortest plan. The slide points to a similar [Die Hard water-jug puzzle](http://puzzles.nigelcoldwell.co.uk/twentytwo.htm) as an exercise: encode and solve it.
+
+# Hanoi Tower
+
+The Hanoi example models moving a stack of disks from peg 1 to peg 2 using three pegs. The lecture shows both the physical puzzle and a time-indexed representation.
+
+![Tower shown on the Hanoi Tower slide.](../assets/19-asp-planning-and-puzzle-encodings/hanoi-tower-in-hanoi.png){fig-alt="A tall city tower photographed from street level."}
+
+![Wooden Hanoi Tower puzzle with the disks initially stacked on one peg.](../assets/19-asp-planning-and-puzzle-encodings/hanoi-tower-board.png){fig-alt="A wooden board with three pegs and a stack of disks on the first peg."}
+
+## Representing the stack and goal
+
+The program uses inpeg(T,D,A) to state that disk D is on peg A at time T. The relation on(T,D1,D2) says disk D1 is directly on disk D2; D2 can also be the constant floor. Disk numbers encode size: disk 1 is the smallest and disk n the largest.
+
+~~~text
+peg(1..3).
+disk(1..n).
+tempo(0..t).
+
+% Initial state
+inpeg(0,D,1) :- disk(D).
+on(0,D,D+1)   :- disk(D), disk(D+1).
+on(0,n,floor).
+
+% Goal state: every disk is on peg 2 at time t.
+goal(D) :- inpeg(t,D,2), disk(D).
+:- disk(D), not goal(D).
+~~~
+
+The inpeg facts put every disk on the first peg. The on facts place each disk immediately on the next larger disk, with disk n on the floor. Requiring goal(D) for every disk makes the target peg explicit. The initial state and goal are separate from the action rules, so the same encoding pattern can describe a different starting arrangement.
+
+## Legal moves and derived top disks
+
+A move is move(T,X,Y), moving one disk from peg X to peg Y. The choice rule selects exactly one ordered pair of distinct pegs at each time before t.
+
+~~~text
+1 { move(T,X,Y) : peg(X), peg(Y), X != Y } 1 :-
+    tempo(T), T < t.
+~~~
+
+The size convention is enforced by rejecting any support relation in which the upper disk's number is greater than or equal to the disk below it. Therefore a smaller numbered disk may sit on a larger numbered disk, but not the reverse.
+
+~~~text
+:- on(T,A,B), tempo(T), disk(A), disk(B), A >= B.
+:- move(T,A,B), empty(T,A), tempo(T), peg(A), peg(B).
+~~~
+
+The second constraint disallows a move from an empty source peg. Although its slide comment says “If there are no disks,” it means that the selected source peg has no disk to move.
+
+The predicates covered, top, nonempty, empty, and moved derive the information needed to identify the movable disk:
+
+~~~text
+covered(T,D2) :- on(T,D1,D2), tempo(T), disk(D1), disk(D2).
+
+top(T,A,D) :- inpeg(T,D,A), not covered(T,D),
+    tempo(T), disk(D), peg(A).
+
+nonempty(T,A) :- inpeg(T,D,A), tempo(T), disk(D), peg(A).
+empty(T,A) :- not nonempty(T,A), tempo(T), peg(A).
+top(T,A,floor) :- empty(T,A), tempo(T), peg(A).
+
+moved(T,D) :- top(T,A,D), move(T,A,B),
+    tempo(T), disk(D), peg(A), peg(B).
+~~~
+
+A disk is covered if another disk sits directly on it. A disk on peg A that is not covered is the top disk. The default-negated nonempty predicate derives empty; representing the floor as the top of an empty peg lets the same effect pattern handle destinations with or without a disk. moved(T,D) records the disk selected from the top of its source peg.
+
+## Effects and inertia
+
+If the destination peg is nonempty, its current top disk becomes the support of the moved disk. If it is empty, the moved disk is placed on the floor. The program also updates the moved disk's peg:
+
+~~~text
+% Change the support relation for the moved disk.
+on(T+1,D1,D2) :-
+    top(T,A,D1), top(T,B,D2), move(T,A,B),
+    tempo(T), tempo(T+1), peg(A), peg(B), disk(D1), disk(D2).
+
+on(T+1,D,floor) :-
+    top(T,A,D), move(T,A,B), empty(T,B),
+    tempo(T), tempo(T+1), peg(A), peg(B), disk(D).
+
+% Change the peg of the moved disk.
+inpeg(T+1,D,B) :-
+    top(T,A,D), move(T,A,B),
+    tempo(T), tempo(T+1), peg(A), peg(B), disk(D).
+~~~
+
+All relations involving disks that are not moved persist to the next time point:
+
+~~~text
+on(T+1,D,floor) :- on(T,D,floor), not moved(T,D),
+    tempo(T), tempo(T+1), disk(D).
+
+on(T+1,D1,D2) :- on(T,D1,D2), not moved(T,D1),
+    tempo(T), tempo(T+1), disk(D1), disk(D2).
+
+inpeg(T+1,D,A) :- inpeg(T,D,A), not moved(T,D),
+    tempo(T), tempo(T+1), peg(A), disk(D).
+~~~
+
+The effect rules change the moved disk's support and peg. Inertia preserves the rest of the tower, so a single move does not rebuild or rearrange unrelated parts of the state. As with the preceding examples, the shown encoding fixes a horizon t and chooses one move at each step; it does not include an optimization statement or a displayed solver trace.
+
+# Sam Loyd's sliding puzzle
+
+The slide first shows a 4-by-4 Sam Loyd puzzle:
+
+![Sam Loyd's 4-by-4 sliding puzzle, with tiles 14 and 15 reversed and one empty square.](../assets/19-asp-planning-and-puzzle-encodings/sam-lloyd-15-puzzle.png){fig-alt="A four-by-four sliding puzzle showing rows 1 2 3 4, 5 6 7 8, 9 10 11 12, and 13 15 14 followed by the empty square."}
+
+The following ASP code is a different, smaller example: it represents a 3-by-3 board with values 0 through 8, where zero is the hole. This distinction matters: the displayed code does not encode the 4-by-4 board in the preceding picture.
+
+## Board, initial state, and goal
+
+The first coordinate X is the row and Y is the column. The example's initial arrangement is:
+
+| Row | Values |
+|---:|---|
+| 0 | 1 2 5 |
+| 1 | 3 4 8 |
+| 2 | 6 0 7 |
+
+The declaration and input facts make that arrangement explicit. The goal places values in row-major order, with the hole in the upper-left cell:
+
+~~~text
+tempo(0..t).
+val(0..8).
+range(0..2).
+
+% cell(time, row, column, value)
+cell(0,0,0,1). cell(0,0,1,2). cell(0,0,2,5).
+cell(0,1,0,3). cell(0,1,1,4). cell(0,1,2,8).
+cell(0,2,0,6). cell(0,2,1,0). cell(0,2,2,7).
+
+goal(X,Y) :- range(X), range(Y), cell(t,X,Y,3*X+Y).
+:- range(X), range(Y), not goal(X,Y).
+~~~
+
+For each pair (X,Y), the goal rule requires the value 3*X+Y at that position at time t. For example, row 1 and column 2 have target value 3*1+2=5. The constraint requires this condition for every board coordinate.
+
+## Moving the hole
+
+At every time with a successor, exactly one direction is selected. hole(T,X,Y) identifies the current position of the zero tile. The boundary constraints reject moves that would take the hole outside the 3-by-3 board.
+
+~~~text
+1 { move(T,up); move(T,down); move(T,left); move(T,right) } 1 :-
+    tempo(T), tempo(T+1).
+
+hole(T,X,Y) :- cell(T,X,Y,0), tempo(T), range(X), range(Y).
+
+% Forbidden moves at the board edges.
+:- tempo(T), move(T,up),    range(Y), hole(T,0,Y).
+:- tempo(T), move(T,down),  range(Y), hole(T,2,Y).
+:- tempo(T), move(T,left),  range(X), hole(T,X,0).
+:- tempo(T), move(T,right), range(Y), hole(T,X,2).
+~~~
+
+The right-edge constraint includes range(Y) rather than range(X), as printed. Since X is already supplied by the positive hole(T,X,2) literal and range(Y) has at least one element, that literal is redundant in this instance; it does not restrict the row coordinate. The forbidden condition still identifies a hole in column 2.
+
+The predicate moved(T,X,Y) denotes the hole's new coordinate. The direction is the hole's direction of travel:
+
+~~~text
+moved(T,X-1,Y) :- hole(T,X,Y), move(T,up),    tempo(T), range(X), range(Y).
+moved(T,X+1,Y) :- hole(T,X,Y), move(T,down),  tempo(T), range(X), range(Y).
+moved(T,X,Y-1) :- hole(T,X,Y), move(T,left),  tempo(T), range(X), range(Y).
+moved(T,X,Y+1) :- hole(T,X,Y), move(T,right), tempo(T), range(X), range(Y).
+~~~
+
+The numbered tile moves in the opposite direction: it slides into the hole's previous cell. This is why the transition rules use both the old hole coordinate and the new one.
+
+## Updating affected cells
+
+After a move, the hole is placed in its new coordinate, while the tile that was there moves to the hole's previous coordinate. Every other cell keeps its value.
+
+~~~text
+cell(T+1,X,Y,0) :-
+    moved(T,X,Y), tempo(T), tempo(T+1), range(X), range(Y).
+
+cell(T+1,X1,Y1,V) :-
+    hole(T,X1,Y1), moved(T,X2,Y2), cell(T,X2,Y2,V),
+    tempo(T), tempo(T+1), val(V),
+    range(X1), range(X2), range(Y1), range(Y2).
+
+affected(T,X,Y) :- hole(T,X,Y), tempo(T), range(X), range(Y).
+affected(T,X,Y) :- moved(T,X,Y), tempo(T), range(X), range(Y).
+
+cell(T+1,X,Y,V) :-
+    cell(T,X,Y,V), not affected(T,X,Y),
+    tempo(T), tempo(T+1), range(X), range(Y), val(V).
+~~~
+
+The old hole cell and new hole cell are marked affected. The first rule writes zero at the new hole position; the second copies the tile from the new position into the old hole; the inertia rule copies every other cell unchanged. This separation is the key modelling step: one action changes exactly two board positions.
+
+The horizon again determines how many moves are available, with exactly one move at each transition. The displayed encoding requires the goal at time t; it does not show optimization over t.
+
+# Sokoban
+
+Sokoban is introduced as a warehouse puzzle. The slide attributes its invention to Hiroyuki Imabayashi in 1980, gives the Japanese meaning as “warehouseman,” and calls it one of the first video games. Its three-rule illustration shows the keeper walking, pushing a box when the space beyond is free, and the limits that boxes are pushed rather than pulled and cannot be pushed as a chain.
+
+![Three Sokoban rule panels: the keeper walks, pushes a box, and cannot move a blocked box arrangement.](../assets/19-asp-planning-and-puzzle-encodings/sokoban-rule-panels.png){fig-alt="Three comic panels showing a warehouse keeper walking near a crate, pushing against a crate arrangement, and failing to move a blocked crate."}
+
+## A board represented by adjacency facts
+
+The next slide represents a particular map, not a complete Sokoban planning program. Its coordinate names use columns c1 through c8 and rows r1 through r7. The top/2 facts link a cell to its immediately upper neighbor, while right/2 facts link a cell to its immediate right neighbor. Cells and links not listed are absent from this floor representation. box/1, storage/1, and sokoban/1 identify the three boxes, three storage squares, and the keeper's initial position.
+
+![Sokoban board represented with columns c1-c8 and rows r1-r7, three boxes, three storage cells, and the keeper.](../assets/19-asp-planning-and-puzzle-encodings/sokoban-board.png){fig-alt="A Sokoban grid with three red boxes, three circular storage locations, and the keeper at c4r6."}
+
+The facts printed beside the board are reproduced below. For instance, top(c2r5,c2r4) records that the cell immediately above c2r5 is c2r4; right(c3r2,c4r2) records that c4r2 is immediately to the right of c3r2.
+
+~~~text
+top(c2r5,c2r4).          right(c3r2,c4r2).   right(c3r6,c4r6).
+top(c2r6,c2r5).          right(c4r2,c5r2).   right(c4r6,c5r6).
+top(c3r3,c3r2).          right(c5r2,c6r2).
+top(c3r4,c3r3).          right(c6r3,c7r3).   box(c6r3).
+top(c3r5,c3r4).          right(c2r4,c3r4).   box(c5r4).
+top(c3r6,c3r5).          right(c3r4,c4r4).   box(c5r5).
+top(c5r5,c5r4).          right(c4r4,c5r4).
+top(c5r6,c5r5).          right(c5r4,c6r4).   storage(c3r3).
+top(c6r3,c6r2).          right(c6r4,c7r4).   storage(c3r4).
+top(c6r4,c6r3).          right(c2r5,c3r5).   storage(c4r4).
+top(c6r5,c6r4).          right(c5r5,c6r5).
+top(c7r4,c7r3).          right(c6r5,c7r5).   sokoban(c4r6).
+top(c7r5,c7r4).          right(c2r6,c3r6).
+~~~
+
+The adjacency predicates encode the walkable geometry without listing wall facts: an absent cell or link is not part of the represented floor network. The object predicates mark the initial arrangement. The slide does not provide action effects, box-pushing rules in ASP, or a goal constraint for this board, so those parts of a complete Sokoban planner are not inferred here.
+
+# Other puzzle examples
+
+The final slides show further puzzles without supplying their rules or ASP encodings. They serve as examples of problems that can be described through states, actions, and goals, but the lecture does not develop their models here.
+
+![Peg Solitaire board with pieces arranged around an empty central hole.](../assets/19-asp-planning-and-puzzle-encodings/peg-solitaire.png){fig-alt="A circular wooden Peg Solitaire board with many marbles and one empty central position."}
+
+![A pictured Rubik's Cube configuration.](../assets/19-asp-planning-and-puzzle-encodings/rubiks-cube-variant-a.png){fig-alt="A large multicoloured Rubik's Cube in a scrambled configuration."}
+
+![A second pictured Rubik's Cube configuration.](../assets/19-asp-planning-and-puzzle-encodings/rubiks-cube-variant-b.png){fig-alt="A smaller two-by-two multicoloured cube puzzle."}
+
+![BrainTwist puzzle shown in several configurations.](../assets/19-asp-planning-and-puzzle-encodings/braintwist.png){fig-alt="A star-shaped multicoloured BrainTwist puzzle with arrows to two other configurations."}
+
+![Icosoku puzzle with numbered pieces on a polyhedral board.](../assets/19-asp-planning-and-puzzle-encodings/icosoku.png){fig-alt="A numbered polyhedral Icosoku puzzle with several loose triangular pieces."}
+
+The closing summary groups the course's “non-CSP” examples into two families: cryptoarithmetic puzzles and planning problems. This lecture develops the planning family through river crossing, pouring, disk movement, sliding tiles, and a Sokoban board representation.

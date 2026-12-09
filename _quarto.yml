@@ -133,6 +133,8 @@ website:
             text: "ASP Modelling: Combinatorial Problems and Optimization"
           - href: 02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.qmd
             text: "Knowledge Representation and Commonsense Reasoning"
+          - href: 02-automated-reasoning/notes/19-asp-planning-and-puzzle-encodings.qmd
+            text: "ASP Planning and Puzzle Encodings"
 
       - section: "Foundations of Cybersecurity and Ethics"
         contents:
