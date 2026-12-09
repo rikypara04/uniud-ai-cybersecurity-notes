@@ -1105,6 +1105,32 @@ c'^{\,f(n)+\log n}
 </section>
 
 </main> <!-- /main -->
+<script>
+(() => {
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register(
+        "/uniud-ai-cybersecurity-notes/service-worker.js",
+        { scope: "/uniud-ai-cybersecurity-notes/" }
+      );
+      const refresh = () => {
+        if (navigator.onLine && registration.active) {
+          registration.active.postMessage("CHECK_FOR_UPDATES");
+        }
+      };
+      navigator.serviceWorker.addEventListener("controllerchange", refresh);
+      window.addEventListener("online", refresh);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") refresh();
+      });
+      if (navigator.serviceWorker.controller) refresh();
+    } catch (error) {
+      console.error("Offline support:", error);
+    }
+  });
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
