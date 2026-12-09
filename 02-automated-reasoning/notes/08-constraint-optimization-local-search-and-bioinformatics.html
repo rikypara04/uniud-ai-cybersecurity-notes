@@ -1200,8 +1200,7 @@ E(S,\varphi)=
 
   navigator.serviceWorker.addEventListener("message", (event) => {
     const d = event.data;
-    if (!d || d.type !== "OFFLINE_PROGRESS") return;
-    if (d.status === "already-complete") return;
+    if (!d || d.type !== "OFFLINE_PROGRESS" || d.status === "already-complete") return;
     attachBar();
     bar.style.display = "block";
 
@@ -1221,23 +1220,11 @@ E(S,\varphi)=
 
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register(
+      await navigator.serviceWorker.register(
         "/uniud-ai-cybersecurity-notes/service-worker.js",
         { scope: "/uniud-ai-cybersecurity-notes/" }
       );
-
-      // Avvia il download solo al primo controllo/attivazione della versione.
-      // Il Service Worker conserva un marker e ignora le richieste successive.
-      const startOnce = () => {
-        if (navigator.onLine && navigator.serviceWorker.controller) {
-          navigator.serviceWorker.controller.postMessage("CHECK_FOR_UPDATES");
-        }
-      };
-      if (navigator.serviceWorker.controller) {
-        startOnce();
-      } else {
-        navigator.serviceWorker.addEventListener("controllerchange", startOnce, { once: true });
-      }
+      // Nessun messaggio CHECK_FOR_UPDATES: l'avvio è gestito dall'evento activate.
     } catch (error) {
       console.error("Offline support:", error);
       attachBar();

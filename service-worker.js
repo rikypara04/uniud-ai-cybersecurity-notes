@@ -1,8 +1,8 @@
 const CACHE_PREFIX = "uniud-cybersecurity-notes-";
-const CACHE_NAME = CACHE_PREFIX + "v4";
+const CACHE_NAME = CACHE_PREFIX + "v5";
 const BASE_PATH = "/uniud-ai-cybersecurity-notes/";
 const START_URL = BASE_PATH;
-const COMPLETED_MARKER = BASE_PATH + "__offline_download_v4_complete__";
+const COMPLETED_MARKER = new URL("__offline_download_v5_complete__", self.location.origin + BASE_PATH).href;
 let cacheJob = null;
 
 self.addEventListener("install", (event) => {
@@ -21,6 +21,10 @@ self.addEventListener("activate", (event) => {
           .map((key) => caches.delete(key))
     );
     await self.clients.claim();
+
+    // Il download parte una sola volta all'attivazione di questa versione.
+    // Non viene più avviato dai caricamenti o dai cambi pagina.
+    await cacheSite();
   })());
 });
 
@@ -93,9 +97,10 @@ async function fetchAndCache(url, cache) {
 
 async function runCacheSite() {
   const cache = await caches.open(CACHE_NAME);
+  const markerRequest = new Request(COMPLETED_MARKER);
 
-  // Se il download è già stato completato (anche parzialmente), non ripeterlo.
-  if (await cache.match(COMPLETED_MARKER)) {
+  // Un marker persistente impedisce ogni ripetizione durante la navigazione.
+  if (await cache.match(markerRequest)) {
     await reportProgress(0, 0, "already-complete");
     return;
   }
@@ -112,7 +117,6 @@ async function runCacheSite() {
   let done = 0;
   const failedUrls = [];
 
-  // Scarica le pagine e raccoglie i collegamenti a documenti e risorse.
   for (const pageUrl of pages) {
     try {
       const response = await fetchAndCache(pageUrl, cache);
@@ -126,7 +130,6 @@ async function runCacheSite() {
     await reportProgress(done, resources.size, "downloading");
   }
 
-  // Scarica le risorse raccolte, inclusi PDF e documenti collegati.
   const queue = [...resources].filter((url) => !pages.includes(url));
   const attempted = new Set(pages);
   while (queue.length) {
@@ -149,14 +152,13 @@ async function runCacheSite() {
     await reportProgress(done, done + queue.length, "downloading");
   }
 
-  // Il marker viene scritto anche in caso di errori parziali: non ripartirà
-  // a ogni navigazione. Una nuova versione del SW usa una nuova cache/marker.
-  await cache.put(COMPLETED_MARKER, new Response(JSON.stringify({
+  // Salva il marker anche in caso di errori parziali: non riprova al cambio pagina.
+  await cache.put(markerRequest, new Response(JSON.stringify({
     done, failures, completedAt: new Date().toISOString()
   }), { headers: { "Content-Type": "application/json" } }));
 
-  const detail = failedUrls.slice(0, 4).join("; ");
-  await reportProgress(done, done, failures ? "partial" : "complete", detail);
+  await reportProgress(done, done, failures ? "partial" : "complete",
+    failedUrls.slice(0, 4).join("; "));
 }
 
 async function cacheSite() {
@@ -170,10 +172,6 @@ async function cacheSite() {
   }
   return cacheJob;
 }
-
-self.addEventListener("message", (event) => {
-  if (event.data === "CHECK_FOR_UPDATES") event.waitUntil(cacheSite());
-});
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
