@@ -1,7 +1,8 @@
 const CACHE_PREFIX = "uniud-cybersecurity-notes-";
-const CACHE_NAME = CACHE_PREFIX + "v3";
+const CACHE_NAME = CACHE_PREFIX + "v4";
 const BASE_PATH = "/uniud-ai-cybersecurity-notes/";
 const START_URL = BASE_PATH;
+const COMPLETED_MARKER = BASE_PATH + "__offline_download_v4_complete__";
 let cacheJob = null;
 
 self.addEventListener("install", (event) => {
@@ -32,9 +33,7 @@ async function reportProgress(done, total, status = "downloading", detail = "") 
 
 function localUrl(raw, base) {
   try {
-    const value = raw.replace(/&amp;/g, "&").replace(/&#x([0-9a-f]+);/gi,
-      (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/&#(\d+);/g,
-      (_, n) => String.fromCharCode(parseInt(n, 10)));
+    const value = raw.replace(/&amp;/g, "&");
     const u = new URL(value, base);
     if (u.origin !== self.location.origin || !u.pathname.startsWith(BASE_PATH)) return null;
     u.hash = "";
@@ -52,12 +51,11 @@ function extractSitemapUrls(xml) {
     const url = localUrl(match[1].trim(), self.location.origin + BASE_PATH);
     if (url) found.push(url);
   }
-  return found;
+  return [...new Set(found)];
 }
 
 function extractHtmlUrls(html, base) {
   const found = [];
-  // Local links and embedded assets: href, src, poster, including PDFs linked by <a>.
   const tagRe = /<(?:a|link|script|img|source|iframe|video|audio|object|embed)\b[^>]*>/gi;
   let tag;
   while ((tag = tagRe.exec(html)) !== null) {
@@ -95,6 +93,13 @@ async function fetchAndCache(url, cache) {
 
 async function runCacheSite() {
   const cache = await caches.open(CACHE_NAME);
+
+  // Se il download è già stato completato (anche parzialmente), non ripeterlo.
+  if (await cache.match(COMPLETED_MARKER)) {
+    await reportProgress(0, 0, "already-complete");
+    return;
+  }
+
   const sitemapUrl = new URL("sitemap.xml", self.location.origin + BASE_PATH).href;
   const sitemapResponse = await fetch(sitemapUrl, { cache: "no-store" });
   if (!sitemapResponse.ok) throw new Error("Sitemap HTTP " + sitemapResponse.status);
@@ -121,7 +126,7 @@ async function runCacheSite() {
     await reportProgress(done, resources.size, "downloading");
   }
 
-  // Scarica tutte le risorse raccolte, incluse PDF e file collegati.
+  // Scarica le risorse raccolte, inclusi PDF e documenti collegati.
   const queue = [...resources].filter((url) => !pages.includes(url));
   const attempted = new Set(pages);
   while (queue.length) {
@@ -144,7 +149,13 @@ async function runCacheSite() {
     await reportProgress(done, done + queue.length, "downloading");
   }
 
-  const detail = failedUrls.slice(0, 3).join("; ");
+  // Il marker viene scritto anche in caso di errori parziali: non ripartirà
+  // a ogni navigazione. Una nuova versione del SW usa una nuova cache/marker.
+  await cache.put(COMPLETED_MARKER, new Response(JSON.stringify({
+    done, failures, completedAt: new Date().toISOString()
+  }), { headers: { "Content-Type": "application/json" } }));
+
+  const detail = failedUrls.slice(0, 4).join("; ");
   await reportProgress(done, done, failures ? "partial" : "complete", detail);
 }
 
