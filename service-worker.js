@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "uniud-cybersecurity-notes-";
-const CACHE_NAME = CACHE_PREFIX + "v2";
+const CACHE_NAME = CACHE_PREFIX + "v3";
 const BASE_PATH = "/uniud-ai-cybersecurity-notes/";
 const START_URL = BASE_PATH;
 let cacheJob = null;
@@ -15,99 +15,147 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)));
+    await Promise.all(
+      keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+    );
     await self.clients.claim();
   })());
 });
 
-async function reportProgress(done, total, status = "downloading") {
+async function reportProgress(done, total, status = "downloading", detail = "") {
   const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-  for (const client of clients) client.postMessage({ type: "OFFLINE_PROGRESS", done, total, status });
+  for (const client of clients) {
+    client.postMessage({ type: "OFFLINE_PROGRESS", done, total, status, detail });
+  }
 }
 
 function localUrl(raw, base) {
   try {
-    const u = new URL(raw, base);
+    const value = raw.replace(/&amp;/g, "&").replace(/&#x([0-9a-f]+);/gi,
+      (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/&#(\d+);/g,
+      (_, n) => String.fromCharCode(parseInt(n, 10)));
+    const u = new URL(value, base);
     if (u.origin !== self.location.origin || !u.pathname.startsWith(BASE_PATH)) return null;
     u.hash = "";
     return u.href;
-  } catch (_) { return null; }
+  } catch (_) {
+    return null;
+  }
 }
 
-function extractCssUrls(css, base) {
+function extractSitemapUrls(xml) {
   const found = [];
-  const re = /url\(\s*(['"]?)(.*?)\1\s*\)/gi;
-  let m;
-  while ((m = re.exec(css)) !== null) {
-    const value = m[2].trim();
-    if (value && !value.startsWith("data:")) {
-      const url = localUrl(value, base);
+  const re = /<loc\b[^>]*>\s*([\s\S]*?)\s*<\/loc>/gi;
+  let match;
+  while ((match = re.exec(xml)) !== null) {
+    const url = localUrl(match[1].trim(), self.location.origin + BASE_PATH);
+    if (url) found.push(url);
+  }
+  return found;
+}
+
+function extractHtmlUrls(html, base) {
+  const found = [];
+  // Local links and embedded assets: href, src, poster, including PDFs linked by <a>.
+  const tagRe = /<(?:a|link|script|img|source|iframe|video|audio|object|embed)\b[^>]*>/gi;
+  let tag;
+  while ((tag = tagRe.exec(html)) !== null) {
+    const attrRe = /\b(?:href|src|poster|data)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi;
+    let attr;
+    while ((attr = attrRe.exec(tag[0])) !== null) {
+      const raw = attr[1] ?? attr[2] ?? attr[3] ?? "";
+      const url = localUrl(raw.trim(), base);
       if (url) found.push(url);
     }
   }
   return found;
 }
 
+function extractCssUrls(css, base) {
+  const found = [];
+  const re = /url\(\s*(['"]?)(.*?)\1\s*\)/gi;
+  let match;
+  while ((match = re.exec(css)) !== null) {
+    const raw = match[2].trim();
+    if (raw && !raw.startsWith("data:")) {
+      const url = localUrl(raw, base);
+      if (url) found.push(url);
+    }
+  }
+  return found;
+}
+
+async function fetchAndCache(url, cache) {
+  const response = await fetch(url, { cache: "no-store" });
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  await cache.put(url, response.clone());
+  return response;
+}
+
 async function runCacheSite() {
   const cache = await caches.open(CACHE_NAME);
-  const sitemapResponse = await fetch(BASE_PATH + "sitemap.xml", { cache: "no-store" });
-  if (!sitemapResponse.ok) throw new Error("Impossibile leggere sitemap.xml");
-  const xml = await sitemapResponse.text();
-  const sitemap = new DOMParser().parseFromString(xml, "application/xml");
-  const pages = [...sitemap.querySelectorAll("loc")]
-    .map((n) => localUrl(n.textContent.trim(), self.location.origin + BASE_PATH))
-    .filter(Boolean);
+  const sitemapUrl = new URL("sitemap.xml", self.location.origin + BASE_PATH).href;
+  const sitemapResponse = await fetch(sitemapUrl, { cache: "no-store" });
+  if (!sitemapResponse.ok) throw new Error("Sitemap HTTP " + sitemapResponse.status);
 
-  const resources = new Set(pages);
-  resources.add(new URL("sitemap.xml", self.location.origin + BASE_PATH).href);
+  const pages = extractSitemapUrls(await sitemapResponse.text());
+  if (!pages.length) throw new Error("Nessuna pagina trovata nella sitemap");
 
-  // Raccoglie link a PDF/documenti e risorse incorporate da tutte le pagine.
+  const resources = new Set([sitemapUrl, ...pages]);
+  let failures = 0;
+  let done = 0;
+  const failedUrls = [];
+
+  // Scarica le pagine e raccoglie i collegamenti a documenti e risorse.
   for (const pageUrl of pages) {
     try {
-      const response = await fetch(pageUrl, { cache: "no-store" });
-      if (!response.ok) continue;
-      await cache.put(pageUrl, response.clone());
-      const doc = new DOMParser().parseFromString(await response.text(), "text/html");
-      for (const el of doc.querySelectorAll("[src], [poster], link[href], a[href], iframe[src], source[src]")) {
-        const raw = el.getAttribute("src") || el.getAttribute("href") || el.getAttribute("poster");
-        const url = raw && localUrl(raw, pageUrl);
-        if (url) resources.add(url);
-      }
-    } catch (_) {}
+      const response = await fetchAndCache(pageUrl, cache);
+      const html = await response.text();
+      for (const url of extractHtmlUrls(html, pageUrl)) resources.add(url);
+    } catch (error) {
+      failures++;
+      failedUrls.push(pageUrl + " (" + error.message + ")");
+    }
+    done++;
+    await reportProgress(done, resources.size, "downloading");
   }
 
-  const queue = [...resources];
-  const attempted = new Set();
-  let done = 0;
-  let failures = 0;
+  // Scarica tutte le risorse raccolte, incluse PDF e file collegati.
+  const queue = [...resources].filter((url) => !pages.includes(url));
+  const attempted = new Set(pages);
   while (queue.length) {
     const url = queue.shift();
     if (attempted.has(url)) continue;
     attempted.add(url);
     try {
-      const response = await fetch(url, { cache: "no-store" });
-      if (!response.ok) throw new Error("HTTP " + response.status);
+      const response = await fetchAndCache(url, cache);
       const type = response.headers.get("content-type") || "";
-      await cache.put(url, response.clone());
       if (type.includes("text/css")) {
-        const css = await response.text();
-        for (const nested of extractCssUrls(css, url)) {
+        for (const nested of extractCssUrls(await response.text(), url)) {
           if (!attempted.has(nested)) queue.push(nested);
         }
       }
-    } catch (_) { failures++; }
+    } catch (error) {
+      failures++;
+      failedUrls.push(url + " (" + error.message + ")");
+    }
     done++;
     await reportProgress(done, done + queue.length, "downloading");
   }
-  await reportProgress(done, done, failures ? "partial" : "complete");
+
+  const detail = failedUrls.slice(0, 3).join("; ");
+  await reportProgress(done, done, failures ? "partial" : "complete", detail);
 }
 
 async function cacheSite() {
   if (!cacheJob) {
-    cacheJob = runCacheSite().catch(async (error) => {
-      await reportProgress(0, 0, "error");
-      throw error;
-    }).finally(() => { cacheJob = null; });
+    cacheJob = runCacheSite()
+      .catch(async (error) => {
+        await reportProgress(0, 0, "error", error.message || String(error));
+        throw error;
+      })
+      .finally(() => { cacheJob = null; });
   }
   return cacheJob;
 }
@@ -119,7 +167,9 @@ self.addEventListener("message", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
-  if (req.method !== "GET" || url.origin !== self.location.origin || !url.pathname.startsWith(BASE_PATH)) return;
+  if (req.method !== "GET" || url.origin !== self.location.origin ||
+      !url.pathname.startsWith(BASE_PATH)) return;
+
   if (req.mode === "navigate") {
     event.respondWith((async () => {
       try {
@@ -127,7 +177,9 @@ self.addEventListener("fetch", (event) => {
         if (response.ok) (await caches.open(CACHE_NAME)).put(req, response.clone());
         return response;
       } catch (_) {
-        return (await caches.match(req)) || (await caches.match(START_URL)) || Response.error();
+        return (await caches.match(req)) ||
+               (await caches.match(START_URL)) ||
+               Response.error();
       }
     })());
   } else {
@@ -138,7 +190,9 @@ self.addEventListener("fetch", (event) => {
         const response = await fetch(req);
         if (response.ok) (await caches.open(CACHE_NAME)).put(req, response.clone());
         return response;
-      } catch (_) { return Response.error(); }
+      } catch (_) {
+        return Response.error();
+      }
     })());
   }
 });
