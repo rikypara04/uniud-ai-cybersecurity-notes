@@ -1,9 +1,13 @@
 const CACHE_PREFIX = "uniud-cybersecurity-notes-";
-const CACHE_NAME = CACHE_PREFIX + "v6";
+const CACHE_NAME = CACHE_PREFIX + "v7";
 const BASE_PATH = "/uniud-ai-cybersecurity-notes/";
 const START_URL = BASE_PATH;
-const COMPLETED_MARKER = new URL("__offline_download_v6_complete__", self.location.origin + BASE_PATH).href;
+const COMPLETED_MARKER = new URL("__offline_download_v7_complete__", self.location.origin + BASE_PATH).href;
+const SITEMAP_KEY = new URL("__offline_sitemap_snapshot_v7__", self.location.origin + BASE_PATH).href;
+const UPDATE_THROTTLE_MS = 2 * 60 * 1000;
 let cacheJob = null;
+let updateJob = null;
+let lastUpdateCheck = 0;
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -21,9 +25,6 @@ self.addEventListener("activate", (event) => {
           .map((key) => caches.delete(key))
     );
     await self.clients.claim();
-
-    // Il download parte una sola volta all'attivazione di questa versione.
-    // Non viene più avviato dai caricamenti o dai cambi pagina.
     await cacheSite();
   })());
 });
@@ -35,78 +36,40 @@ async function reportProgress(done, total, status = "downloading", detail = "") 
   }
 }
 
-function localUrl(raw, base) {
-  try {
-    const value = raw.replace(/&amp;/g, "&");
-    const u = new URL(value, base);
-    if (u.origin !== self.location.origin || !u.pathname.startsWith(BASE_PATH)) return null;
-    u.hash = "";
-    return u.href;
-  } catch (_) {
-    return null;
-  }
-}
-
-// MathJax viene distribuito da CDN esterni: deve essere incluso nella cache
-// offline e le sue richieste devono essere intercettate anche fuori da BASE_PATH.
 function isMathJaxAsset(url) {
   try {
     const u = new URL(url);
-    const hostAllowed =
-      u.hostname === "cdn.jsdelivr.net" ||
-      u.hostname === "cdnjs.cloudflare.com" ||
-      u.hostname === "unpkg.com";
-    return hostAllowed && /mathjax/i.test(u.href);
-  } catch (_) {
-    return false;
-  }
+    const allowed = ["cdn.jsdelivr.net", "cdnjs.cloudflare.com", "unpkg.com"];
+    return allowed.includes(u.hostname) && /mathjax/i.test(u.href);
+  } catch (_) { return false; }
 }
 
 function resourceUrl(raw, base) {
-  const local = localUrl(raw, base);
-  if (local) return local;
   try {
-    const u = new URL(raw.replace(/&amp;/g, "&"), base);
+    const value = raw.replace(/&amp;/g, "&");
+    const u = new URL(value, base);
+    if (u.origin === self.location.origin && u.pathname.startsWith(BASE_PATH)) {
+      u.hash = "";
+      return u.href;
+    }
     u.hash = "";
     return isMathJaxAsset(u.href) ? u.href : null;
-  } catch (_) {
-    return null;
-  }
+  } catch (_) { return null; }
 }
 
-async function mathJaxPackageUrls(scriptUrl) {
-  // Mantiene lo stesso identificatore di versione/alias usato dalla pagina
-  // (ad es. @3), altrimenti le richieste del browser non corrisponderebbero
-  // alle chiavi presenti nella Cache API.
-  const match = scriptUrl.match(/^https:\/\/cdn\.jsdelivr\.net\/npm\/mathjax@([^/]+)\/es5\//i);
-  if (!match) throw new Error("URL MathJax non riconosciuto su jsDelivr");
-  const packageSpec = match[1];
-  const manifestUrl =
-    "https://data.jsdelivr.com/v1/package/npm/mathjax@" + packageSpec + "/flat";
-  const packageBase =
-    "https://cdn.jsdelivr.net/npm/mathjax@" + packageSpec;
-  const response = await fetch(manifestUrl, { mode: "cors", cache: "no-store" });
-  if (!response.ok) throw new Error("MathJax manifest HTTP " + response.status);
-  const manifest = await response.json();
-  const files = Array.isArray(manifest.files) ? manifest.files : [];
-  return files
-    .map((file) => file.name)
-    .filter((name) =>
-      name.startsWith("/es5/") &&
-      /\.(?:js|css|woff2?|ttf|otf|json)$/i.test(name)
-    )
-    .map((name) => packageBase + name);
-}
-
-function extractSitemapUrls(xml) {
-  const found = [];
-  const re = /<loc\b[^>]*>\s*([\s\S]*?)\s*<\/loc>/gi;
-  let match;
-  while ((match = re.exec(xml)) !== null) {
-    const url = localUrl(match[1].trim(), self.location.origin + BASE_PATH);
-    if (url) found.push(url);
+function extractSitemapEntries(xml) {
+  const entries = [];
+  const re = /<url\b[^>]*>([\s\S]*?)<\/url>/gi;
+  let m;
+  while ((m = re.exec(xml)) !== null) {
+    const loc = m[1].match(/<loc\b[^>]*>\s*([\s\S]*?)\s*<\/loc>/i);
+    if (!loc) continue;
+    const url = resourceUrl(loc[1].trim(), self.location.origin + BASE_PATH);
+    if (!url || !url.startsWith(self.location.origin + BASE_PATH)) continue;
+    const lm = m[1].match(/<lastmod\b[^>]*>\s*([\s\S]*?)\s*<\/lastmod>/i);
+    entries.push({ url, lastmod: lm ? lm[1].trim() : "" });
   }
-  return [...new Set(found)];
+  return entries;
 }
 
 function extractHtmlUrls(html, base) {
@@ -122,7 +85,7 @@ function extractHtmlUrls(html, base) {
       if (url) found.push(url);
     }
   }
-  return found;
+  return [...new Set(found)];
 }
 
 function extractCssUrls(css, base) {
@@ -146,105 +109,182 @@ async function fetchAndCache(url, cache) {
   return response;
 }
 
-async function runCacheSite() {
-  const cache = await caches.open(CACHE_NAME);
-  const markerRequest = new Request(COMPLETED_MARKER);
+async function mathJaxPackageUrls(scriptUrl) {
+  const match = scriptUrl.match(/^https:\/\/cdn\.jsdelivr\.net\/npm\/mathjax@([^/]+)\/es5\//i);
+  if (!match) return [];
+  const spec = match[1];
+  const manifestUrl = "https://data.jsdelivr.com/v1/package/npm/mathjax@" + spec + "/flat";
+  const packageBase = "https://cdn.jsdelivr.net/npm/mathjax@" + spec;
+  const response = await fetch(manifestUrl, { mode: "cors", cache: "no-store" });
+  if (!response.ok) throw new Error("MathJax manifest HTTP " + response.status);
+  const manifest = await response.json();
+  return (Array.isArray(manifest.files) ? manifest.files : [])
+    .map((f) => f.name)
+    .filter((name) => name.startsWith("/es5/") &&
+      /\.(?:js|css|woff2?|ttf|otf|json)$/i.test(name))
+    .map((name) => packageBase + name);
+}
 
-  // Un marker persistente impedisce ogni ripetizione durante la navigazione.
-  if (await cache.match(markerRequest)) {
-    await reportProgress(0, 0, "already-complete");
-    return;
-  }
-
-  const sitemapUrl = new URL("sitemap.xml", self.location.origin + BASE_PATH).href;
-  const sitemapResponse = await fetch(sitemapUrl, { cache: "no-store" });
-  if (!sitemapResponse.ok) throw new Error("Sitemap HTTP " + sitemapResponse.status);
-
-  const pages = extractSitemapUrls(await sitemapResponse.text());
-  if (!pages.length) throw new Error("Nessuna pagina trovata nella sitemap");
-
-  const resources = new Set([sitemapUrl, ...pages]);
-  let failures = 0;
-  let done = 0;
-  const failedUrls = [];
-
-  for (const pageUrl of pages) {
+async function cacheResourcesFromPages(pageEntries, cache, alreadyCached = new Set()) {
+  const resources = new Set();
+  const failed = [];
+  for (const entry of pageEntries) {
     try {
-      const response = await fetchAndCache(pageUrl, cache);
+      const response = await fetchAndCache(entry.url, cache);
       const html = await response.text();
-      for (const url of extractHtmlUrls(html, pageUrl)) resources.add(url);
-    } catch (error) {
-      failures++;
-      failedUrls.push(pageUrl + " (" + error.message + ")");
+      for (const url of extractHtmlUrls(html, entry.url)) resources.add(url);
+    } catch (e) {
+      failed.push(entry.url + " (" + e.message + ")");
     }
-    done++;
-    await reportProgress(done, resources.size, "downloading");
   }
 
-  // Quarto usa normalmente MathJax 3 via CDN. Scarica anche il pacchetto ES5
-  // (componenti, CSS e font CHTML/woff) così le formule funzionano offline.
-  const mathJaxScript = [...resources].find((url) =>
-    /^https:\/\/cdn\.jsdelivr\.net\/npm\/mathjax@[^/]+\/es5\//i.test(url)
-  );
-  if (mathJaxScript) {
+  const mathScript = [...resources].find((u) =>
+    /^https:\/\/cdn\.jsdelivr\.net\/npm\/mathjax@[^/]+\/es5\//i.test(u));
+  if (mathScript) {
     try {
-      for (const url of await mathJaxPackageUrls(mathJaxScript)) resources.add(url);
-    } catch (error) {
-      failures++;
-      failedUrls.push("MathJax package (" + error.message + ")");
+      for (const u of await mathJaxPackageUrls(mathScript)) resources.add(u);
+    } catch (e) {
+      failed.push("MathJax (" + e.message + ")");
     }
   }
 
-  const queue = [...resources].filter((url) => !pages.includes(url));
-  const attempted = new Set(pages);
+  const queue = [...resources];
+  const attempted = new Set();
   while (queue.length) {
     const url = queue.shift();
     if (attempted.has(url)) continue;
     attempted.add(url);
     try {
-      const response = await fetchAndCache(url, cache);
-      const type = response.headers.get("content-type") || "";
-      if (type.includes("text/css")) {
-        for (const nested of extractCssUrls(await response.text(), url)) {
-          if (!attempted.has(nested)) queue.push(nested);
+      // Durante gli aggiornamenti non riscarica le risorse già presenti.
+      if (!alreadyCached.has(url) || isMathJaxAsset(url)) {
+        const response = await fetchAndCache(url, cache);
+        const type = response.headers.get("content-type") || "";
+        if (type.includes("text/css")) {
+          for (const nested of extractCssUrls(await response.text(), url)) {
+            if (!attempted.has(nested)) queue.push(nested);
+          }
+        }
+      } else {
+        const cached = await cache.match(url);
+        if (cached && (cached.headers.get("content-type") || "").includes("text/css")) {
+          for (const nested of extractCssUrls(await cached.text(), url)) {
+            if (!attempted.has(nested)) queue.push(nested);
+          }
         }
       }
-    } catch (error) {
-      failures++;
-      failedUrls.push(url + " (" + error.message + ")");
+    } catch (e) {
+      failed.push(url + " (" + e.message + ")");
     }
-    done++;
-    await reportProgress(done, done + queue.length, "downloading");
   }
+  return { resources: resources.size, failed };
+}
 
-  // Salva il marker anche in caso di errori parziali: non riprova al cambio pagina.
-  await cache.put(markerRequest, new Response(JSON.stringify({
-    done, failures, completedAt: new Date().toISOString()
+async function getSitemapEntries() {
+  const sitemapUrl = new URL("sitemap.xml", self.location.origin + BASE_PATH).href;
+  const response = await fetch(sitemapUrl, { cache: "no-store" });
+  if (!response.ok) throw new Error("Sitemap HTTP " + response.status);
+  return { sitemapUrl, response, entries: extractSitemapEntries(await response.clone().text()) };
+}
+
+async function saveSnapshot(cache, entries) {
+  await cache.put(SITEMAP_KEY, new Response(JSON.stringify(entries), {
+    headers: { "Content-Type": "application/json" }
+  }));
+}
+
+async function readSnapshot(cache) {
+  const response = await cache.match(SITEMAP_KEY);
+  if (!response) return [];
+  try { return await response.json(); } catch (_) { return []; }
+}
+
+async function runInitialDownload() {
+  const cache = await caches.open(CACHE_NAME);
+  const { sitemapUrl, response, entries } = await getSitemapEntries();
+  if (!entries.length) throw new Error("Nessuna pagina trovata nella sitemap");
+  await cache.put(sitemapUrl, response.clone());
+  const result = await cacheResourcesFromPages(entries, cache);
+  await saveSnapshot(cache, entries);
+  await cache.put(COMPLETED_MARKER, new Response(JSON.stringify({
+    completedAt: new Date().toISOString(), pages: entries.length
   }), { headers: { "Content-Type": "application/json" } }));
-
-  await reportProgress(done, done, failures ? "partial" : "complete",
-    failedUrls.slice(0, 4).join("; "));
+  await reportProgress(entries.length + result.resources, entries.length + result.resources,
+    result.failed.length ? "partial" : "complete", result.failed.slice(0, 4).join("; "));
 }
 
 async function cacheSite() {
   if (!cacheJob) {
-    cacheJob = runCacheSite()
-      .catch(async (error) => {
-        await reportProgress(0, 0, "error", error.message || String(error));
-        throw error;
-      })
-      .finally(() => { cacheJob = null; });
+    cacheJob = (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      if (await cache.match(COMPLETED_MARKER)) {
+        await reportProgress(0, 0, "already-complete");
+        return;
+      }
+      await runInitialDownload();
+    })().catch(async (e) => {
+      await reportProgress(0, 0, "error", e.message || String(e));
+      throw e;
+    }).finally(() => { cacheJob = null; });
   }
   return cacheJob;
 }
 
+async function checkForUpdates() {
+  if (updateJob) return updateJob;
+  const now = Date.now();
+  if (now - lastUpdateCheck < UPDATE_THROTTLE_MS) return;
+  lastUpdateCheck = now;
+  updateJob = (async () => {
+    if (!self.navigator.onLine) return;
+    const cache = await caches.open(CACHE_NAME);
+    if (!(await cache.match(COMPLETED_MARKER))) return;
+    const { sitemapUrl, response, entries } = await getSitemapEntries();
+    if (!entries.length) return;
+    const previous = await readSnapshot(cache);
+    const oldByUrl = new Map(previous.map((x) => [x.url, x]));
+    const changed = [];
+    for (const entry of entries) {
+      const old = oldByUrl.get(entry.url);
+      const pageCached = await cache.match(entry.url);
+      if (!old || (entry.lastmod && entry.lastmod !== old.lastmod) || !pageCached) {
+        changed.push(entry);
+      }
+    }
+
+    await cache.put(sitemapUrl, response.clone());
+    if (!changed.length) {
+      await saveSnapshot(cache, entries);
+      await reportProgress(0, 0, "up-to-date");
+      return;
+    }
+
+    await reportProgress(0, changed.length, "updating");
+    const cachedKeys = await cache.keys();
+    const cachedUrls = new Set(cachedKeys.map((r) => r.url));
+    const result = await cacheResourcesFromPages(changed, cache, cachedUrls);
+    await saveSnapshot(cache, entries);
+    await reportProgress(changed.length + result.resources,
+      changed.length + result.resources,
+      result.failed.length ? "partial-update" : "updated",
+      result.failed.slice(0, 4).join("; "));
+  })().catch(async (e) => {
+    await reportProgress(0, 0, "update-error", e.message || String(e));
+  }).finally(() => { updateJob = null; });
+  return updateJob;
+}
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "CHECK_FOR_UPDATES") {
+    event.waitUntil(checkForUpdates());
+  }
+});
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
-  const isLocalSiteRequest =
-    url.origin === self.location.origin && url.pathname.startsWith(BASE_PATH);
-  const isMathJaxRequest = isMathJaxAsset(url.href);
-  if (req.method !== "GET" || (!isLocalSiteRequest && !isMathJaxRequest)) return;
+  const local = url.origin === self.location.origin && url.pathname.startsWith(BASE_PATH);
+  const math = isMathJaxAsset(url.href);
+  if (req.method !== "GET" || (!local && !math)) return;
 
   if (req.mode === "navigate") {
     event.respondWith((async () => {
@@ -253,9 +293,7 @@ self.addEventListener("fetch", (event) => {
         if (response.ok) (await caches.open(CACHE_NAME)).put(req, response.clone());
         return response;
       } catch (_) {
-        return (await caches.match(req)) ||
-               (await caches.match(START_URL)) ||
-               Response.error();
+        return (await caches.match(req)) || (await caches.match(START_URL)) || Response.error();
       }
     })());
   } else {
@@ -266,9 +304,7 @@ self.addEventListener("fetch", (event) => {
         const response = await fetch(req);
         if (response.ok) (await caches.open(CACHE_NAME)).put(req, response.clone());
         return response;
-      } catch (_) {
-        return Response.error();
-      }
+      } catch (_) { return Response.error(); }
     })());
   }
 });
