@@ -67,9 +67,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-0a46d1a1a46250a2315cf4fe63fcb590.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-f8955850fd611ae44229807ebcfb1cef.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-0a46d1a1a46250a2315cf4fe63fcb590.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-8b65b85e975d7f3f1568c6942320d45d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-fde9458ef0b1e16825af5fd4e348d8e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-8b65b85e975d7f3f1568c6942320d45d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1092,31 +1092,41 @@ Aggarwal, Charu C. 2023. <em>Neural Networks and Deep Learning: A Textbook</em>.
 
   navigator.serviceWorker.addEventListener("message", (event) => {
     const d = event.data;
-    if (!d || d.type !== "OFFLINE_PROGRESS" || d.status === "already-complete") return;
+    if (!d || d.type !== "OFFLINE_PROGRESS" ||
+        ["already-complete", "up-to-date"].includes(d.status)) return;
     attachBar();
     bar.style.display = "block";
 
     if (d.status === "complete") {
       bar.textContent = "Download offline completato: " + d.done + " risorse salvate.";
       setTimeout(() => { bar.style.display = "none"; }, 8000);
-    } else if (d.status === "partial") {
-      bar.textContent = "Download terminato: " + d.done +
+    } else if (d.status === "updated") {
+      bar.textContent = "Aggiornamento offline completato: " + d.done + " nuove risorse salvate.";
+      setTimeout(() => { bar.style.display = "none"; }, 8000);
+    } else if (d.status === "partial-update" || d.status === "partial") {
+      bar.textContent = "Aggiornamento terminato: " + d.done +
         " risorse elaborate. Alcuni file non sono disponibili." +
         (d.detail ? " Dettagli: " + d.detail : "");
-    } else if (d.status === "error") {
-      bar.textContent = "Errore nel download offline: " + (d.detail || "errore sconosciuto");
+    } else if (d.status === "error" || d.status === "update-error") {
+      bar.textContent = "Errore nell'aggiornamento offline: " + (d.detail || "errore sconosciuto");
     } else {
-      bar.textContent = "Download offline in corso: " + d.done + " risorse elaborate.";
+      bar.textContent = "Aggiornamento offline in corso: " + d.done + " risorse elaborate.";
     }
   });
 
   window.addEventListener("load", async () => {
     try {
-      await navigator.serviceWorker.register(
+      const registration = await navigator.serviceWorker.register(
         "/uniud-ai-cybersecurity-notes/service-worker.js",
         { scope: "/uniud-ai-cybersecurity-notes/" }
       );
-      // Nessun messaggio CHECK_FOR_UPDATES: l'avvio è gestito dall'evento activate.
+      const askForUpdate = () => {
+        if (!navigator.onLine) return;
+        const worker = navigator.serviceWorker.controller || registration.active;
+        if (worker) worker.postMessage({ type: "CHECK_FOR_UPDATES" });
+      };
+      if (navigator.serviceWorker.controller || registration.active) askForUpdate();
+      else navigator.serviceWorker.ready.then(askForUpdate);
     } catch (error) {
       console.error("Offline support:", error);
       attachBar();
