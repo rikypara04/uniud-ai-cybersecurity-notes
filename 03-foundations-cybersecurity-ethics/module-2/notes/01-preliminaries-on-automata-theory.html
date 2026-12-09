@@ -1322,24 +1322,36 @@ L(\mathcal{A})=L(\mathcal{A}').
 <script>
 (() => {
   if (!("serviceWorker" in navigator)) return;
+
   const bar = document.createElement("div");
   bar.id = "offline-download-status";
   bar.style.cssText = "position:fixed;z-index:99999;left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:10px;background:#202124;color:white;font:14px system-ui,sans-serif;box-shadow:0 2px 12px #0004;display:none";
-  document.addEventListener("DOMContentLoaded", () => document.body.appendChild(bar));
+  const attachBar = () => {
+    if (!bar.isConnected && document.body) document.body.appendChild(bar);
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachBar, { once: true });
+  } else {
+    attachBar();
+  }
 
   navigator.serviceWorker.addEventListener("message", (event) => {
     const d = event.data;
     if (!d || d.type !== "OFFLINE_PROGRESS") return;
+    attachBar();
     bar.style.display = "block";
+
     if (d.status === "complete") {
       bar.textContent = "Download offline completato: " + d.done + " risorse salvate.";
       setTimeout(() => { bar.style.display = "none"; }, 8000);
     } else if (d.status === "partial") {
-      bar.textContent = "Download terminato: " + d.done + " risorse salvate. Alcuni file non sono disponibili.";
+      bar.textContent = "Download terminato: " + d.done +
+        " risorse elaborate. Alcuni file non sono disponibili." +
+        (d.detail ? " Dettagli: " + d.detail : "");
     } else if (d.status === "error") {
-      bar.textContent = "Download offline non riuscito. Riprova con una connessione Internet.";
+      bar.textContent = "Errore nel download offline: " + (d.detail || "errore sconosciuto");
     } else {
-      bar.textContent = "Download offline in corso: " + d.done + " / " + d.total;
+      bar.textContent = "Download offline in corso: " + d.done + " risorse elaborate.";
     }
   });
 
@@ -1350,7 +1362,9 @@ L(\mathcal{A})=L(\mathcal{A}').
         { scope: "/uniud-ai-cybersecurity-notes/" }
       );
       const refresh = () => {
-        if (navigator.onLine && registration.active) registration.active.postMessage("CHECK_FOR_UPDATES");
+        if (navigator.onLine && registration.active) {
+          registration.active.postMessage("CHECK_FOR_UPDATES");
+        }
       };
       navigator.serviceWorker.addEventListener("controllerchange", refresh);
       window.addEventListener("online", refresh);
@@ -1360,6 +1374,9 @@ L(\mathcal{A})=L(\mathcal{A}').
       if (navigator.serviceWorker.controller) refresh();
     } catch (error) {
       console.error("Offline support:", error);
+      attachBar();
+      bar.style.display = "block";
+      bar.textContent = "Errore nell'attivazione della modalità offline: " + error.message;
     }
   });
 })();
