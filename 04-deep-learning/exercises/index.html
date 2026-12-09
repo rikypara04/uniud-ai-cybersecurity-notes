@@ -742,6 +742,7 @@ ul.task-list li input[type="checkbox"] {
   navigator.serviceWorker.addEventListener("message", (event) => {
     const d = event.data;
     if (!d || d.type !== "OFFLINE_PROGRESS") return;
+    if (d.status === "already-complete") return;
     attachBar();
     bar.style.display = "block";
 
@@ -765,17 +766,19 @@ ul.task-list li input[type="checkbox"] {
         "/uniud-ai-cybersecurity-notes/service-worker.js",
         { scope: "/uniud-ai-cybersecurity-notes/" }
       );
-      const refresh = () => {
-        if (navigator.onLine && registration.active) {
-          registration.active.postMessage("CHECK_FOR_UPDATES");
+
+      // Avvia il download solo al primo controllo/attivazione della versione.
+      // Il Service Worker conserva un marker e ignora le richieste successive.
+      const startOnce = () => {
+        if (navigator.onLine && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage("CHECK_FOR_UPDATES");
         }
       };
-      navigator.serviceWorker.addEventListener("controllerchange", refresh);
-      window.addEventListener("online", refresh);
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") refresh();
-      });
-      if (navigator.serviceWorker.controller) refresh();
+      if (navigator.serviceWorker.controller) {
+        startOnce();
+      } else {
+        navigator.serviceWorker.addEventListener("controllerchange", startOnce, { once: true });
+      }
     } catch (error) {
       console.error("Offline support:", error);
       attachBar();
