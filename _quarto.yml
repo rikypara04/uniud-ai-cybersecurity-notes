@@ -1,6 +1,8 @@
 project:
   type: website
   output-dir: _site
+  resources:
+    - service-worker.js
 
 website:
   title: "MSc Artificial Intelligence & Cybersecurity"
