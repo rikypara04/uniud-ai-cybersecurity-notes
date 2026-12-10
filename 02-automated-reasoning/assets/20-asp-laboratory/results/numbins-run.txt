@@ -1,0 +1,21 @@
+pyclingo version 5.8.3
+Reading from ...easoning-10dic26/01-numbins/numbins.lp ...
+Solving...
+Answer: 1 (Time: 0.051s)
+in(1,1) sum(1,2) in(3,2) sum(2,2) in(2,3) in(4,3) sum(3,6)
+Answer: 2 (Time: 0.052s)
+in(3,1) sum(1,2) in(1,2) sum(2,2) in(2,3) in(4,3) sum(3,6)
+Answer: 3 (Time: 0.052s)
+in(4,1) sum(1,2) in(1,2) sum(2,2) in(2,3) in(3,3) sum(3,6)
+Answer: 4 (Time: 0.053s)
+in(4,1) sum(1,2) in(3,2) sum(2,2) in(1,3) in(2,3) sum(3,6)
+Answer: 5 (Time: 0.053s)
+in(1,1) sum(1,2) in(4,2) sum(2,2) in(2,3) in(3,3) sum(3,6)
+Answer: 6 (Time: 0.054s)
+in(3,1) sum(1,2) in(4,2) sum(2,2) in(1,3) in(2,3) sum(3,6)
+SATISFIABLE
+
+Models       : 6
+Calls        : 1
+Time         : 0.055s (Solving: 0.00s 1st Model: 0.00s Unsat: 0.00s)
+CPU Time     : 0.003s

@@ -138,6 +138,8 @@ website:
             text: "Knowledge Representation and Commonsense Reasoning"
           - href: 02-automated-reasoning/notes/19-asp-planning-and-puzzle-encodings.qmd
             text: "ASP Planning and Puzzle Encodings"
+          - href: 02-automated-reasoning/notes/20-asp-laboratory-combinatorial-models.qmd
+            text: "ASP Laboratory: Combinatorial Models, Puzzles, and Planning"
 
       - section: "Foundations of Cybersecurity and Ethics"
         contents:

@@ -1,0 +1,41 @@
+pyclingo version 5.8.3
+Reading from ...26/03-funny-planning/funny_planning.lp
+Solving...
+Answer: 1 (Time: 0.071s)
+max_km(0) stop(1,0) stop(1,1) stop(1,2) stop(1,3) stop(1,4) stop(1,5) stop(1,6) stop(1,7) stop(1,8) stop(1,9) stop(1,10) stop(1,11) stop(2,0) stop(2,1) stop(2,2) stop(2,3) stop(2,4) stop(2,5) stop(2,6) stop(2,7) stop(2,8) stop(2,9) stop(2,10) stop(2,11) stop(3,0) stop(3,1) stop(3,2) stop(3,3) stop(3,4) stop(3,5) stop(3,6) stop(3,7) stop(3,8) stop(3,9) stop(3,10) stop(3,11) stop(4,0) stop(4,1) stop(4,2) stop(4,3) stop(4,4) stop(4,5) stop(4,6) stop(4,7) stop(4,8) stop(4,9) stop(4,10) stop(4,11)
+Optimization: 0
+Answer: 2 (Time: 0.072s)
+move(1,0) max_km(10) stop(1,1) stop(1,2) stop(1,3) stop(1,4) stop(1,5) stop(1,6) stop(1,7) stop(1,8) stop(1,9) stop(1,10) stop(1,11) stop(2,0) stop(2,1) stop(2,2) stop(2,3) stop(2,4) stop(2,5) stop(2,6) stop(2,7) stop(2,8) stop(2,9) stop(2,10) stop(2,11) stop(3,0) stop(3,1) stop(3,2) stop(3,3) stop(3,4) stop(3,5) stop(3,6) stop(3,7) stop(3,8) stop(3,9) stop(3,10) stop(3,11) stop(4,0) stop(4,1) stop(4,2) stop(4,3) stop(4,4) stop(4,5) stop(4,6) stop(4,7) stop(4,8) stop(4,9) stop(4,10) stop(4,11)
+Optimization: -1
+Answer: 3 (Time: 0.073s)
+move(1,0) move(1,1) max_km(20) stop(1,2) stop(1,3) stop(1,4) stop(1,5) stop(1,6) stop(1,7) stop(1,8) stop(1,9) stop(1,10) stop(1,11) stop(2,0) stop(2,1) stop(2,2) stop(2,3) stop(2,4) stop(2,5) stop(2,6) stop(2,7) stop(2,8) stop(2,9) stop(2,10) stop(2,11) stop(3,0) stop(3,1) stop(3,2) stop(3,3) stop(3,4) stop(3,5) stop(3,6) stop(3,7) stop(3,8) stop(3,9) stop(3,10) stop(3,11) stop(4,0) stop(4,1) stop(4,2) stop(4,3) stop(4,4) stop(4,5) stop(4,6) stop(4,7) stop(4,8) stop(4,9) stop(4,10) stop(4,11)
+Optimization: -2
+Answer: 4 (Time: 0.074s)
+move(2,0) move(1,0) move(1,1) move(2,1) move(2,2) move(1,2) max_km(30) stop(1,3) stop(1,4) stop(1,5) stop(1,6) stop(1,7) stop(1,8) stop(1,9) stop(1,10) stop(1,11) stop(2,3) stop(2,4) stop(2,5) stop(2,6) stop(2,7) stop(2,8) stop(2,9) stop(2,10) stop(2,11) stop(3,0) stop(3,1) stop(3,2) stop(3,3) stop(3,4) stop(3,5) stop(3,6) stop(3,7) stop(3,8) stop(3,9) stop(3,10) stop(3,11) stop(4,0) stop(4,1) stop(4,2) stop(4,3) stop(4,4) stop(4,5) stop(4,6) stop(4,7) stop(4,8) stop(4,9) stop(4,10) stop(4,11)
+Optimization: -3
+Answer: 5 (Time: 0.074s)
+move(2,0) move(1,0) move(1,1) move(2,1) move(2,2) move(1,2) move(1,3) max_km(40) stop(1,4) stop(1,5) stop(1,6) stop(1,7) stop(1,8) stop(1,9) stop(1,10) stop(1,11) stop(2,3) stop(2,4) stop(2,5) stop(2,6) stop(2,7) stop(2,8) stop(2,9) stop(2,10) stop(2,11) stop(3,0) stop(3,1) stop(3,2) stop(3,3) stop(3,4) stop(3,5) stop(3,6) stop(3,7) stop(3,8) stop(3,9) stop(3,10) stop(3,11) stop(4,0) stop(4,1) stop(4,2) stop(4,3) stop(4,4) stop(4,5) stop(4,6) stop(4,7) stop(4,8) stop(4,9) stop(4,10) stop(4,11)
+Optimization: -4
+Answer: 6 (Time: 0.075s)
+move(4,0) move(3,0) move(1,0) move(1,1) move(3,1) move(4,1) move(4,2) move(3,2) move(1,2) move(1,3) move(4,3) move(4,4) max_km(50) stop(1,4) stop(1,5) stop(1,6) stop(1,7) stop(1,8) stop(1,9) stop(1,10) stop(1,11) stop(2,0) stop(2,1) stop(2,2) stop(2,3) stop(2,4) stop(2,5) stop(2,6) stop(2,7) stop(2,8) stop(2,9) stop(2,10) stop(2,11) stop(3,3) stop(3,4) stop(3,5) stop(3,6) stop(3,7) stop(3,8) stop(3,9) stop(3,10) stop(3,11) stop(4,5) stop(4,6) stop(4,7) stop(4,8) stop(4,9) stop(4,10) stop(4,11)
+Optimization: -5
+Answer: 7 (Time: 0.076s)
+move(4,0) move(3,0) move(1,0) move(1,1) move(3,1) move(4,1) move(4,2) move(3,2) move(1,2) move(1,3) move(4,3) move(4,4) move(4,5) max_km(60) stop(1,4) stop(1,5) stop(1,6) stop(1,7) stop(1,8) stop(1,9) stop(1,10) stop(1,11) stop(2,0) stop(2,1) stop(2,2) stop(2,3) stop(2,4) stop(2,5) stop(2,6) stop(2,7) stop(2,8) stop(2,9) stop(2,10) stop(2,11) stop(3,3) stop(3,4) stop(3,5) stop(3,6) stop(3,7) stop(3,8) stop(3,9) stop(3,10) stop(3,11) stop(4,6) stop(4,7) stop(4,8) stop(4,9) stop(4,10) stop(4,11)
+Optimization: -6
+Answer: 8 (Time: 0.077s)
+move(4,0) move(3,0) move(1,0) move(1,1) move(3,1) move(4,1) move(4,2) move(3,2) move(1,2) move(1,3) move(4,3) move(4,4) move(1,4) move(1,5) move(4,5) move(4,6) max_km(70) stop(1,6) stop(1,7) stop(1,8) stop(1,9) stop(1,10) stop(1,11) stop(2,0) stop(2,1) stop(2,2) stop(2,3) stop(2,4) stop(2,5) stop(2,6) stop(2,7) stop(2,8) stop(2,9) stop(2,10) stop(2,11) stop(3,3) stop(3,4) stop(3,5) stop(3,6) stop(3,7) stop(3,8) stop(3,9) stop(3,10) stop(3,11) stop(4,7) stop(4,8) stop(4,9) stop(4,10) stop(4,11)
+Optimization: -7
+Answer: 9 (Time: 0.078s)
+move(4,0) move(3,0) move(1,0) move(1,1) move(3,1) move(4,1) move(4,2) move(3,2) move(1,2) move(1,3) move(3,3) move(4,3) move(4,4) move(3,4) move(1,4) move(1,5) move(3,5) move(4,5) move(4,6) move(1,6) move(1,7) max_km(80) stop(1,8) stop(1,9) stop(1,10) stop(1,11) stop(2,0) stop(2,1) stop(2,2) stop(2,3) stop(2,4) stop(2,5) stop(2,6) stop(2,7) stop(2,8) stop(2,9) stop(2,10) stop(2,11) stop(3,6) stop(3,7) stop(3,8) stop(3,9) stop(3,10) stop(3,11) stop(4,7) stop(4,8) stop(4,9) stop(4,10) stop(4,11)
+Optimization: -8
+Answer: 1 (Time: 0.089s)
+move(2,0) move(1,0) move(1,1) move(2,1) move(2,2) move(1,2) move(1,3) move(1,4) move(1,5) move(1,6) move(1,7) max_km(80) stop(1,8) stop(1,9) stop(1,10) stop(1,11) stop(2,3) stop(2,4) stop(2,5) stop(2,6) stop(2,7) stop(2,8) stop(2,9) stop(2,10) stop(2,11) stop(3,0) stop(3,1) stop(3,2) stop(3,3) stop(3,4) stop(3,5) stop(3,6) stop(3,7) stop(3,8) stop(3,9) stop(3,10) stop(3,11) stop(4,0) stop(4,1) stop(4,2) stop(4,3) stop(4,4) stop(4,5) stop(4,6) stop(4,7) stop(4,8) stop(4,9) stop(4,10) stop(4,11)
+Optimization: -8
+OPTIMUM FOUND
+
+Models       : 10+
+  Optimum    : yes
+Optimization : -8
+Calls        : 1
+Time         : 0.091s (Solving: 0.02s 1st Model: 0.00s Unsat: 0.00s)
+CPU Time     : 0.024s

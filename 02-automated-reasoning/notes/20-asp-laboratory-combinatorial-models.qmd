@@ -1,0 +1,475 @@
+---
+title: "ASP Laboratory: Combinatorial Models, Puzzles, and Planning"
+subtitle: "Lecture 20 - 10 December 2026"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+---
+
+~~~{=html}
+<style>
+.formal-box {
+  border: 1px solid #c9d1d9; border-left: 0.45rem solid #6c757d;
+  border-radius: 0.45rem; padding: 0.9rem 1.1rem 0.8rem;
+  margin: 1.15rem 0; background: rgba(127, 127, 127, 0.055);
+}
+.formal-box > :first-child { margin-top: 0; }
+.formal-box > :last-child { margin-bottom: 0; }
+.formal-title { font-weight: 700; margin-bottom: 0.5rem; }
+.definition-box { border-left-color: #287a62; }
+.definition-box .formal-title { color: #287a62; }
+.formula-box { border-left-color: #55718e; }
+.formula-box .formal-title { color: #55718e; }
+.formula-scroll {
+  max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 0.75rem 1rem;
+  margin: 1rem 0; border: 1px solid #d0d7de; border-radius: 0.5rem;
+  background: rgba(127, 127, 127, 0.06); -webkit-overflow-scrolling: touch;
+}
+.formula-scroll .MathJax_Display { min-width: max-content; margin: 0; }
+body.quarto-dark .formal-box, body.quarto-dark .formula-scroll {
+  background: rgba(255, 255, 255, 0.045); border-color: #59636e;
+}
+body.quarto-dark .definition-box { border-left-color: #69b99d; }
+body.quarto-dark .definition-box .formal-title { color: #82cdb1; }
+body.quarto-dark .formula-box { border-left-color: #8eafd1; }
+body.quarto-dark .formula-box .formal-title { color: #a8c7e5; }
+</style>
+~~~
+
+This laboratory applies Answer Set Programming (ASP) to five problems: partitioning repeated numbers into bins, interpreting a self-referential three-wishes puzzle, coordinating electric cars, checking a truth-teller puzzle, and finding a short closed walk in a weighted graph. Each solution starts from the exercise statement and turns its requirements into choices, derived predicates, aggregates, and integrity constraints. The [complete exercise sheet](../assets/20-asp-laboratory/exercise-sheet.pdf) is available alongside the models and run outputs linked in the relevant sections.
+
+Across the exercises, the same modelling pattern takes different forms: static assignments, interpretations of statements, time-indexed states and actions, and graph walks.
+
+# Numbins: assigning occurrences to ordered bins
+
+## The exercise
+
+The input is a sequence of positive numbers represented by facts `p(I,V)`. The first argument `I` identifies an occurrence and the second argument `V` gives its value. Repetitions are allowed. For positive compile-time constants $k$ and $d$, assign the occurrences to $k$ bins so that:
+
+1. no bin is empty;
+2. two occurrences with the same value are not placed in the same bin;
+3. the bin sums are nondecreasing from bin 1 to bin $k$;
+4. the sums of every two different bins differ by at most $d$.
+
+The supplied sample is
+
+~~~text
+p(1,2). p(2,4). p(3,2). p(4,2).
+~~~
+
+with $k=3$ and $d=4$. The indices matter: `p(1,2)`, `p(3,2)`, and `p(4,2)` are three distinct occurrences of the value 2.
+
+## Encoding
+
+~~~text
+% Exercise 1 - numbins
+#const k=3.
+#const d=4.
+
+bin(1..k).
+item(I) :- p(I,_).     % I is an item if exists a fact p(I, something).
+                       % conclusion :- conditions.
+
+% Assign every occurrence exactly once.
+1 { in(I,B) : bin(B) } 1 :- item(I).
+
+% (a) no bin is empty
+:- bin(B), not 1 { in(I,B) : item(I) }.        % :- forbidden_conditions.
+
+% (b) equal values cannot be in the same bin
+:- in(I,B), in(J,B), I < J, p(I,V), p(J,V).
+
+% Calculates the sum S of the values V of the elements in bin B.
+sum(B,S) :- bin(B), S = #sum { V,I : in(I,B), p(I,V) }.
+% V,I creates a unique tuple for each occurrence:
+% V is the value being summed.
+% I is the element’s unique index.
+% For example, p(1,2) and p(3,2) become (2,1) and (2,3), so Clingo treats them as two separate occurrences of value 2.
+% Without I, identical values might be treated as the same aggregate element instead of being counted separately.
+% #sum adds the first element V, while I uniquely identifies each occurrence by definition.
+
+% (c) nondecreasing sums
+:- sum(B,S1), sum(B+1,S2), B < k, S1 > S2.
+
+% (d) every pair of sums differs by at most d
+:- sum(B1,S1), sum(B2,S2), B1 < B2, S2-S1 > d.
+
+#show in/2.
+#show sum/2.
+~~~
+
+Download the [ASP model](../assets/20-asp-laboratory/models/numbins.lp), [sample input](../assets/20-asp-laboratory/models/numbins-instance.lp), and [solver output](../assets/20-asp-laboratory/results/numbins-run.txt).
+
+`bin(1..k)` creates the bin identifiers. The rule `item(I) :- p(I,_).` obtains the occurrence identifiers from the input, so the model does not confuse two equal values with the same object. The anonymous variable `_` means that the value is irrelevant to this particular derivation.
+
+The choice rule has lower and upper bounds both equal to 1. For each item $I$, it selects exactly one atom `in(I,B)` from the bins. The first integrity constraint rejects a bin $B$ if there is no item assigned to it. Together, these rules enforce a total assignment in which every bin is occupied.
+
+The second integrity constraint selects two different item identifiers, `I < J`, and rejects their co-location when `p(I,V)` and `p(J,V)` give them the same value $V$. Different values may share a bin; the restriction is on equal values, not on the number of items.
+
+The aggregate `#sum { V,I : in(I,B), p(I,V) }` adds each assigned value. The tuple has two components: $V$ is the quantity to add, while $I$ distinguishes occurrences. For example, the two facts `p(1,2)` and `p(3,2)` contribute distinct tuples $(2,1)$ and $(2,3)$, so both occurrences are counted.
+
+The adjacent-bin constraint enforces $S_B \leq S_{B+1}$. Because this makes all bin sums nondecreasing, the final constraint can compare only pairs with $B_1 < B_2$: their difference is then $S_2-S_1$, and it must not exceed $d$. `#show` limits the displayed answer sets to the assignment and the derived sums.
+
+## Result
+
+The solver returns six stable models. In every model the sums are $2,2,6$. The models differ only in which of the three occurrences of value 2 shares the bin containing value 4 and in the ordering of the two bins with sum 2.
+
+| Answer | Bin 1 | Bin 2 | Bin 3 | Sums |
+|---:|---|---|---|---|
+| 1 | item 1 (value 2) | item 3 (value 2) | items 2 and 4 (values 4 and 2) | $2,2,6$ |
+| 2 | item 3 (value 2) | item 1 (value 2) | items 2 and 4 (values 4 and 2) | $2,2,6$ |
+| 3 | item 4 (value 2) | item 1 (value 2) | items 2 and 3 (values 4 and 2) | $2,2,6$ |
+| 4 | item 4 (value 2) | item 3 (value 2) | items 1 and 2 (values 2 and 4) | $2,2,6$ |
+| 5 | item 1 (value 2) | item 4 (value 2) | items 2 and 3 (values 4 and 2) | $2,2,6$ |
+| 6 | item 3 (value 2) | item 4 (value 2) | items 1 and 2 (values 2 and 4) | $2,2,6$ |
+
+The larger sum must be 6: one value-2 occurrence is paired with the value 4, while the other two value-2 occurrences occupy separate bins. The order constraint fixes the two sum-2 bins before the sum-6 bin. Since $6-2=4=d$, all six assignments satisfy the final difference bound.
+
+# Genius: three wishes with self-reference
+
+## The exercise
+
+The puzzle presents three wishes in sequence. The first says to do the opposite of the next wish; the second says not to fulfil the third wish; and the third says to ignore the first wish.
+
+![The three wishes as shown in the exercise handout.](../assets/20-asp-laboratory/genius-three-wishes.png){fig-alt="Three comic panels: the first wish is to do the opposite of the next wish; the second is not to fulfil the third wish; the third is to ignore the first wish."}
+
+The puzzle is intentionally circular. Its answer depends on how fulfilling and ignoring a wish are formalized. The model represents the three fulfilment choices and a separate atom for ignoring the first wish.
+
+## Encoding
+
+~~~text
+% Exercise 2 - Genius
+% f(W): wish W is fulfilled; ignored(1): wish 1 has no operative effect.
+
+{ f(1..3) }.
+{ ignored(1) }.
+
+% Wish 1: do the opposite of wish 2.
+% Wish 2 says "do not fulfil wish 3"; its opposite is "fulfil wish 3".
+f(1) :- f(3), not ignored(1).
+:- f(1), not f(3).
+:- f(3), not ignored(1), not f(1).
+
+% Wish 2 is fulfilled exactly when wish 3 is not fulfilled.
+f(2) :- not f(3).
+:- f(2), f(3).
+:- not f(2), not f(3).
+
+% Wish 3 is fulfilled exactly when wish 1 is ignored.
+f(3) :- ignored(1).
+ignored(1) :- f(3).
+
+% An ignored wish cannot simultaneously count as fulfilled.
+:- ignored(1), f(1).
+
+#show f/1.
+#show ignored/1.
+~~~
+
+Download the [ASP model](../assets/20-asp-laboratory/models/genius.lp) and [solver output](../assets/20-asp-laboratory/results/genius-run.txt).
+
+The choice rules make `f(1)`, `f(2)`, `f(3)`, and `ignored(1)` available as candidate atoms. The remaining rules and constraints specify when a candidate is consistent with the three statements.
+
+For wish 1, the comments fix the interpretation: wish 2 says not to fulfil wish 3, so its opposite is to fulfil wish 3. If wish 1 has not been ignored, fulfilling wish 3 requires fulfilling wish 1, and wish 1 cannot be fulfilled unless wish 3 is fulfilled. If wish 3 is fulfilled while wish 1 is active, wish 1 must also be fulfilled. The separate constraint rules out a model in which wish 1 is both ignored and fulfilled.
+
+The pair of rules and constraints for wish 2 encode an equivalence: wish 2 is fulfilled exactly when wish 3 is not fulfilled. The two positive rules for `f(3)` and `ignored(1)` encode the mutual implication that fulfilling wish 3 and ignoring wish 1 occur together in the stable models of this program.
+
+## Stable models
+
+The solver returns two models:
+
+| Model | Fulfilled wishes | Ignored wishes |
+|---:|---|---|
+| 1 | Wish 2 | None |
+| 2 | Wish 3 | Wish 1 |
+
+More precisely, the shown atoms are `{f(2)}` and `{f(3), ignored(1)}`. In the first model wish 3 is not fulfilled, so wish 2 is fulfilled and wish 1 is not ignored. In the second, wish 3 is fulfilled and thereby makes wish 1 inoperative. The model captures two stable readings of the circular statements rather than choosing an unsupported unique interpretation.
+
+# Funny Planning: coordinating electric cars
+
+## The exercise
+
+There are $k$ electric cars on a sufficiently long road. Each has a capacity of $b$ batteries; all batteries are full initially and all cars begin at the same position. The example uses $k=4$ and $b=8$. At every time slot, each car does exactly one of the following:
+
+- moves forward by 10 km and consumes one battery;
+- stops without charging; in the exercise, stopping permanently is optional and should be tested both ways;
+- plugs in by replacing one empty battery with a full battery donated by the preceding car; car 1 cannot plug in;
+- donates one full battery to the following car; car $k$ cannot donate.
+
+A donation and a plug-in are the two synchronized sides of one transfer. The donor must have a full battery available, the recipient must not already be fully charged, and the cars must be at the same position. Neither car moves during that slot.
+
+The objective is to maximize the distance reached by at least one car. It is not the sum of all distances travelled by the fleet.
+
+![Battery-state illustration from the exercise handout, with states at successive time steps.](../assets/20-asp-laboratory/funny-planning-battery-states.png){fig-alt="Four rows of battery-slot diagrams across time steps 0 through 4, illustrating changes in the cars' battery states."}
+
+The supplied model records each car's position and the number of charged batteries, rather than representing each battery slot as a separate object.
+
+## Encoding
+
+~~~text
+% Exercise 3 - Funny Planning
+% Compile-time parameters: cars, battery slots, horizon, permanent_stop.
+#const k=4.
+#const b=8.
+#const horizon=40.
+#const permanent_stop=1.
+
+car(1..k).
+time(0..horizon).
+tick(0..horizon-1).
+
+pos(C,0,0) :- car(C).
+charge(C,0,b) :- car(C).
+
+% At each tick every car moves, stops/waits, donates, or plugs in.
+1 { move(C,T); stop(C,T); donate(C,T); plugin(C,T) } 1 :- car(C), tick(T).
+
+% Boundary cars cannot perform impossible transfer roles.
+:- plugin(1,T), tick(T).
+:- donate(k,T), tick(T).
+
+% Donation and plugin are the two synchronized sides of one transfer.
+:- donate(C,T), not plugin(C+1,T).
+:- plugin(C,T), C > 1, not donate(C-1,T).
+
+% Move needs one charged battery.
+:- move(C,T), charge(C,T,0).
+
+% Transfer preconditions: donor full, recipient not full, same location.
+:- donate(C,T), charge(C,T,Q), Q != b.
+:- plugin(C,T), charge(C,T,Q), Q >= b.
+:- donate(C,T), pos(C,T,P1), pos(C+1,T,P2), P1 != P2.
+
+% State transition: movement (position units are 10 km).
+pos(C,T+1,P+1) :- move(C,T), pos(C,T,P).
+pos(C,T+1,P) :- not move(C,T), pos(C,T,P), tick(T).
+
+% Battery transition. A transfer removes one full battery from donor and
+% installs it into the recipient; move consumes one battery.
+charge(C,T+1,Q-1) :- move(C,T), charge(C,T,Q).
+charge(C,T+1,Q-1) :- donate(C,T), charge(C,T,Q).
+charge(C,T+1,Q+1) :- plugin(C,T), charge(C,T,Q).
+charge(C,T+1,Q) :- stop(C,T), charge(C,T,Q).
+
+% Optional permanent-stop constraint (set permanent_stop=0 to disable).
+stopped(C,T+1) :- stop(C,T), permanent_stop=1.
+stopped(C,T+1) :- stopped(C,T), tick(T), permanent_stop=1.
+:- stopped(C,T), not stop(C,T), tick(T), permanent_stop=1.
+
+max_units(M) :- M = 0..horizon, M = #max { P : pos(C,horizon,P), car(C) }.
+max_km(KM) :- max_units(M), KM = 10*M.
+#maximize { M@1 : max_units(M) }.
+
+#show move/2.
+#show stop/2.
+#show donate/2.
+#show plugin/2.
+#show max_km/1.
+~~~
+
+Download the [ASP model](../assets/20-asp-laboratory/models/funny-planning.lp), [default-run output](../assets/20-asp-laboratory/results/funny-planning-default-run.txt), and [12-slot output](../assets/20-asp-laboratory/results/funny-planning-12-step-run.txt).
+
+`time(0..horizon)` includes the initial state and the final state; `tick(0..horizon-1)` contains only time points at which an action is chosen. Each car starts at position 0 with all $b$ batteries charged. Position is measured in units of 10 km, so moving increases it by one.
+
+The cardinality rule chooses exactly one action for every car at every tick. Boundary constraints prevent car 1 from plugging in and car $k$ from donating. The next two constraints synchronize adjacent cars: whenever car $C$ donates, car $C+1$ must plug in in that same time slot; whenever a car other than car 1 plugs in, the preceding car must donate. Further constraints require a donor's charge to equal $b$, a recipient's charge to be less than $b$, and both positions to match.
+
+Movement increases position and consumes one battery. Every non-move action preserves position. A donation decreases the donor's charged-battery count by one, while a plug-in increases the recipient's count by one. `stop` preserves charge. When `permanent_stop=1`, the `stopped` predicate records the first stop and the final integrity constraint forces the car to choose `stop` at every later tick. Setting the constant to 0 disables this permanent-stop condition and makes `stop` a one-slot wait.
+
+The aggregate `#max` obtains the largest final position among the cars. Multiplying by 10 converts the units to kilometres. `#maximize` then optimizes that maximum, which matches the statement's “at least one car” objective.
+
+## Result and a limitation of the model
+
+The solver output reports `max_km(80)` as the optimum both for the default 40-slot run and for the 12-slot run. The default optimal witness shown contains moves but no `donate` or `plugin` atoms. Thus the 80 km result is achieved without using the battery-transfer mechanism.
+
+::: {.callout-warning}
+## The transfer actions appear unreachable from the supplied initial state
+
+The initial state has every car full and at the same position. Before any transfer has happened, the only way to make a recipient's charge less than $b$ is for it to move. That move advances it by one position unit. A donor that has not moved is still full but remains one unit behind; a donor that has moved is no longer full. Therefore the first synchronized transfer cannot satisfy both the full-donor and same-position conditions. Since no transfer can occur first, no later transfer can occur either.
+
+This means the `donate` and `plugin` actions appear unreachable in the encoding under its stated initial conditions. The `80 km` value is a result of the model as written, not evidence that the battery-sharing mechanism has been exercised or that 80 km is the intended problem optimum. The model is shown unchanged so the issue remains reviewable.
+:::
+
+# Reasoning: sincere people and rascals
+
+## The exercise
+
+Five people—Albert, Bruno, Charlie, Dino, and Emily—may be sincere or rascals. A sincere person always tells the truth. A rascal may sometimes lie and sometimes tell the truth; the exercise explicitly says they are not the always-lying “Knaves” from the familiar island puzzles. At least one person is sincere.
+
+Their statements are:
+
+1. Albert says that at most two of the five people are sincere.
+2. Bruno says that Albert is lying.
+3. Charlie says that at least one of Albert, Bruno, or Charlie is sincere.
+4. Dino claims to be sincere.
+5. Emily says that everyone else is a rascal.
+6. Dino says that Charlie and Bruno cannot both be rascals.
+7. Bruno says that Dino must stop lying and that Emily is a nice person who does not lie.
+
+The task is to compute all stable models and identify who is surely a rascal. The encoding reads Bruno's last statement as a conjunction: Dino is a rascal (so his claim to be sincere is false), and Emily is sincere.
+
+The exercise sheet suggests checking the computed output with ChatGPT, not generating the ASP encoding with it.
+
+## Encoding
+
+~~~text
+% Exercise 4 - Reasoning
+person(albert;bruno;charlie;dino;emily).
+1 { sincere(P); rascal(P) } 1 :- person(P).
+:- not 1 { sincere(P) : person(P) }.
+
+% Truth conditions of the individual utterances.
+true(a1) :- N = #count { P : sincere(P) }, N <= 2.
+true(b1) :- not true(a1).                  % Albert's assertion is false.
+true(c1) :- sincere(albert).
+true(c1) :- sincere(bruno).
+true(c1) :- sincere(charlie).
+true(d1) :- sincere(dino).                 % Dino claims to be sincere.
+true(e1) :- rascal(albert), rascal(bruno), rascal(charlie), rascal(dino).
+true(d2) :- sincere(charlie).
+true(d2) :- sincere(bruno).
+% Bruno's final sentence is read as a conjunction:
+% Dino's sincerity claim is false, and Emily is a non-liar (sincere).
+true(b2) :- rascal(dino), sincere(emily).
+
+% Sincere people tell the truth in every statement they make.
+:- sincere(albert), not true(a1).
+:- sincere(bruno), not true(b1).
+:- sincere(bruno), not true(b2).
+:- sincere(charlie), not true(c1).
+:- sincere(dino), not true(d1).
+:- sincere(dino), not true(d2).
+:- sincere(emily), not true(e1).
+
+#show sincere/1.
+#show rascal/1.
+~~~
+
+Download the [ASP model](../assets/20-asp-laboratory/models/reasoning.lp) and [solver output](../assets/20-asp-laboratory/results/reasoning-run.txt).
+
+For each person, `1 { sincere(P); rascal(P) } 1` requires exactly one status. The next constraint ensures that the solution contains at least one sincere person. Rascals receive no truthfulness constraint: they may have true or false statements.
+
+The `true(...)` atoms encode statement contents. The aggregate for `a1` counts sincere people and derives `true(a1)` when the count is at most two. `b1` is true exactly when `a1` is false. Charlie's disjunction is represented by three rules, one for each possible sincere person among the three named. Emily's statement is a conjunction, so `true(e1)` is derived only when all four other people are rascals. Dino's second statement is a disjunction: it is true when Charlie or Bruno is sincere. The final Bruno statement is encoded as `rascal(dino), sincere(emily)`, following the interpretation documented with the model.
+
+Each integrity constraint says that a sincere speaker cannot have a false statement. Since Bruno makes two statements, both `b1` and `b2` must be true whenever Bruno is sincere. A rascal is not required to lie: the program never rejects a rascal merely because one of their statements happens to be true.
+
+## Stable models
+
+The solver returns five stable models. The table lists sincere people; everyone else in that model is a rascal.
+
+| Model | Sincere | Rascals |
+|---:|---|---|
+| 1 | Emily | Albert, Bruno, Charlie, Dino |
+| 2 | Charlie | Albert, Bruno, Dino, Emily |
+| 3 | Charlie, Dino | Albert, Bruno, Emily |
+| 4 | Albert | Bruno, Charlie, Dino, Emily |
+| 5 | Albert, Charlie | Bruno, Dino, Emily |
+
+Bruno is the only person who is a rascal in all five stable models. Therefore, under the stated interpretation of the utterances, **Bruno is surely a rascal**. The other four people change status across the answer sets.
+
+# Travels: a bounded closed walk through a weighted graph
+
+## The exercise
+
+The input is a planar graph described by weighted `edge(I,J,W)` facts. Each fact gives a direct road between towns $I$ and $J$ with distance $W$; a missing edge means that there is no direct road. Given a distance bound $d$, find a walk that:
+
+- starts at town 1 and returns to town 1;
+- visits every town;
+- has total distance at most $d$;
+- minimizes the number of repeated town occurrences.
+
+The exercise asks students to generate graphs for testing. Two graph instances are included here; the result shown below is for graph 1.
+
+## Encoding
+
+~~~text
+% Exercise 5 - Travels
+% Graph parameters n and d are supplied by instance; maxsteps can be overridden.
+#const maxsteps=12.
+#const directed=0.
+
+town(1..n).
+arc(I,J,W) :- edge(I,J,W).
+arc(J,I,W) :- edge(I,J,W), directed=0.
+
+% Choose the number of traversed edges. At least n are required for a tour.
+1 { length(n..maxsteps) } 1.
+used(0..L) :- length(L).
+
+at(0,1).
+1 { at(T,J) : arc(I,J,W) } 1 :- used(T), T > 0, at(T-1,I).
+
+% Record the selected weighted road.
+take(T,I,J,W) :- used(T), T > 0, at(T-1,I), at(T,J), arc(I,J,W).
+
+% Return to town 1 and visit every town at least once.
+:- length(L), not at(L,1).
+:- town(X), not at(T,X) : used(T).
+
+distance(D) :- D = #sum { W,T,I,J : take(T,I,J,W) }.
+:- distance(D), D > d.
+
+% Since all n towns are visited, each extra occurrence is a revisit.
+revisits(R) :- length(L), R = L+1-n.
+#minimize { R@2 : revisits(R) }.
+#minimize { D@1 : distance(D) }.
+
+#show length/1.
+#show at/2.
+#show distance/1.
+#show revisits/1.
+~~~
+
+Download the [ASP model](../assets/20-asp-laboratory/models/travels.lp), [graph 1](../assets/20-asp-laboratory/models/graph1.lp), [graph 2](../assets/20-asp-laboratory/models/graph2.lp), and [graph 1 solver output](../assets/20-asp-laboratory/results/travels-graph1-run.txt).
+
+`directed=0` adds the reverse of every input edge, so these graph instances are treated as undirected. Setting it to 1 disables that rule. The input parameter $n$ determines the towns, while `maxsteps` gives a finite upper bound on the number of traversed edges so the grounding remains finite.
+
+The choice rule selects one route length $L$ between $n$ and `maxsteps`. `used(0..L)` supplies the route's time points, and `at(0,1)` fixes its starting town. At each later time the model selects exactly one adjacent next town. `take/4` records which weighted edge was used at that step, allowing the distance aggregate to add each traversal separately.
+
+The first constraint forces the final town to be 1. The conditional literal in the second constraint rejects a candidate if any town has not appeared at any used time. The total route distance is computed by `#sum`; routes exceeding $d$ are rejected.
+
+For a route with $L$ traversed edges, there are $L+1$ town occurrences because the starting town is also the ending town. Since all $n$ towns must occur, `revisits(R)` computes the extra occurrences as $R=L+1-n$. The two minimize statements use priorities: priority 2 first minimizes revisits, and priority 1 then minimizes total distance among routes with the fewest revisits. Thus distance is a tie-breaker, not a reason to accept more revisits.
+
+## Graph instances
+
+Graph 1 has five towns, a distance bound of 30, and the following roads:
+
+~~~text
+#const n=5.
+#const d=30.
+edge(1,2,4). edge(1,3,7). edge(2,3,2). edge(2,4,6).
+edge(3,4,3). edge(3,5,5). edge(4,5,2). edge(5,1,6).
+~~~
+
+Graph 2 contains six towns with distance bound 42:
+
+~~~text
+#const n=6.
+#const d=42.
+edge(1,2,4). edge(2,3,5). edge(3,4,4). edge(4,5,3).
+edge(5,6,6). edge(6,1,5). edge(1,3,7). edge(2,5,8).
+edge(3,6,6). edge(4,6,4).
+~~~
+
+## Result for graph 1
+
+The optimizer returns routes with five edges, one repeated occurrence, and total distance 17. The output includes both directions around the same cycle:
+
+| Route | Edge distances | Total | Repeated occurrences |
+|---|---|---:|---:|
+| $1 \to 2 \to 3 \to 4 \to 5 \to 1$ | $4+2+3+2+6$ | 17 | 1 |
+| $1 \to 5 \to 4 \to 3 \to 2 \to 1$ | $6+2+3+2+4$ | 17 | 1 |
+
+The count is $5+1-5=1$: the return to town 1 repeats the starting town once. Both routes meet the distance bound of 30. The priority-2 objective cannot be improved below one repeated occurrence for a closed walk that visits all five towns, and these routes have the minimum distance among solutions with that count.
+
+The exercise material includes graph 2 as another test input, but no corresponding run output. No solver result is reported for that instance.
+
+# Laboratory files
+
+The original exercise sheet, solution models, input instances, and recorded run outputs are available with this chapter:
+
+- [Exercise sheet (PDF)](../assets/20-asp-laboratory/exercise-sheet.pdf)
+- Models: [numbins](../assets/20-asp-laboratory/models/numbins.lp), [sample input](../assets/20-asp-laboratory/models/numbins-instance.lp), [Genius](../assets/20-asp-laboratory/models/genius.lp), [Funny Planning](../assets/20-asp-laboratory/models/funny-planning.lp), [Reasoning](../assets/20-asp-laboratory/models/reasoning.lp), and [Travels](../assets/20-asp-laboratory/models/travels.lp)
+- Graph inputs: [graph 1](../assets/20-asp-laboratory/models/graph1.lp) and [graph 2](../assets/20-asp-laboratory/models/graph2.lp)
+- Recorded outputs: [Numbins](../assets/20-asp-laboratory/results/numbins-run.txt), [Genius](../assets/20-asp-laboratory/results/genius-run.txt), [Funny Planning, 12-slot run](../assets/20-asp-laboratory/results/funny-planning-12-step-run.txt), [Funny Planning, default run](../assets/20-asp-laboratory/results/funny-planning-default-run.txt), [Reasoning](../assets/20-asp-laboratory/results/reasoning-run.txt), [Travels, graph 1](../assets/20-asp-laboratory/results/travels-graph1-run.txt), and [result interpretation](../assets/20-asp-laboratory/results/results.md).

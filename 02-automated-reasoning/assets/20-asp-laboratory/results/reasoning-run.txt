@@ -1,0 +1,19 @@
+pyclingo version 5.8.3
+Reading from ...ning-10dic26/04-reasoning/reasoning.lp
+Solving...
+Answer: 1 (Time: 0.011s)
+rascal(dino) rascal(charlie) rascal(bruno) rascal(albert) sincere(emily)
+Answer: 2 (Time: 0.012s)
+rascal(dino) rascal(bruno) rascal(albert) sincere(charlie) rascal(emily)
+Answer: 3 (Time: 0.013s)
+rascal(bruno) rascal(albert) sincere(charlie) sincere(dino) rascal(emily)
+Answer: 4 (Time: 0.014s)
+rascal(dino) rascal(charlie) rascal(bruno) sincere(albert) rascal(emily)
+Answer: 5 (Time: 0.015s)
+rascal(dino) rascal(bruno) sincere(charlie) sincere(albert) rascal(emily)
+SATISFIABLE
+
+Models       : 5
+Calls        : 1
+Time         : 0.016s (Solving: 0.01s 1st Model: 0.00s Unsat: 0.00s)
+CPU Time     : 0.003s

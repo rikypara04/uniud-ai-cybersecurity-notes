@@ -13,7 +13,7 @@ page-layout: full
 </div>
 <div class="home-hero__stats" aria-label="Site overview">
 <div><strong>4</strong><span>courses</span></div>
-<div><strong>50</strong><span>lectures</span></div>
+<div><strong>51</strong><span>lectures</span></div>
 </div>
 </div>
 
@@ -56,7 +56,7 @@ page-layout: full
 <p>Constraint solving, logic programming, semantics, and reasoning methods.</p>
 </div>
 <details class="lecture-list" open>
-<summary>Available lectures <span aria-hidden="true">(19)</span></summary>
+<summary>Available lectures <span aria-hidden="true">(20)</span></summary>
 <ul>
   <li><a href="02-automated-reasoning/notes/01-introduction-to-automated-reasoning-and-constraint-programming.qmd">Introduction to Automated Reasoning and Constraint Programming</a></li>
   <li><a href="02-automated-reasoning/notes/02-sat-encodings-and-dpll.qmd">SAT Encodings and DPLL</a></li>
@@ -77,6 +77,7 @@ page-layout: full
   <li><a href="02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.qmd">ASP Modelling: Combinatorial Problems and Optimization</a></li>
   <li><a href="02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.qmd">Knowledge Representation and Commonsense Reasoning</a></li>
   <li><a href="02-automated-reasoning/notes/19-asp-planning-and-puzzle-encodings.qmd">ASP Planning and Puzzle Encodings</a></li>
+  <li><a href="02-automated-reasoning/notes/20-asp-laboratory-combinatorial-models.qmd">ASP Laboratory: Combinatorial Models, Puzzles, and Planning</a></li>
 </ul>
 </details>
 </section>

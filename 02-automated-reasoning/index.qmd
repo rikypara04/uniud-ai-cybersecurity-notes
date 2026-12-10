@@ -9,7 +9,7 @@ page-layout: full
 <p class="course-kicker">MSc Artificial Intelligence &amp; Cybersecurity</p>
 
 <details class="lecture-list" open>
-<summary>Lectures <span aria-hidden="true">(19)</span></summary>
+<summary>Lectures <span aria-hidden="true">(20)</span></summary>
 <ul>
   <li><a href="notes/01-introduction-to-automated-reasoning-and-constraint-programming.qmd">Introduction to Automated Reasoning and Constraint Programming</a></li>
   <li><a href="notes/02-sat-encodings-and-dpll.qmd">SAT Encodings and DPLL</a></li>
@@ -30,6 +30,7 @@ page-layout: full
   <li><a href="notes/17-asp-modelling-combinatorial-problems.qmd">ASP Modelling: Combinatorial Problems and Optimization</a></li>
   <li><a href="notes/18-knowledge-representation-and-commonsense-reasoning.qmd">Knowledge Representation and Commonsense Reasoning</a></li>
   <li><a href="notes/19-asp-planning-and-puzzle-encodings.qmd">ASP Planning and Puzzle Encodings</a></li>
+  <li><a href="notes/20-asp-laboratory-combinatorial-models.qmd">ASP Laboratory: Combinatorial Models, Puzzles, and Planning</a></li>
 </ul>
 </details>
 </div>
