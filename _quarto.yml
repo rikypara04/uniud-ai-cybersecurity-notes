@@ -167,6 +167,8 @@ website:
             text: "Preliminaries on Automata Theory: Finite Words and Finite-State Automata"
           - href: 03-foundations-cybersecurity-ethics/module-2/notes/02-nondeterministic-automata-epsilon-transitions-and-regular-expressions.qmd
             text: "Nondeterministic Automata, Epsilon Transitions, and Regular Expressions"
+          - href: 03-foundations-cybersecurity-ethics/module-2/notes/03-regular-languages-automata-and-closure-properties.qmd
+            text: "Regular Languages, Automata, and Closure Properties"
 
       - section: "Deep Learning"
         contents:
