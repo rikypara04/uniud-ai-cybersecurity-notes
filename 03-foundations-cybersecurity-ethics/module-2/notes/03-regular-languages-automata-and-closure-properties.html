@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Regular Languages, Automata, and Closure Properties – MSc Artificial Intelligence &amp; Cybersecurity</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-8b65b85e975d7f3f1568c6942320d45d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-fde9458ef0b1e16825af5fd4e348d8e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-8b65b85e975d7f3f1568c6942320d45d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">MSc Artificial Intelligence &amp; Cybersecurity</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../../03-foundations-cybersecurity-ethics/module-2/notes/01-preliminaries-on-automata-theory.html">Module 2</a></li><li class="breadcrumb-item"><a href="../../../03-foundations-cybersecurity-ethics/module-2/notes/03-regular-languages-automata-and-closure-properties.html">Regular Languages, Automata, and Closure Properties</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Complexity and Information Theory</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/01-introduction-to-information-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Information Theory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/02-information-probability-and-random-variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Information, Probability, and Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/03-properties-of-entropy-and-conditional-entropy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Properties of Entropy and Conditional Entropy</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/04-mutual-information-relative-entropy-and-source-coding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mutual Information, Relative Entropy, and Source Coding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/05-prefix-codes-and-kraft-mcmillan-inequality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefix Codes and the Kraft-McMillan Inequality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/06-shannon-codes-huffman-codes-and-asymptotic-optimality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Shannon Codes, Huffman Codes, and Asymptotic Optimality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/07-lz77-and-kolmogorov-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">LZ77 Compression and Kolmogorov Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/08-kolmogorov-complexity-and-entropy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kolmogorov Complexity and Its Relation to Entropy</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/09-computational-complexity-models-and-cost-criteria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Computational Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/10-operational-semantics-time-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Operational Semantics and Time Complexity of Turing Machines</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/11-multitape-simulation-time-speedup.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Multitape Simulation, Time Complexity, and Linear Speed-Up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/12-time-and-space-complexity-classes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Time and Space Complexity Classes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/13-random-access-machines-and-nondeterministic-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Random-Access Machines and Nondeterministic Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/14-reachability-proper-functions-and-complements.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reachability, Proper Complexity Bounds, and Complements</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/15-deterministic-time-hierarchy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Deterministic Time Hierarchy Theorem</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/16-gap-theorem-and-time-space-relationships.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Gap Theorem and Relationships Between Time and Space Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/17-reachability-and-space-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reachability Methods and Space Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/18-reductions-and-completeness.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Space Complementation, Reductions, and Completeness</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../01-complexity-information-theory/notes/19-reachability-2-sat-and-nl-completeness.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reachability, 2-SAT, and NL-Completeness</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Automated Reasoning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/01-introduction-to-automated-reasoning-and-constraint-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Automated Reasoning and Constraint Programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/02-sat-encodings-and-dpll.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SAT Encodings and DPLL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Constraint Propagation and Local Consistency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/04-bounds-hyper-arc-and-path-consistency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bounds, Hyper-Arc, and Path Consistency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/05-minizinc-search-annotations-and-modeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MiniZinc Search Annotations and Constraint Modelling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/06-minizinc-modeling-examples-and-exercises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MiniZinc Modelling through Classical Constraint Problems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/07-scheduling-hamming-codes-and-timetabling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scheduling Models, Hamming Codes, and Timetabling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/08-constraint-optimization-local-search-and-bioinformatics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Constraint Optimization, Large Neighbourhood Search, and Bioinformatics Models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/09-global-constraints-matching-and-cumulative-scheduling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Global Constraints, Matching-Based Filtering, and Cumulative Scheduling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/10-syntax-and-definite-clause-programs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Syntax of Logic Programming and Definite-Clause Programs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/11-semantics-of-logic-programs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Semantics of Logic Programs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/12-unification-sld-resolution-and-computability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Unification, SLD Resolution, and the Limits of Computation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bottom-Up Semantics and Fixpoint Computation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/14-negation-program-completion-stable-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Negation, Program Completion, and Stable Models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/15-stable-models-and-answer-set-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stable Models and Answer Set Programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/16-asp-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ASP Programming: Syntactic Extensions and Modelling Examples</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ASP Modelling: Combinatorial Problems and Optimization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Knowledge Representation and Commonsense Reasoning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../02-automated-reasoning/notes/19-asp-planning-and-puzzle-encodings.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ASP Planning and Puzzle Encodings</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Foundations of Cybersecurity and Ethics</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../03-foundations-cybersecurity-ethics/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../03-foundations-cybersecurity-ethics/module-1/notes/01-introduction-to-formal-verification-and-logic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Formal Verification and Logic</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../03-foundations-cybersecurity-ethics/module-1/notes/02-classical-logics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Classical Logics: Propositional Logic, QBF, and First-Order Logic</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../03-foundations-cybersecurity-ethics/module-1/notes/03-games-in-logic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Games in Logic and First-Order Definability</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../03-foundations-cybersecurity-ethics/module-1/notes/04-learning-automata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Learning Automata and Sequential Transducers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../03-foundations-cybersecurity-ethics/module-1/notes/05-uppaal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Modelling and Verification in UPPAAL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../03-foundations-cybersecurity-ethics/module-1/notes/06-symbolic-verification-with-tamarin.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Symbolic Verification of Security Protocols with Tamarin</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Module 2</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../03-foundations-cybersecurity-ethics/module-2/notes/01-preliminaries-on-automata-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preliminaries on Automata Theory: Finite Words and Finite-State Automata</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../03-foundations-cybersecurity-ethics/module-2/notes/02-nondeterministic-automata-epsilon-transitions-and-regular-expressions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Nondeterministic Automata, Epsilon Transitions, and Regular Expressions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../03-foundations-cybersecurity-ethics/module-2/notes/03-regular-languages-automata-and-closure-properties.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Regular Languages, Automata, and Closure Properties</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Deep Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../04-deep-learning/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../04-deep-learning/notes/01-introduction-to-deep-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Deep Learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../04-deep-learning/notes/02-neural-networks-training-and-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Neural Networks, Training, and Optimization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../04-deep-learning/notes/03-convolutional-neural-networks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Convolutional Neural Networks for Visual Recognition</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#restricted-regular-expressions-and-automata" id="toc-restricted-regular-expressions-and-automata" class="nav-link active" data-scroll-target="#restricted-regular-expressions-and-automata"><span class="header-section-number">1</span> Restricted regular expressions and automata</a>
+  <ul class="collapse">
+  <li><a href="#induction-setup" id="toc-induction-setup" class="nav-link" data-scroll-target="#induction-setup"><span class="header-section-number">1.1</span> Induction setup</a></li>
+  <li><a href="#union" id="toc-union" class="nav-link" data-scroll-target="#union"><span class="header-section-number">1.2</span> Union</a></li>
+  <li><a href="#concatenation" id="toc-concatenation" class="nav-link" data-scroll-target="#concatenation"><span class="header-section-number">1.3</span> Concatenation</a></li>
+  <li><a href="#kleene-star" id="toc-kleene-star" class="nav-link" data-scroll-target="#kleene-star"><span class="header-section-number">1.4</span> Kleene star</a></li>
+  </ul></li>
+  <li><a href="#closure-properties-of-regular-languages" id="toc-closure-properties-of-regular-languages" class="nav-link" data-scroll-target="#closure-properties-of-regular-languages"><span class="header-section-number">2</span> Closure properties of regular languages</a>
+  <ul class="collapse">
+  <li><a href="#complementation" id="toc-complementation" class="nav-link" data-scroll-target="#complementation"><span class="header-section-number">2.1</span> Complementation</a></li>
+  <li><a href="#intersection-by-a-product-automaton" id="toc-intersection-by-a-product-automaton" class="nav-link" data-scroll-target="#intersection-by-a-product-automaton"><span class="header-section-number">2.2</span> Intersection by a product automaton</a></li>
+  </ul></li>
+  <li><a href="#restricted-and-general-regular-expressions" id="toc-restricted-and-general-regular-expressions" class="nav-link" data-scroll-target="#restricted-and-general-regular-expressions"><span class="header-section-number">3</span> Restricted and general regular expressions</a></li>
+  <li><a href="#decidable-questions-about-regular-languages" id="toc-decidable-questions-about-regular-languages" class="nav-link" data-scroll-target="#decidable-questions-about-regular-languages"><span class="header-section-number">4</span> Decidable questions about regular languages</a></li>
+  <li><a href="#a-short-witness-for-nonemptiness" id="toc-a-short-witness-for-nonemptiness" class="nav-link" data-scroll-target="#a-short-witness-for-nonemptiness"><span class="header-section-number">5</span> A short witness for nonemptiness</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../../03-foundations-cybersecurity-ethics/module-2/notes/01-preliminaries-on-automata-theory.html">Module 2</a></li><li class="breadcrumb-item"><a href="../../../03-foundations-cybersecurity-ethics/module-2/notes/03-regular-languages-automata-and-closure-properties.html">Regular Languages, Automata, and Closure Properties</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Regular Languages, Automata, and Closure Properties</h1>
+<p class="subtitle lead">Module 2 - Lecture 03 - 10 December 2026</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<style>
+.definition-box,
+.formula-box,
+.theorem-box {
+  border-radius: 0.45rem;
+  padding: 1rem 1.15rem 0.85rem;
+  margin: 1.15rem 0;
+}
+.definition-box {
+  border: 1px solid #3f718e;
+  border-left: 0.55rem solid #3f718e;
+  background: rgba(63, 113, 142, 0.08);
+}
+.formula-box {
+  border: 1px solid #aab4bf;
+  border-left: 0.45rem solid #748596;
+  background: rgba(127, 127, 127, 0.06);
+}
+.theorem-box {
+  border: 2px solid #b02a37;
+  border-left: 0.55rem solid #b02a37;
+  background: rgba(176, 42, 55, 0.07);
+}
+.definition-box > :first-child,
+.formula-box > :first-child,
+.theorem-box > :first-child { margin-top: 0; }
+.definition-box > :last-child,
+.formula-box > :last-child,
+.theorem-box > :last-child { margin-bottom: 0; }
+.definition-title,
+.formula-title,
+.theorem-title {
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+.definition-title { color: #285d78; }
+.formula-title { color: #526475; }
+.theorem-title { color: #b02a37; }
+@media (prefers-color-scheme: dark) {
+  .definition-box {
+    border-color: #79b6d4;
+    background: rgba(121, 182, 212, 0.10);
+  }
+  .definition-title { color: #9bd1eb; }
+  .formula-box {
+    border-color: #8999aa;
+    background: rgba(170, 185, 200, 0.08);
+  }
+  .formula-title { color: #c2ced9; }
+  .theorem-box {
+    border-color: #ff6b7a;
+    background: rgba(255, 107, 122, 0.10);
+  }
+  .theorem-title { color: #ff8a96; }
+}
+</style>
+<section id="restricted-regular-expressions-and-automata" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Restricted regular expressions and automata</h1>
+<p>The lecture continues the characterization of regular languages by finite automata and regular expressions. The preceding construction converted a finite automaton into a restricted regular expression. This lecture proves the other direction by induction on the structure of the expression.</p>
+<p>Let <span class="math inline">\(A\)</span> be a finite alphabet. The empty word is <span class="math inline">\(\varepsilon\)</span>, and <span class="math inline">\(A^*\)</span> is the set of all finite words over <span class="math inline">\(A\)</span>, including <span class="math inline">\(\varepsilon\)</span>. For a regular expression <span class="math inline">\(R\)</span>, write <span class="math inline">\(L(R)\)</span> for its language.</p>
+<div class="definition-box">
+<div class="definition-title">
+Three classes of regular expressions
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Class</th>
+<th style="text-align: left;">Operations used to build expressions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Restricted regular expressions, RRE</td>
+<td style="text-align: left;">Base expressions <span class="math inline">\(\emptyset\)</span>, <span class="math inline">\(\{\varepsilon\}\)</span>, and <span class="math inline">\(\{a\}\)</span> for <span class="math inline">\(a\in A\)</span>; union, concatenation, and Kleene star</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">General regular expressions, GRE</td>
+<td style="text-align: left;">The restricted operations, intersection, and complementation</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Star-free regular expressions, SRE</td>
+<td style="text-align: left;">Union, concatenation, intersection, and complementation, without Kleene star</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Union, concatenation, and intersection are binary operations on languages. Kleene star and complementation are unary. If <span class="math inline">\(L_1,L_2\subseteq A^*\)</span>, their concatenation and star are</p>
+<p><span class="math display">\[
+L_1L_2=\{xy\mid x\in L_1,\ y\in L_2\},
+\qquad
+L^*=\bigcup_{k\geq 0}L^k,
+\qquad
+L^0=\{\varepsilon\}.
+\]</span></p>
+<p>Thus <span class="math inline">\(L^*\)</span> contains the result of concatenating zero or more words from <span class="math inline">\(L\)</span>. The zero-repetition case explains why <span class="math inline">\(\varepsilon\)</span> belongs to every Kleene star, even when <span class="math inline">\(\varepsilon\notin L\)</span>.</p>
+<p>For an expression <span class="math inline">\(R\)</span>, complementation is taken with respect to the current alphabet:</p>
+<p><span class="math display">\[
+L(\neg R)=A^*\setminus L(R).
+\]</span></p>
+<p>The star-free class is included here to distinguish its syntax from GRE. The lecture does not develop star-free expressions further; their properties are deferred.</p>
+<section id="induction-setup" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="induction-setup"><span class="header-section-number">1.1</span> Induction setup</h2>
+<p>The base expressions <span class="math inline">\(\emptyset\)</span>, <span class="math inline">\(\{\varepsilon\}\)</span>, and <span class="math inline">\(\{a\}\)</span> have already been handled. For the inductive step, assume that expressions <span class="math inline">\(R_1\)</span> and <span class="math inline">\(R_2\)</span> have NFAs with <span class="math inline">\(\varepsilon\)</span>-moves, <span class="math inline">\(\mathcal{A}_1\)</span> and <span class="math inline">\(\mathcal{A}_2\)</span>, recognizing <span class="math inline">\(L(R_1)\)</span> and <span class="math inline">\(L(R_2)\)</span>.</p>
+<p>To simplify the constructions, assume each automaton has one final state <span class="math inline">\(f_i\)</span> and that <span class="math inline">\(f_i\)</span> has no outgoing transitions. Also assume the state sets are disjoint, renaming states if necessary, and the alphabets are the same. The lecture leaves the normalization to one final state with no outgoing transitions as an exercise. The construction permits incoming transitions to the old initial states <span class="math inline">\(q_1\)</span> and <span class="math inline">\(q_2\)</span>; they do not have to be source states.</p>
+<p>An <span class="math inline">\(\varepsilon\)</span>-transition changes the automaton state without consuming an input symbol. Since an NFA accepts when at least one computation succeeds, these transitions let a construction choose a branch, join two computations, or repeat a component without changing the word being read.</p>
+</section>
+<section id="union" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="union"><span class="header-section-number">1.2</span> Union</h2>
+<p>For <span class="math inline">\(R_1\cup R_2\)</span>, add a fresh initial state <span class="math inline">\(q_0\)</span> and a fresh sole final state <span class="math inline">\(f_0\)</span>. The old state sets and all internal transitions are retained, except that the old final states have no outgoing transitions by assumption.</p>
+<pre class="text"><code>Q = Q1 union Q2 union {q0, f0}
+initial state: q0
+final states: {f0}
+
+delta(q0, epsilon) = {q1, q2}
+
+delta(q, a) = delta1(q, a)
+    for q in Q1 minus {f1}, a in A union {epsilon}
+
+delta(q, a) = delta2(q, a)
+    for q in Q2 minus {f2}, a in A union {epsilon}
+
+delta(f1, epsilon) = {f0}
+delta(f2, epsilon) = {f0}</code></pre>
+<p>Before reading the input, the new automaton can move from <span class="math inline">\(q_0\)</span> to either old initial state. It then follows the corresponding component automaton. Reaching either old final state permits an <span class="math inline">\(\varepsilon\)</span>-move to <span class="math inline">\(f_0\)</span>. Therefore a word is accepted exactly when it belongs to at least one of <span class="math inline">\(L(R_1)\)</span> and <span class="math inline">\(L(R_2)\)</span>.</p>
+<p><sub></sub>~{mermaid} %%| fig-cap: “The union construction branches to either component and joins both old final states to the new final state.” %%| fig-alt: “A new initial state has epsilon transitions to the starts of automata A1 and A2. Their final states have epsilon transitions to a single new final state.” flowchart LR q0((“q0”)) q1[“A1 start q1”] f1((“A1 final f1”)) q2[“A2 start q2”] f2((“A2 final f2”)) f0((“new final f0”)) q0 –&gt;|“epsilon”| q1 q0 –&gt;|“epsilon”| q2 q1 –&gt;|“A1 transitions”| f1 q2 –&gt;|“A2 transitions”| f2 f1 –&gt;|“epsilon”| f0 f2 –&gt;|“epsilon”| f0 <sub></sub>~</p>
+<p>The component arrows in the diagram stand for the original internal transitions, which are copied unchanged. The two branches share no states. Although the old initial states can have incoming transitions from within their own components, those transitions do not create a path from one component into the other.</p>
+<p>The lecture asks whether the same result can be obtained directly with an NFA that has no <span class="math inline">\(\varepsilon\)</span>-moves. Simply merging the two old initial states is not a valid general construction: if a component has a transition back to its initial state, the merged state can let a computation switch between the two components and combine pieces of their languages. The direct no-<span class="math inline">\(\varepsilon\)</span> construction is left as an exercise.</p>
+</section>
+<section id="concatenation" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="concatenation"><span class="header-section-number">1.3</span> Concatenation</h2>
+<p>For <span class="math inline">\(R_1R_2\)</span>, use the union of the old state sets. The initial state is <span class="math inline">\(q_1\)</span>, and the sole final state is <span class="math inline">\(f_2\)</span>. Keep the transitions of both components, except for outgoing transitions from <span class="math inline">\(f_1\)</span> and <span class="math inline">\(f_2\)</span>, which are absent under the construction assumption. Add one <span class="math inline">\(\varepsilon\)</span>-transition from <span class="math inline">\(f_1\)</span> to <span class="math inline">\(q_2\)</span>:</p>
+<pre class="text"><code>Q = Q1 union Q2
+initial state: q1
+final states: {f2}
+
+delta(q, a) = delta1(q, a)
+    for q in Q1 minus {f1}, a in A union {epsilon}
+
+delta(q, a) = delta2(q, a)
+    for q in Q2 minus {f2}, a in A union {epsilon}
+
+delta(f1, epsilon) = {q2}</code></pre>
+<p>A successful computation first reads a word from <span class="math inline">\(L(R_1)\)</span>. Once it reaches <span class="math inline">\(f_1\)</span>, it can move to <span class="math inline">\(q_2\)</span> without consuming input and continue with a word from <span class="math inline">\(L(R_2)\)</span>. The final state <span class="math inline">\(f_2\)</span> is reached after both parts have been read. This is exactly the language concatenation <span class="math inline">\(L(R_1)L(R_2)\)</span>.</p>
+<p><sub></sub>~{mermaid} %%| fig-cap: “The concatenation construction links the final state of the first component to the initial state of the second.” %%| fig-alt: “The start of A1 leads through its internal transitions to final state f1, then an epsilon transition leads to the start of A2, whose final state is f2.” flowchart LR q1[“A1 start q1”] f1((“A1 final f1”)) q2[“A2 start q2”] f2((“A2 final f2”)) q1 –&gt;|“A1 transitions”| f1 f1 –&gt;|“epsilon”| q2 q2 –&gt;|“A2 transitions”| f2 <sub></sub>~</p>
+<p>The lecture also leaves the direct construction for concatenation without <span class="math inline">\(\varepsilon\)</span>-moves as an exercise.</p>
+</section>
+<section id="kleene-star" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="kleene-star"><span class="header-section-number">1.4</span> Kleene star</h2>
+<p>For <span class="math inline">\(R_1^*\)</span>, add a fresh initial state <span class="math inline">\(q_0\)</span> and a fresh sole final state <span class="math inline">\(f_0\)</span>. Include one branch that accepts immediately and another that enters <span class="math inline">\(\mathcal{A}_1\)</span>. After each successful pass through <span class="math inline">\(\mathcal{A}_1\)</span>, the computation can either finish or start another pass:</p>
+<pre class="text"><code>Q = Q1 union {q0, f0}
+initial state: q0
+final states: {f0}
+
+delta(q0, epsilon) = {q1, f0}
+
+delta(q, a) = delta1(q, a)
+    for q in Q1 minus {f1}, a in A union {epsilon}
+
+delta(f1, epsilon) = {q1, f0}</code></pre>
+<p>The direct move from <span class="math inline">\(q_0\)</span> to <span class="math inline">\(f_0\)</span> accepts <span class="math inline">\(\varepsilon\)</span>, which represents zero repetitions. The move from <span class="math inline">\(q_0\)</span> to <span class="math inline">\(q_1\)</span> starts the first word from <span class="math inline">\(L(R_1)\)</span>. At <span class="math inline">\(f_1\)</span>, the automaton either returns to <span class="math inline">\(q_1\)</span> for another word or moves to <span class="math inline">\(f_0\)</span> to finish. It therefore accepts exactly zero or more concatenated words from <span class="math inline">\(L(R_1)\)</span>.</p>
+<p><sub></sub>~{mermaid} %%| fig-cap: “The Kleene-star construction accepts zero repetitions or any finite number of passes through A1.” %%| fig-alt: “A new initial state can move by epsilon directly to the new final state or into A1. The old final state can move by epsilon back to A1 or to the new final state.” flowchart LR q0((“new start q0”)) q1[“A1 start q1”] f1((“A1 final f1”)) f0((“new final f0”)) q0 –&gt;|“epsilon”| q1 q0 –&gt;|“epsilon”| f0 q1 –&gt;|“A1 transitions”| f1 f1 –&gt;|“epsilon, repeat”| q1 f1 –&gt;|“epsilon, finish”| f0 <sub></sub>~</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Restricted expressions and finite automata
+</div>
+<p>Every restricted regular expression has an equivalent NFA with <span class="math inline">\(\varepsilon\)</span>-moves. Together with the equivalence between <span class="math inline">\(\varepsilon\)</span>-NFAs and DFAs, and the automaton-to-expression construction established earlier, restricted regular expressions and finite automata describe exactly the regular languages.</p>
+</div>
+<p>This completes the structural induction: the three base cases are handled, and the constructions for union, concatenation, and Kleene star preserve the language operation. Each construction is explicit, so it produces an automaton rather than proving existence alone.</p>
+</section>
+</section>
+<section id="closure-properties-of-regular-languages" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Closure properties of regular languages</h1>
+<p>A class of languages is <strong>closed</strong> under an operation when applying that operation to languages in the class always produces another language in the same class. Closure is useful because it lets us build automata for combined requirements from automata for their parts.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Closure property of regular languages
+</div>
+<p>Regular languages are closed under the Boolean operations union, intersection, and complementation. They are also closed under concatenation and Kleene star. The constructions are effective.</p>
+</div>
+<p>The constructions for union, concatenation, and Kleene star are the <span class="math inline">\(\varepsilon\)</span>-NFA constructions above, followed when needed by conversion to a DFA. The remaining Boolean operations are complement and intersection.</p>
+<section id="complementation" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="complementation"><span class="header-section-number">2.1</span> Complementation</h2>
+<p>Let <span class="math inline">\(\mathcal{A}=(Q,A,\delta,q_0,F)\)</span> be a <strong>complete DFA</strong>, where <span class="math inline">\(\delta:Q\times A\to Q\)</span>. Completeness means that every state has a defined successor for every input symbol. Define a new automaton by retaining all components except the final-state set:</p>
+<div class="formula-box">
+<div class="formula-title">
+Complement automaton
+</div>
+<p><span class="math display">\[
+\overline{\mathcal{A}}=(Q,A,\delta,q_0,Q\setminus F).
+\]</span></p>
+</div>
+<p>Every word over <span class="math inline">\(A\)</span> has exactly one complete computation in a DFA. At the end of that computation, its state belongs either to <span class="math inline">\(F\)</span> or to <span class="math inline">\(Q\setminus F\)</span>. Thus the new automaton accepts exactly those words rejected by <span class="math inline">\(\mathcal{A}\)</span>:</p>
+<p><span class="math display">\[
+L(\overline{\mathcal{A}})
+=A^*\setminus L(\mathcal{A}).
+\]</span></p>
+<p>If an automaton is represented with missing transitions, it can first be completed by adding a sink state. Every missing transition goes to the sink, and every symbol loops from the sink to itself. For a complete DFA, simply exchanging final and non-final states is enough.</p>
+<p>Both determinism and completeness matter. For an NFA, acceptance is existential: one word may have one run ending in a final state and another ending in a non-final state. Swapping final states could then leave the same word accepted by both the original and the proposed complement. For an incomplete automaton, a word may stop at a missing transition and be rejected by the original, while also having no run that reaches a new final state. The word would then belong to neither language. A deterministic, complete automaton avoids both problems.</p>
+</section>
+<section id="intersection-by-a-product-automaton" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="intersection-by-a-product-automaton"><span class="header-section-number">2.2</span> Intersection by a product automaton</h2>
+<p>Let <span class="math inline">\(\mathcal{A}_1=(Q_1,A,\delta_1,q_1,F_1)\)</span> and <span class="math inline">\(\mathcal{A}_2=(Q_2,A,\delta_2,q_2,F_2)\)</span> be complete DFAs over the same alphabet. Their product keeps track of one state from each automaton at once:</p>
+<div class="definition-box">
+<div class="definition-title">
+Product construction for intersection
+</div>
+<p>Define <span class="math inline">\(\mathcal{A}_{\cap}=(Q_1\times Q_2,A,\delta_{\cap},(q_1,q_2),F_1\times F_2)\)</span>, where</p>
+<p><span class="math display">\[
+\delta_{\cap}((p,r),a)
+=\bigl(\delta_1(p,a),\delta_2(r,a)\bigr).
+\]</span></p>
+</div>
+<p>The state <span class="math inline">\((p,r)\)</span> records that <span class="math inline">\(\mathcal{A}_1\)</span> is in <span class="math inline">\(p\)</span> and <span class="math inline">\(\mathcal{A}_2\)</span> is in <span class="math inline">\(r\)</span> after the same input prefix. On the next symbol, both components advance on that same symbol. The product accepts only when both components end in final states, because its final set is <span class="math inline">\(F_1\times F_2\)</span>.</p>
+<p>For every word <span class="math inline">\(w\)</span>, the product computation follows the two component computations in synchrony:</p>
+<p><span class="math display">\[
+\widehat{\delta_{\cap}}((q_1,q_2),w)
+=
+\bigl(
+\widehat{\delta_1}(q_1,w),
+\widehat{\delta_2}(q_2,w)
+\bigr).
+\]</span></p>
+<p>Therefore a word is accepted by the product exactly when it is accepted by both automata:</p>
+<p><span class="math display">\[
+L(\mathcal{A}_{\cap})
+=L(\mathcal{A}_1)\cap L(\mathcal{A}_2).
+\]</span></p>
+<p><sub></sub>~{mermaid} %%| fig-cap: “A product state advances both automata on the same input symbol.” %%| fig-alt: “A pair state p and r advances on one shared input symbol to the pair of their respective successor states.” flowchart LR pair[“Current pair (p, r)”] next[“Next pair (p_next, r_next)”] pair –&gt;|“same input symbol a”| next <sub></sub>~</p>
+<p>The synchronization is essential for finite words: both components read the entire word and finish at the same time. The lecture asks whether a similar product can construct union. For intersection both components must accept; for union, one successful component is enough, so the accepting condition must reflect that difference.</p>
+</section>
+</section>
+<section id="restricted-and-general-regular-expressions" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Restricted and general regular expressions</h1>
+<p>Restricted regular expressions are syntactically included among general regular expressions. The other direction uses closure properties. Given a general expression that uses intersection or complementation, first construct automata for its subexpressions, combine them using the intersection or complement construction, and then convert the resulting finite automaton back into a restricted regular expression. This route through automata removes the extra syntax.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Restricted and general regular expressions are equally expressive
+</div>
+<p>RRE and GRE describe exactly the same class of languages.</p>
+</div>
+<p>The expressive power is unchanged by adding intersection and complementation to the syntax. This statement concerns the languages described, not whether the expressions have the same form or length. Star-free expressions remain only a syntactic class in this lecture; no closure or expressive-power result about SRE is developed here.</p>
+</section>
+<section id="decidable-questions-about-regular-languages" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Decidable questions about regular languages</h1>
+<p>The lecture formulates four questions about languages recognized by finite automata:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Problem</th>
+<th style="text-align: left;">Question</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Emptiness</td>
+<td style="text-align: left;">Is <span class="math inline">\(L(\mathcal{A})=\emptyset\)</span>?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Universality</td>
+<td style="text-align: left;">Is <span class="math inline">\(L(\mathcal{A})=A^*\)</span>?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Inclusion</td>
+<td style="text-align: left;">Is <span class="math inline">\(L(\mathcal{A}_1)\subseteq L(\mathcal{A}_2)\)</span>?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Equivalence</td>
+<td style="text-align: left;">Is <span class="math inline">\(L(\mathcal{A}_1)=L(\mathcal{A}_2)\)</span>?</td>
+</tr>
+</tbody>
+</table>
+<p>Emptiness asks whether the automaton accepts no word. If an automaton is viewed as describing the models of a formula, nonemptiness means that at least one model exists. This is the satisfiability or consistency interpretation mentioned in the lecture.</p>
+<p>Inclusion also gives a model-checking interpretation. If <span class="math inline">\(\mathcal{A}_1\)</span> describes all possible behaviors of a system and <span class="math inline">\(\mathcal{A}_2\)</span> describes behaviors satisfying a requirement, inclusion asks whether every possible system behavior satisfies that requirement. The lecturer illustrates this with a printer: every behavior after a print request should eventually include the printing of that request. The lecture uses this only as motivation and does not construct an automaton for the example.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Decidability of the four language problems
+</div>
+<p>Emptiness, universality, inclusion, and equivalence for finite automata are decidable.</p>
+</div>
+<p>The proof reduces the last three questions to emptiness. The closure constructions make each reduction effective: they let us build an automaton for the language whose emptiness is tested.</p>
+<div class="formula-box">
+<div class="formula-title">
+Reductions to emptiness
+</div>
+<p>For universality,</p>
+<p><span class="math display">\[
+L(\mathcal{A})=A^*
+\Longleftrightarrow
+A^*\setminus L(\mathcal{A})=\emptyset.
+\]</span></p>
+<p>For inclusion,</p>
+<p><span class="math display">\[
+L(\mathcal{A}_1)\subseteq L(\mathcal{A}_2)
+\Longleftrightarrow
+L(\mathcal{A}_1)\cap
+\bigl(A^*\setminus L(\mathcal{A}_2)\bigr)
+=\emptyset.
+\]</span></p>
+<p>For equivalence, use double inclusion:</p>
+<p><span class="math display">\[
+L(\mathcal{A}_1)=L(\mathcal{A}_2)
+\Longleftrightarrow
+\begin{cases}
+L(\mathcal{A}_1)\cap\bigl(A^*\setminus L(\mathcal{A}_2)\bigr)=\emptyset,\\
+L(\mathcal{A}_2)\cap\bigl(A^*\setminus L(\mathcal{A}_1)\bigr)=\emptyset.
+\end{cases}
+\]</span></p>
+</div>
+<p>Universality reduces to complement and then emptiness. Inclusion reduces to the part of <span class="math inline">\(L(\mathcal{A}_1)\)</span> that lies outside <span class="math inline">\(L(\mathcal{A}_2)\)</span>. Equality holds exactly when neither language contains a word missing from the other, so it reduces to two inclusion tests and hence to emptiness.</p>
+<p><sub></sub>~{mermaid} %%| fig-cap: “Universality, inclusion, and equivalence reduce to one or more emptiness checks.” %%| fig-alt: “Universality becomes emptiness of a complement; inclusion becomes emptiness of an intersection with a complement; equivalence becomes two inclusion checks.” flowchart LR uni[“Universality”] –&gt;|“complement”| emp[“Emptiness”] inc[“Inclusion”] –&gt;|“intersect with complement”| emp eq[“Equivalence”] –&gt;|“two inclusions”| emp <sub></sub>~</p>
+</section>
+<section id="a-short-witness-for-nonemptiness" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> A short witness for nonemptiness</h1>
+<p>To decide emptiness, it remains to show that a finite search is enough. An unrestricted search would examine <span class="math inline">\(\varepsilon\)</span>, then words of length one, then length two, and so on. If the language is empty, this process would never finish. The finite number of automaton states gives a bound on how long a shortest accepted word can be.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Short-witness property
+</div>
+<p>Let <span class="math inline">\(\mathcal{A}=(Q,A,\delta,q_0,F)\)</span> be a DFA with <span class="math inline">\(n=|Q|\)</span> states. If <span class="math inline">\(L(\mathcal{A})\neq\emptyset\)</span>, then there is a word <span class="math inline">\(w\in L(\mathcal{A})\)</span> such that</p>
+<p><span class="math display">\[
+|w|\leq n-1.
+\]</span></p>
+</div>
+<p>To prove the bound, take any accepted word <span class="math inline">\(w=a_1a_2\cdots a_m\)</span> and consider the run</p>
+<p><span class="math display">\[
+q_0,q_1,\ldots,q_m,
+\qquad
+q_i=\widehat{\delta}(q_0,a_1a_2\cdots a_i).
+\]</span></p>
+<p>If <span class="math inline">\(m\geq n\)</span>, this run visits <span class="math inline">\(m+1\geq n+1\)</span> state positions, but the automaton has only <span class="math inline">\(n\)</span> states. By the pigeonhole principle, two positions repeat: there are indices <span class="math inline">\(i&lt;j\)</span> such that <span class="math inline">\(q_i=q_j\)</span>.</p>
+<p>Write <span class="math inline">\(w=xyz\)</span>, where <span class="math inline">\(x=a_1\cdots a_i\)</span>, <span class="math inline">\(y=a_{i+1}\cdots a_j\)</span>, and <span class="math inline">\(z=a_{j+1}\cdots a_m\)</span>. The factor <span class="math inline">\(y\)</span> takes the computation from <span class="math inline">\(q_i\)</span> back to the same state <span class="math inline">\(q_j=q_i\)</span>. Removing <span class="math inline">\(y\)</span> leaves a valid accepting computation: after reading <span class="math inline">\(x\)</span>, the automaton is in <span class="math inline">\(q_i\)</span>, and reading <span class="math inline">\(z\)</span> from that same state reaches the same final state as before. Hence <span class="math inline">\(xz\)</span> is accepted and is shorter than <span class="math inline">\(w\)</span>.</p>
+<p>Whenever a state repeats, the same loop-removal argument shortens the accepted word. Eventually no state repeats. Such a run visits at most <span class="math inline">\(n\)</span> distinct states, so it has at most <span class="math inline">\(n-1\)</span> transitions and the accepted word has length at most <span class="math inline">\(n-1\)</span>.</p>
+<p>The repeated portion is a loop: since the run returns to <span class="math inline">\(q_i\)</span>, the remaining suffix <span class="math inline">\(z\)</span> can be read from <span class="math inline">\(q_i\)</span> directly. Removing the loop therefore preserves acceptance.</p>
+<p><sub></sub>~{mermaid} %%| fig-cap: “A repeated state creates a loop that can be removed without changing the accepting endpoint.” %%| fig-alt: “The run reaches state qi after prefix x, follows loop y back to qi, and then follows suffix z to a final state. Removing y leaves the same suffix z from qi.” flowchart LR q0[“q0”] –&gt;|“prefix x”| qi((“qi = qj”)) qi –&gt;|“loop y”| qi qi –&gt;|“suffix z”| qf(((“final state”))) <sub></sub>~</p>
+<p>This gives a finite emptiness procedure. For an automaton with <span class="math inline">\(n\)</span> states, inspect every word in</p>
+<p><span class="math display">\[
+A^{\leq n-1}
+=\bigcup_{k=0}^{n-1}A^k,
+\qquad
+A^0=\{\varepsilon\}.
+\]</span></p>
+<p>If one of these words is accepted, the language is nonempty. If none is accepted, the short-witness property guarantees that no longer word can be accepted either, so the language is empty. The alphabet and state set are finite, so this search terminates. The lecturer notes that this procedure proves decidability but is not necessarily the most efficient way to test emptiness.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+(() => {
+  if (!("serviceWorker" in navigator)) return;
+
+  const bar = document.createElement("div");
+  bar.id = "offline-download-status";
+  bar.style.cssText = "position:fixed;z-index:99999;left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:10px;background:#202124;color:white;font:14px system-ui,sans-serif;box-shadow:0 2px 12px #0004;display:none";
+  const attachBar = () => {
+    if (!bar.isConnected && document.body) document.body.appendChild(bar);
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachBar, { once: true });
+  } else {
+    attachBar();
+  }
+
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    const d = event.data;
+    if (!d || d.type !== "OFFLINE_PROGRESS" ||
+        ["already-complete", "up-to-date"].includes(d.status)) return;
+    attachBar();
+    bar.style.display = "block";
+
+    if (d.status === "complete") {
+      bar.textContent = "Download offline completato: " + d.done + " risorse salvate.";
+      setTimeout(() => { bar.style.display = "none"; }, 8000);
+    } else if (d.status === "updated") {
+      bar.textContent = "Aggiornamento offline completato: " + d.done + " nuove risorse salvate.";
+      setTimeout(() => { bar.style.display = "none"; }, 8000);
+    } else if (d.status === "partial-update" || d.status === "partial") {
+      bar.textContent = "Aggiornamento terminato: " + d.done +
+        " risorse elaborate. Alcuni file non sono disponibili." +
+        (d.detail ? " Dettagli: " + d.detail : "");
+    } else if (d.status === "error" || d.status === "update-error") {
+      bar.textContent = "Errore nell'aggiornamento offline: " + (d.detail || "errore sconosciuto");
+    } else {
+      bar.textContent = "Aggiornamento offline in corso: " + d.done + " risorse elaborate.";
+    }
+  });
+
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register(
+        "/uniud-ai-cybersecurity-notes/service-worker.js",
+        { scope: "/uniud-ai-cybersecurity-notes/" }
+      );
+      const askForUpdate = () => {
+        if (!navigator.onLine) return;
+        const worker = navigator.serviceWorker.controller || registration.active;
+        if (worker) worker.postMessage({ type: "CHECK_FOR_UPDATES" });
+      };
+      if (navigator.serviceWorker.controller || registration.active) askForUpdate();
+      else navigator.serviceWorker.ready.then(askForUpdate);
+    } catch (error) {
+      console.error("Offline support:", error);
+      attachBar();
+      bar.style.display = "block";
+      bar.textContent = "Errore nell'attivazione della modalità offline: " + error.message;
+    }
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rikypara04\.github\.io\/uniud-ai-cybersecurity-notes");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<script src="../../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
