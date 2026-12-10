@@ -1,0 +1,13 @@
+pyclingo version 5.8.3
+Reading from ...-reasoning-10dic26/02-genius/genius.lp
+Solving...
+Answer: 1 (Time: 0.012s)
+f(2)
+Answer: 2 (Time: 0.014s)
+f(3) ignored(1)
+SATISFIABLE
+
+Models       : 2
+Calls        : 1
+Time         : 0.016s (Solving: 0.01s 1st Model: 0.00s Unsat: 0.00s)
+CPU Time     : 0.002s
