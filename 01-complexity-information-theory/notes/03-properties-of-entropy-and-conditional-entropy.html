@@ -1125,7 +1125,7 @@ H(Y\mid X)
 <section id="uncertainty-of-the-alert-given-the-species" class="level2" data-number="5.2">
 <h2 data-number="5.2" class="anchored" data-anchor-id="uncertainty-of-the-alert-given-the-species"><span class="header-section-number">5.2</span> Uncertainty of the alert given the species</h2>
 <p>The conditional alert probabilities can be derived directly from the joint probability table shown above.</p>
-<p>For each species (x), the probability of receiving an alert after learning that the observed species is (x) is</p>
+<p>For each species <span class="math inline">\(x\)</span>, the probability of receiving an alert after learning that the observed species is <span class="math inline">\(x\)</span> is</p>
 <p><span class="math display">\[
 P(Y=1\mid X=x)
 =
@@ -1133,7 +1133,7 @@ P(Y=1\mid X=x)
 =
 \frac{p_{X,Y}(x,1)}{p_X(x)}.
 \]</span></p>
-<p>The numerator is the joint probability found in the (Y=1) row and in the column corresponding to species (x). The denominator is the marginal probability of that species, shown at the bottom of the same column.</p>
+<p>The numerator is the joint probability found in the <span class="math inline">\(Y=1\)</span> row and in the column corresponding to species <span class="math inline">\(x\)</span>. The denominator is the marginal probability of that species, shown at the bottom of the same column.</p>
 <p>For a cat,</p>
 <p><span class="math display">\[
 P(Y=1\mid X=c)
@@ -1174,7 +1174,7 @@ P(Y=1\mid X=w)
 =
 1.
 \]</span></p>
-<p>Therefore, the complete conditional distributions of (Y), written in the order ((Y=0,Y=1)), are</p>
+<p>Therefore, the complete conditional distributions of <span class="math inline">\(Y\)</span>, written in the order <span class="math inline">\((Y=0,Y=1)\)</span>, are</p>
 <p><span class="math display">\[
 p_{Y\mid X}(\cdot\mid c)
 =
@@ -1223,7 +1223,7 @@ h(1)
 =
 0.
 \]</span></p>
-<p>The conditional entropy (H(YX)) is the weighted average of these four values. Each conditional entropy must be weighted by the marginal probability of the corresponding species:</p>
+<p>The conditional entropy <span class="math inline">\(H(Y\mid X)\)</span> is the weighted average of these four values. Each conditional entropy must be weighted by the marginal probability of the corresponding species:</p>
 <p><span class="math display">\[
 \begin{aligned}
 H(Y\mid X)

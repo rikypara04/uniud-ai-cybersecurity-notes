@@ -1240,7 +1240,7 @@ D_{\mathrm{KL}}(p\Vert q).
 =
 \{b_1,b_2,\ldots,b_D\}
 \]</span></p>
-<p>be the <strong>output alphabet</strong>, also called the <strong>code alphabet</strong>. The value (D=|B|) is the number of symbols available for constructing codewords.</p>
+<p>be the <strong>output alphabet</strong>, also called the <strong>code alphabet</strong>. The value <span class="math inline">\(D=|\mathcal B|\)</span> is the number of symbols available for constructing codewords.</p>
 <p>For a binary code,</p>
 <p><span class="math display">\[
 \mathcal B=\{0,1\},
@@ -1264,7 +1264,7 @@ D=2.
 <p><span class="math display">\[
 a,\quad ab,\quad caa,\quad abcba
 \]</span></p>
-<p>are elements of (A^*).</p>
+<p>are elements of <span class="math inline">\(\mathcal A^*\)</span>.</p>
 </section>
 <section id="symbol-code-and-extension-to-complete-messages" class="level1" data-number="8">
 <h1 data-number="8"><span class="header-section-number">8</span> Symbol code and extension to complete messages</h1>
@@ -1280,7 +1280,7 @@ a,\quad ab,\quad caa,\quad abcba
 \qquad
 \varphi(c)=11.
 \]</span></p>
-<p>However, a source generally produces complete messages rather than isolated symbols. Therefore, the symbol code must be extended from (A) to (A^*).</p>
+<p>However, a source generally produces complete messages rather than isolated symbols. Therefore, the symbol code must be extended from <span class="math inline">\(\mathcal A\)</span> to <span class="math inline">\(\mathcal A^*\)</span>.</p>
 <p>Given a source message</p>
 <p><span class="math display">\[
 m=a_{i_1}a_{i_2}\cdots a_{i_n}\in\mathcal A^*,
@@ -1313,7 +1313,7 @@ m=a_{i_1}a_{i_2}\cdots a_{i_n}\in\mathcal A^*,
 =
 01011.
 \]</span></p>
-<p>The same symbol () is commonly used both for the original mapping</p>
+<p>The same symbol <span class="math inline">\(\varphi\)</span> is commonly used both for the original mapping</p>
 <p><span class="math display">\[
 \varphi:\mathcal A\to\mathcal B^*
 \]</span></p>
@@ -1362,9 +1362,9 @@ m=m'.
 \qquad
 \varphi(c)=01.
 \]</span></p>
-<p>The three codewords (0), (10), and (01) are different. Therefore, the mapping on the individual symbols is injective.</p>
+<p>The three codewords <span class="math inline">\(0\)</span>, <span class="math inline">\(10\)</span>, and <span class="math inline">\(01\)</span> are different. Therefore, the mapping on the individual symbols is injective.</p>
 <p>This does not guarantee that complete messages are uniquely decodable.</p>
-<p>Consider the source message (ca):</p>
+<p>Consider the source message <span class="math inline">\(ca\)</span>:</p>
 <p><span class="math display">\[
 \begin{aligned}
 \varphi(ca)
@@ -1376,7 +1376,7 @@ m=m'.
 010.
 \end{aligned}
 \]</span></p>
-<p>Now consider the different source message (ab):</p>
+<p>Now consider the different source message <span class="math inline">\(ab\)</span>:</p>
 <p><span class="math display">\[
 \begin{aligned}
 \varphi(ab)
@@ -1396,7 +1396,7 @@ ca\neq ab,
 <p><span class="math display">\[
 \varphi(ca)=\varphi(ab)=010.
 \]</span></p>
-<p>When the receiver observes the encoded string (010), the receiver cannot determine whether the original message was (ca) or (ab).</p>
+<p>When the receiver observes the encoded string <span class="math inline">\(010\)</span>, the receiver cannot determine whether the original message was <span class="math inline">\(ca\)</span> or <span class="math inline">\(ab\)</span>.</p>
 <p>The code is therefore <strong>not decodable</strong>.</p>
 <p>The ambiguity occurs because codeword boundaries cannot be reconstructed uniquely:</p>
 <p><span class="math display">\[
@@ -1424,7 +1424,7 @@ ca\neq ab,
 \qquad
 \varphi(c)=10.
 \]</span></p>
-<p>Every source symbol is represented by exactly two bits. This is therefore a <strong>fixed-length code</strong> with codeword length (2).</p>
+<p>Every source symbol is represented by exactly two bits. This is therefore a <strong>fixed-length code</strong> with codeword length <span class="math inline">\(2\)</span>.</p>
 <p>For example,</p>
 <p><span class="math display">\[
 \begin{aligned}
@@ -1456,7 +1456,7 @@ ca\neq ab,
 cab.
 \]</span></p>
 <p>The code is decodable because the boundaries between consecutive codewords are known: every codeword has the same length.</p>
-<p>More generally, if every codeword has length (), every valid encoded string can be divided into blocks of exactly () output symbols. Since the mapping on individual source symbols is injective, each block identifies one source symbol uniquely.</p>
+<p>More generally, if every codeword has length <span class="math inline">\(\ell\)</span>, every valid encoded string can be divided into blocks of exactly <span class="math inline">\(\ell\)</span> output symbols. Since the mapping on individual source symbols is injective, each block identifies one source symbol uniquely.</p>
 <p>Therefore, the extended mapping</p>
 <p><span class="math display">\[
 \varphi:\mathcal A^*\to\mathcal B^*
@@ -1472,7 +1472,7 @@ cab.
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>In the non-decodable code, the codewords have different lengths and the encoded string (010) can be split in two valid ways:</p>
+<p>In the non-decodable code, the codewords have different lengths and the encoded string <span class="math inline">\(010\)</span> can be split in two valid ways:</p>
 <p><span class="math display">\[
 01\mid0
 \qquad\text{or}\qquad

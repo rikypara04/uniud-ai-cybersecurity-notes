@@ -1204,20 +1204,20 @@ X_2\in0..0\rangle
 <section id="achieving-node-consistency" class="level2" data-number="11.2">
 <h2 data-number="11.2" class="anchored" data-anchor-id="achieving-node-consistency"><span class="header-section-number">11.2</span> Achieving node consistency</h2>
 <p>To achieve node consistency, each unary constraint must be incorporated into the domain of the variable on which it is defined.</p>
-<p>Let (u) be a unary constraint on variable (X), and let (D_X) be the current domain of (X). The corresponding domain-reduction rule is</p>
+<p>Let <span class="math inline">\(u\)</span> be a unary constraint on variable <span class="math inline">\(X\)</span>, and let <span class="math inline">\(D_X\)</span> be the current domain of <span class="math inline">\(X\)</span>. The corresponding domain-reduction rule is</p>
 <p><span class="math display">\[
 \langle u; X\in D_X\rangle
 \quad\longrightarrow\quad
 \langle u; X\in D_X\cap u\rangle.
 \]</span></p>
-<p>Here, the unary constraint (u) can be viewed as the set of values that it permits. Therefore,</p>
+<p>Here, the unary constraint <span class="math inline">\(u\)</span> can be viewed as the set of values that it permits. Therefore,</p>
 <p><span class="math display">\[
 D_X\cap u
 \]</span></p>
 <p>contains exactly the values that:</p>
 <ol type="1">
-<li>already belong to the current domain (D_X); and</li>
-<li>satisfy the unary constraint (u).</li>
+<li>already belong to the current domain <span class="math inline">\(D_X\)</span>; and</li>
+<li>satisfy the unary constraint <span class="math inline">\(u\)</span>.</li>
 </ol>
 <p>For example, consider</p>
 <p><span class="math display">\[
@@ -1239,7 +1239,7 @@ D_X\cap u
 =
 \{3,4,5\}.
 \]</span></p>
-<p>The values (1) and (2) are removed because they cannot satisfy the unary constraint.</p>
+<p>The values <span class="math inline">\(1\)</span> and <span class="math inline">\(2\)</span> are removed because they cannot satisfy the unary constraint.</p>
 <section id="complexity-of-achieving-node-consistency" class="level3" data-number="11.2.1">
 <h3 data-number="11.2.1" class="anchored" data-anchor-id="complexity-of-achieving-node-consistency"><span class="header-section-number">11.2.1</span> Complexity of achieving node consistency</h3>
 <p>Let</p>
@@ -1257,18 +1257,18 @@ O(cd)
 \]</span></p>
 <p>is an asymptotic upper bound on the running time. It means that, in the worst case, the amount of work grows proportionally to the product of:</p>
 <ul>
-<li>the number (c) of constraints that must be examined; and</li>
-<li>the maximum number (d) of domain values that may need to be checked for each constraint.</li>
+<li>the number <span class="math inline">\(c\)</span> of constraints that must be examined; and</li>
+<li>the maximum number <span class="math inline">\(d\)</span> of domain values that may need to be checked for each constraint.</li>
 </ul>
-<p>For one unary constraint on a variable (X), the algorithm may need to inspect every value in (D_X) to determine whether that value satisfies the constraint. Since</p>
+<p>For one unary constraint on a variable <span class="math inline">\(X\)</span>, the algorithm may need to inspect every value in <span class="math inline">\(D_X\)</span> to determine whether that value satisfies the constraint. Since</p>
 <p><span class="math display">\[
 |D_X|\leq d,
 \]</span></p>
-<p>processing one unary constraint requires at most (d) value checks. Its worst-case cost is therefore</p>
+<p>processing one unary constraint requires at most <span class="math inline">\(d\)</span> value checks. Its worst-case cost is therefore</p>
 <p><span class="math display">\[
 O(d).
 \]</span></p>
-<p>If there are at most (c) constraints to examine, and each one may require up to (d) checks, the total number of checks is bounded by</p>
+<p>If there are at most <span class="math inline">\(c\)</span> constraints to examine, and each one may require up to <span class="math inline">\(d\)</span> checks, the total number of checks is bounded by</p>
 <p><span class="math display">\[
 c\cdot d.
 \]</span></p>
@@ -1276,7 +1276,7 @@ c\cdot d.
 <p><span class="math display">\[
 \boxed{O(cd)}.
 \]</span></p>
-<p>For example, if the CSP contains (c=10) unary constraints and every domain contains at most (d=20) values, a direct implementation performs at most approximately</p>
+<p>For example, if the CSP contains <span class="math inline">\(c=10\)</span> unary constraints and every domain contains at most <span class="math inline">\(d=20\)</span> values, a direct implementation performs at most approximately</p>
 <p><span class="math display">\[
 10\cdot20=200
 \]</span></p>
@@ -1291,7 +1291,7 @@ c\cdot d.
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The expression (O(cd)) does not mean that the algorithm always performs exactly (cd) operations. It describes how the worst-case running time grows as the input becomes larger.</p>
+<p>The expression <span class="math inline">\(O(cd)\)</span> does not mean that the algorithm always performs exactly <span class="math inline">\(cd\)</span> operations. It describes how the worst-case running time grows as the input becomes larger.</p>
 <p>Constant factors and lower-order terms are omitted. For example, running times such as</p>
 <p><span class="math display">\[
 2cd,\qquad 5cd+c,\qquad cd+3d
@@ -1300,7 +1300,7 @@ c\cdot d.
 <p><span class="math display">\[
 O(cd),
 \]</span></p>
-<p>because the product (cd) determines the dominant growth when the numbers of constraints and domain values increase.</p>
+<p>because the product <span class="math inline">\(cd\)</span> determines the dominant growth when the numbers of constraints and domain values increase.</p>
 </div>
 </div>
 </section>

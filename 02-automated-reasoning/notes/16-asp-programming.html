@@ -866,27 +866,33 @@ body.quarto-dark .formula-box .formal-title { color: #a8c7e5; }
 <div class="formal-title">
 Cardinality constraint
 </div>
-<p>[ n{L_1;;L_h;; H_1;; H_k}m, ]</p>
-<p>where each (L_i) and (H_j) is an atom, and either bound may be omitted.</p>
+<p><span class="math display">\[
+n\{L_1;\ldots;L_h;\;\mathop{\mathrm{not}} H_1;\ldots;\mathop{\mathrm{not}} H_k\}m,
+\]</span></p>
+<p>where each <span class="math inline">\(L_i\)</span> and <span class="math inline">\(H_j\)</span> is an atom, and either bound may be omitted.</p>
 </div>
-<p>For a candidate set of atoms (S), the positive literals contribute when their atoms belong to (S). Default-negated literals contribute when the corresponding atoms are absent. Thus, if the constraint contains (k) default-negated literals, its value is</p>
+<p>For a candidate set of atoms <span class="math inline">\(S\)</span>, the positive literals contribute when their atoms belong to <span class="math inline">\(S\)</span>. Default-negated literals contribute when the corresponding atoms are absent. Thus, if the constraint contains <span class="math inline">\(k\)</span> default-negated literals, its value is</p>
 <div class="formula-box formal-box">
 <div class="formal-title">
 Value of a cardinality constraint in a set S
 </div>
-<p>[ (C,S)=|S{L_1,,L_h}| + k - |S{H_1,,H_k}|. ]</p>
+<p><span class="math display">\[
+\operatorname{val}(C,S)=|S\cap\{L_1,\ldots,L_h\}| + k - |S\cap\{H_1,\ldots,H_k\}|.
+\]</span></p>
 </div>
 <p>The constraint is satisfied exactly when its value lies between the lower and upper bounds:</p>
-<p>[ n(C,S)m. ]</p>
+<p><span class="math display">\[
+n\leq \operatorname{val}(C,S)\leq m.
+\]</span></p>
 <p>The same notation can be used in non-ground rules. To understand a non-ground cardinality constraint, one can consider its ground instances, which are produced during grounding.</p>
 <section id="exactly-one-value-for-each-coordinate" class="level2" data-number="3.1">
 <h2 data-number="3.1" class="anchored" data-anchor-id="exactly-one-value-for-each-coordinate"><span class="header-section-number">3.1</span> Exactly one value for each coordinate</h2>
-<p>A common modelling pattern is to assign exactly one value to each element of a finite domain. In the example, a two-dimensional coordinate ranges over (1..2), and each coordinate receives a value from (1..3):</p>
+<p>A common modelling pattern is to assign exactly one value to each element of a finite domain. In the example, a two-dimensional coordinate ranges over <span class="math inline">\(1..2\)</span>, and each coordinate receives a value from <span class="math inline">\(1..3\)</span>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode prolog code-with-copy"><code class="sourceCode prolog"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>coord(<span class="dv">1</span>..<span class="dv">2</span>)<span class="kw">.</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>value(<span class="dv">1</span>..<span class="dv">3</span>)<span class="kw">.</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="kw">{</span> assign(<span class="dt">X</span><span class="kw">,</span><span class="dt">Y</span><span class="kw">,</span><span class="dt">V</span>) <span class="fu">:</span> value(<span class="dt">V</span>) <span class="kw">}</span> <span class="dv">1</span> <span class="kw">:-</span> coord(<span class="dt">X</span>)<span class="kw">,</span> coord(<span class="dt">Y</span>)<span class="kw">.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>For every pair ((X,Y)), the cardinality bounds are both 1. The rule therefore selects exactly one atom <code>assign(X,Y,V)</code> among the possible values of <code>V</code>. In this encoding, <code>assign</code> behaves as a function from coordinates to values.</p>
+<p>For every pair <span class="math inline">\((X,Y)\)</span>, the cardinality bounds are both 1. The rule therefore selects exactly one atom <code>assign(X,Y,V)</code> among the possible values of <code>V</code>. In this encoding, <code>assign</code> behaves as a function from coordinates to values.</p>
 <p>The conditional element <code>assign(X,Y,V) : value(V)</code> can be expanded into an explicit list of alternatives for the three values. Grounding then instantiates the rule for each coordinate pair. The slide shows the resulting four ground constraints, one for each point in the 2-by-2 coordinate grid.</p>
 </section>
 <section id="rewriting-a-cardinality-constraint" class="level2" data-number="3.2">
@@ -1002,7 +1008,7 @@ Value of a cardinality constraint in a set S
 <p>The lecture now applies the syntactic constructs to combinatorial problems. In these encodings, a candidate solution is represented by atoms, cardinality constraints generate choices, and denial constraints eliminate assignments that violate the problem’s requirements.</p>
 <section id="the-n-queens-problem" class="level2" data-number="7.1">
 <h2 data-number="7.1" class="anchored" data-anchor-id="the-n-queens-problem"><span class="header-section-number">7.1</span> The N-Queens problem</h2>
-<p>The 4-Queens task is to place four queens on a 4-by-4 chessboard so that no two queens attack one another. The lecture defines <code>queen(I,J)</code> to mean that a queen is placed at cell ((I,J)), and uses <code>numero(1..n)</code> as the board-coordinate domain. The example board shown in the slides is one valid 4-Queens arrangement:</p>
+<p>The 4-Queens task is to place four queens on a 4-by-4 chessboard so that no two queens attack one another. The lecture defines <code>queen(I,J)</code> to mean that a queen is placed at cell <span class="math inline">\((I,J)\)</span>, and uses <code>numero(1..n)</code> as the board-coordinate domain. The example board shown in the slides is one valid 4-Queens arrangement:</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../assets/16-asp-programming/four-queens-example.png" class="img-fluid figure-img" alt="Four queens on a four-by-four chessboard, at row-column positions (1,3), (2,1), (3,4), and (4,2)."></p>

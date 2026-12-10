@@ -944,7 +944,7 @@ y_1\lor\cdots\lor y_m.
 y_1,\ldots,y_m
 \]</span></p>
 <p>is true, every pair of distinct variables must be prevented from being true simultaneously.</p>
-<p>For each pair of indices (i&lt;j), add the binary clause</p>
+<p>For each pair of indices <span class="math inline">\(i&lt;j\)</span>, add the binary clause</p>
 <p><span class="math display">\[
 \neg y_i\lor\neg y_j.
 \]</span></p>
@@ -958,7 +958,7 @@ y_i=y_j=1.
 \bigwedge_{1\leq i&lt;j\leq m}
 (\neg y_i\lor\neg y_j).
 \]</span></p>
-<p>The condition (i&lt;j) ensures that every unordered pair is considered exactly once. For example, the pair ((y_1,y_2)) is included, while the equivalent reversed pair ((y_2,y_1)) is not generated again.</p>
+<p>The condition <span class="math inline">\(i&lt;j\)</span> ensures that every unordered pair is considered exactly once. For example, the pair <span class="math inline">\((y_1,y_2)\)</span> is included, while the equivalent reversed pair <span class="math inline">\((y_2,y_1)\)</span> is not generated again.</p>
 <p>Together with the at-least-one clause</p>
 <p><span class="math display">\[
 y_1\lor\cdots\lor y_m,
@@ -975,14 +975,14 @@ y_1\lor\cdots\lor y_m,
 </div>
 <div class="callout-body-container callout-body">
 <p>The at-least-one condition requires one clause.</p>
-<p>For the at-most-one condition, one binary clause is generated for every pair of distinct variables. The number of unordered pairs that can be selected from (m) variables is</p>
+<p>For the at-most-one condition, one binary clause is generated for every pair of distinct variables. The number of unordered pairs that can be selected from <span class="math inline">\(m\)</span> variables is</p>
 <p><span class="math display">\[
 \binom{m}{2}
 =
 \frac{m(m-1)}{2}.
 \]</span></p>
-<p>The factor (m(m-1)) first counts the ordered choices of two different variables: there are (m) choices for the first variable and (m-1) choices for the second. Division by (2) removes the duplicated order, because the pairs ((y_i,y_j)) and ((y_j,y_i)) produce the same clause.</p>
-<p>For example, if (m=4), the six distinct pairs are</p>
+<p>The factor <span class="math inline">\(m(m-1)\)</span> first counts the ordered choices of two different variables: there are <span class="math inline">\(m\)</span> choices for the first variable and <span class="math inline">\(m-1\)</span> choices for the second. Division by <span class="math inline">\(2\)</span> removes the duplicated order, because the pairs <span class="math inline">\((y_i,y_j)\)</span> and <span class="math inline">\((y_j,y_i)\)</span> produce the same clause.</p>
+<p>For example, if <span class="math inline">\(m=4\)</span>, the six distinct pairs are</p>
 <p><span class="math display">\[
 (y_1,y_2),\quad
 (y_1,y_3),\quad
