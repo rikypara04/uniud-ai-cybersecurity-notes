@@ -446,8 +446,8 @@ Node consistency considers unary constraints only. A node-consistent CSP may sti
 To achieve node consistency, each unary constraint must be incorporated
 into the domain of the variable on which it is defined.
 
-Let \(u\) be a unary constraint on variable \(X\), and let \(D_X\) be
-the current domain of \(X\). The corresponding domain-reduction rule is
+Let $u$ be a unary constraint on variable $X$, and let $D_X$ be
+the current domain of $X$. The corresponding domain-reduction rule is
 
 $$
 \langle u; X\in D_X\rangle
@@ -455,7 +455,7 @@ $$
 \langle u; X\in D_X\cap u\rangle.
 $$
 
-Here, the unary constraint \(u\) can be viewed as the set of values that
+Here, the unary constraint $u$ can be viewed as the set of values that
 it permits. Therefore,
 
 $$
@@ -464,8 +464,8 @@ $$
 
 contains exactly the values that:
 
-1. already belong to the current domain \(D_X\); and
-2. satisfy the unary constraint \(u\).
+1. already belong to the current domain $D_X$; and
+2. satisfy the unary constraint $u$.
 
 For example, consider
 
@@ -495,7 +495,7 @@ D_X\cap u
 \{3,4,5\}.
 $$
 
-The values \(1\) and \(2\) are removed because they cannot satisfy the
+The values $1$ and $2$ are removed because they cannot satisfy the
 unary constraint.
 
 ### Complexity of achieving node consistency
@@ -523,27 +523,27 @@ $$
 is an asymptotic upper bound on the running time. It means that, in the
 worst case, the amount of work grows proportionally to the product of:
 
-- the number \(c\) of constraints that must be examined; and
-- the maximum number \(d\) of domain values that may need to be checked
+- the number $c$ of constraints that must be examined; and
+- the maximum number $d$ of domain values that may need to be checked
   for each constraint.
 
-For one unary constraint on a variable \(X\), the algorithm may need to
-inspect every value in \(D_X\) to determine whether that value satisfies
+For one unary constraint on a variable $X$, the algorithm may need to
+inspect every value in $D_X$ to determine whether that value satisfies
 the constraint. Since
 
 $$
 |D_X|\leq d,
 $$
 
-processing one unary constraint requires at most \(d\) value checks.
+processing one unary constraint requires at most $d$ value checks.
 Its worst-case cost is therefore
 
 $$
 O(d).
 $$
 
-If there are at most \(c\) constraints to examine, and each one may
-require up to \(d\) checks, the total number of checks is bounded by
+If there are at most $c$ constraints to examine, and each one may
+require up to $d$ checks, the total number of checks is bounded by
 
 $$
 c\cdot d.
@@ -555,8 +555,8 @@ $$
 \boxed{O(cd)}.
 $$
 
-For example, if the CSP contains \(c=10\) unary constraints and every
-domain contains at most \(d=20\) values, a direct implementation performs
+For example, if the CSP contains $c=10$ unary constraints and every
+domain contains at most $d=20$ values, a direct implementation performs
 at most approximately
 
 $$
@@ -566,8 +566,8 @@ $$
 constraint-value checks, ignoring constant implementation costs.
 
 ::: {.callout-note title="Meaning of big-O notation"}
-The expression \(O(cd)\) does not mean that the algorithm always performs
-exactly \(cd\) operations. It describes how the worst-case running time
+The expression $O(cd)$ does not mean that the algorithm always performs
+exactly $cd$ operations. It describes how the worst-case running time
 grows as the input becomes larger.
 
 Constant factors and lower-order terms are omitted. For example, running
@@ -583,7 +583,7 @@ $$
 O(cd),
 $$
 
-because the product \(cd\) determines the dominant growth when the
+because the product $cd$ determines the dominant growth when the
 numbers of constraints and domain values increase.
 :::
 

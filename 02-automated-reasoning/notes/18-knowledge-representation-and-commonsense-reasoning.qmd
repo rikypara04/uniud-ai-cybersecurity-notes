@@ -55,7 +55,7 @@ The earlier course topics are the foundation for this lecture: syllogistic reaso
 ::: {.formal-box .definition-box}
 <div class="formal-title">Monotonic consequence</div>
 
-A consequence relation is monotonic if adding premises never removes an earlier consequence. If \(\Gamma \models \varphi\), then for every extension \(\Delta\), \(\Gamma\cup\Delta \models \varphi\).
+A consequence relation is monotonic if adding premises never removes an earlier consequence. If $\Gamma \models \varphi$, then for every extension $\Delta$, $\Gamma\cup\Delta \models \varphi$.
 :::
 
 In monotonic reasoning, new information can add conclusions but cannot invalidate what was already entailed. Commonsense reasoning behaves differently: a likely conclusion may depend on the absence of contrary information. Discovering an exception can force us to retract that conclusion. Such reasoning is nonmonotonic.
@@ -81,7 +81,7 @@ The deck uses this as an intuition pump rather than a fully specified formal pro
 
 ## Birds, penguins, and Tweety
 
-A typical default is “birds normally fly.” A logical system that treats this as an exception-free universal law would infer that every bird flies. Commonsense knowledge instead leaves room for abnormal birds. The lecture writes the rules using \(ab(X)\) for abnormality:
+A typical default is “birds normally fly.” A logical system that treats this as an exception-free universal law would infer that every bird flies. Commonsense knowledge instead leaves room for abnormal birds. The lecture writes the rules using $ab(X)$ for abnormality:
 
 $$
 \forall X\; (bird(X)\land \neg ab(X)\rightarrow flies(X)).
@@ -99,11 +99,11 @@ $$
 \end{aligned}
 $$
 
-Here <code>put_roof_cage(X)</code> means that the cage for \(X\) should have a roof. If only <code>bird(tweety)</code> is known, the closed-world assumption (CWA) treats the unproved abnormality condition as absent, so the default yields <code>flies(tweety)</code> and then <code>put_roof_cage(tweety)</code>. Adding <code>songbird(tweety)</code> does not defeat the conclusion: a songbird is a bird, and no rule makes Tweety abnormal.
+Here <code>put_roof_cage(X)</code> means that the cage for $X$ should have a roof. If only <code>bird(tweety)</code> is known, the closed-world assumption (CWA) treats the unproved abnormality condition as absent, so the default yields <code>flies(tweety)</code> and then <code>put_roof_cage(tweety)</code>. Adding <code>songbird(tweety)</code> does not defeat the conclusion: a songbird is a bird, and no rule makes Tweety abnormal.
 
 The lecture repeats the reasoning with <code>pingu</code>. From <code>bird(pingu)</code>, the default supports flying and a roofed cage. Adding <code>penguin(pingu)</code> also derives <code>ab(pingu)</code>. The default no longer supports <code>flies(pingu)</code>, so the roof conclusion is withdrawn. This change is the key distinction: the conclusion was a default, not an irrevocable theorem of classical logic.
 
-The first-order display uses \(\neg ab(X)\) together with the closed-world assumption. The ASP rendering uses <code>not ab(X)</code>, which is default negation in a rule body. It is not the same notation as explicit classical negation.
+The first-order display uses $\neg ab(X)$ together with the closed-world assumption. The ASP rendering uses <code>not ab(X)</code>, which is default negation in a rule body. It is not the same notation as explicit classical negation.
 
 ~~~prolog
 flies(X) :- bird(X), not ab(X).
@@ -190,7 +190,7 @@ middle(3).
 first(1).
 ~~~
 
-The indicator rules test whether the corresponding relation appears in the assignment. Requiring <code>hints</code> means every clue must be satisfied. For instance, <code>lefttoright(C1,C2)</code> is directional: house \(C2\) is exactly one position to the right of \(C1\). By contrast, <code>next</code> is symmetric, so the fox or horse can be in either neighbouring house.
+The indicator rules test whether the corresponding relation appears in the assignment. Requiring <code>hints</code> means every clue must be satisfied. For instance, <code>lefttoright(C1,C2)</code> is directional: house $C2$ is exactly one position to the right of $C1$. By contrast, <code>next</code> is symmetric, so the fox or horse can be in either neighbouring house.
 
 The one-to-one assignments are encoded with paired cardinality constraints. For example, each house gets one nationality and each nationality is assigned to one house:
 
@@ -249,7 +249,7 @@ This deduction uses the statements' truth values directly; it does not require g
 
 The King tells the anthropologist that the Sorcerer has an apprentice, and that meeting the apprentice is a condition for meeting the Sorcerer. The apprentice is at home—the third house on Palm Grove—entertaining two guests. The anthropologist is asked to identify which of the three people is the apprentice. The first says “I am,” in answer to “Which of you is the Sorcerer's Apprentice?” The second says, “I am the Sorcerer's Apprentice.” The third is silent until asked, then says: “At most, only one of the three of us ever tells the truth.” The question is whether the apprentice can be identified.
 
-Let \(A\) and \(B\) indicate whether the first and second claims are true. Let \(C\) indicate whether the third person's statement is true. The third statement says \(A+B+C\le 1\). Since the apprentice is exactly one of the three, \(A+B\) cannot be 2. If \(A+B=0\), the third statement is true and \(C=1\), so exactly the third person is the apprentice. If \(A+B=1\), then \(C=1\) would make two statements true, contradicting the third statement; but \(C=0\) would make the statement false even though only one person tells the truth. That is also inconsistent. Therefore the apprentice is the third person.
+Let $A$ and $B$ indicate whether the first and second claims are true. Let $C$ indicate whether the third person's statement is true. The third statement says $A+B+C\le 1$. Since the apprentice is exactly one of the three, $A+B$ cannot be 2. If $A+B=0$, the third statement is true and $C=1$, so exactly the third person is the apprentice. If $A+B=1$, then $C=1$ would make two statements true, contradicting the third statement; but $C=0$ would make the statement false even though only one person tells the truth. That is also inconsistent. Therefore the apprentice is the third person.
 
 This is the deduction invited by the slide's question. It depends on interpreting “I am” as a claim to be the apprentice, as the conversation requires.
 

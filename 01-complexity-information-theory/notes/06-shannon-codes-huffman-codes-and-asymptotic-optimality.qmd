@@ -477,8 +477,8 @@ flowchart LR
     class R,N1,N10,N100,N1000 internal;
 ```
 
-The path labelled \(0\) immediately reaches the codeword for \(a\). The
-path labelled \(10000\) reaches the codeword for \(b\). Neither codeword
+The path labelled $0$ immediately reaches the codeword for $a$. The
+path labelled $10000$ reaches the codeword for $b$. Neither codeword
 is a prefix of the other, so the code is prefix-free.
 
 The expected length is

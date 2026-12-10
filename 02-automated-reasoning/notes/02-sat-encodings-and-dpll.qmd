@@ -167,7 +167,7 @@ $$
 is true, every pair of distinct variables must be prevented from being
 true simultaneously.
 
-For each pair of indices \(i<j\), add the binary clause
+For each pair of indices $i<j$, add the binary clause
 
 $$
 \neg y_i\lor\neg y_j.
@@ -189,9 +189,9 @@ $$
 (\neg y_i\lor\neg y_j).
 $$
 
-The condition \(i<j\) ensures that every unordered pair is considered
-exactly once. For example, the pair \((y_1,y_2)\) is included, while the
-equivalent reversed pair \((y_2,y_1)\) is not generated again.
+The condition $i<j$ ensures that every unordered pair is considered
+exactly once. For example, the pair $(y_1,y_2)$ is included, while the
+equivalent reversed pair $(y_2,y_1)$ is not generated again.
 
 Together with the at-least-one clause
 
@@ -206,7 +206,7 @@ The at-least-one condition requires one clause.
 
 For the at-most-one condition, one binary clause is generated for every
 pair of distinct variables. The number of unordered pairs that can be
-selected from \(m\) variables is
+selected from $m$ variables is
 
 $$
 \binom{m}{2}
@@ -214,13 +214,13 @@ $$
 \frac{m(m-1)}{2}.
 $$
 
-The factor \(m(m-1)\) first counts the ordered choices of two different
-variables: there are \(m\) choices for the first variable and \(m-1\)
-choices for the second. Division by \(2\) removes the duplicated order,
-because the pairs \((y_i,y_j)\) and \((y_j,y_i)\) produce the same
+The factor $m(m-1)$ first counts the ordered choices of two different
+variables: there are $m$ choices for the first variable and $m-1$
+choices for the second. Division by $2$ removes the duplicated order,
+because the pairs $(y_i,y_j)$ and $(y_j,y_i)$ produce the same
 clause.
 
-For example, if \(m=4\), the six distinct pairs are
+For example, if $m=4$, the six distinct pairs are
 
 $$
 (y_1,y_2),\quad

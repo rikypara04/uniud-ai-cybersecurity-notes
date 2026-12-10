@@ -571,7 +571,7 @@ $$
 $$
 
 be the **output alphabet**, also called the **code alphabet**. The value
-\(D=|\mathcal B|\) is the number of symbols available for constructing
+$D=|\mathcal B|$ is the number of symbols available for constructing
 codewords.
 
 For a binary code,
@@ -609,7 +609,7 @@ $$
 a,\quad ab,\quad caa,\quad abcba
 $$
 
-are elements of \(\mathcal A^*\).
+are elements of $\mathcal A^*$.
 
 # Symbol code and extension to complete messages
 
@@ -632,7 +632,7 @@ $$
 
 However, a source generally produces complete messages rather than
 isolated symbols. Therefore, the symbol code must be extended from
-\(\mathcal A\) to \(\mathcal A^*\).
+$\mathcal A$ to $\mathcal A^*$.
 
 Given a source message
 
@@ -677,7 +677,7 @@ $$
 01011.
 $$
 
-The same symbol \(\varphi\) is commonly used both for the original
+The same symbol $\varphi$ is commonly used both for the original
 mapping
 
 $$
@@ -750,12 +750,12 @@ $$
 \varphi(c)=01.
 $$
 
-The three codewords \(0\), \(10\), and \(01\) are different. Therefore,
+The three codewords $0$, $10$, and $01$ are different. Therefore,
 the mapping on the individual symbols is injective.
 
 This does not guarantee that complete messages are uniquely decodable.
 
-Consider the source message \(ca\):
+Consider the source message $ca$:
 
 $$
 \begin{aligned}
@@ -769,7 +769,7 @@ $$
 \end{aligned}
 $$
 
-Now consider the different source message \(ab\):
+Now consider the different source message $ab$:
 
 $$
 \begin{aligned}
@@ -795,8 +795,8 @@ $$
 \varphi(ca)=\varphi(ab)=010.
 $$
 
-When the receiver observes the encoded string \(010\), the receiver
-cannot determine whether the original message was \(ca\) or \(ab\).
+When the receiver observes the encoded string $010$, the receiver
+cannot determine whether the original message was $ca$ or $ab$.
 
 The code is therefore **not decodable**.
 
@@ -834,7 +834,7 @@ $$
 $$
 
 Every source symbol is represented by exactly two bits. This is therefore
-a **fixed-length code** with codeword length \(2\).
+a **fixed-length code** with codeword length $2$.
 
 For example,
 
@@ -878,8 +878,8 @@ $$
 The code is decodable because the boundaries between consecutive
 codewords are known: every codeword has the same length.
 
-More generally, if every codeword has length \(\ell\), every valid
-encoded string can be divided into blocks of exactly \(\ell\) output
+More generally, if every codeword has length $\ell$, every valid
+encoded string can be divided into blocks of exactly $\ell$ output
 symbols. Since the mapping on individual source symbols is injective,
 each block identifies one source symbol uniquely.
 
@@ -893,7 +893,7 @@ is injective for this fixed-length code.
 
 ::: {.callout-note title="Why the two examples differ"}
 In the non-decodable code, the codewords have different lengths and the
-encoded string \(010\) can be split in two valid ways:
+encoded string $010$ can be split in two valid ways:
 
 $$
 01\mid0

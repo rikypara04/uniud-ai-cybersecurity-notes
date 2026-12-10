@@ -84,34 +84,34 @@ Cardinality constraints express how many literals from a collection must hold. T
 ::: {.formal-box .definition-box}
 <div class="formal-title">Cardinality constraint</div>
 
-\[
+$$
  n\{L_1;\ldots;L_h;\;\mathop{\mathrm{not}} H_1;\ldots;\mathop{\mathrm{not}} H_k\}m,
-\]
+$$
 
-where each \(L_i\) and \(H_j\) is an atom, and either bound may be omitted.
+where each $L_i$ and $H_j$ is an atom, and either bound may be omitted.
 :::
 
 
-For a candidate set of atoms \(S\), the positive literals contribute when their atoms belong to \(S\). Default-negated literals contribute when the corresponding atoms are absent. Thus, if the constraint contains \(k\) default-negated literals, its value is
+For a candidate set of atoms $S$, the positive literals contribute when their atoms belong to $S$. Default-negated literals contribute when the corresponding atoms are absent. Thus, if the constraint contains $k$ default-negated literals, its value is
 
 ::: {.formula-box .formal-box}
 <div class="formal-title">Value of a cardinality constraint in a set S</div>
-\[
+$$
 \operatorname{val}(C,S)=|S\cap\{L_1,\ldots,L_h\}| + k - |S\cap\{H_1,\ldots,H_k\}|.
-\]
+$$
 :::
 
 The constraint is satisfied exactly when its value lies between the lower and upper bounds:
 
-\[
+$$
 n\leq \operatorname{val}(C,S)\leq m.
-\]
+$$
 
 The same notation can be used in non-ground rules. To understand a non-ground cardinality constraint, one can consider its ground instances, which are produced during grounding.
 
 ## Exactly one value for each coordinate
 
-A common modelling pattern is to assign exactly one value to each element of a finite domain. In the example, a two-dimensional coordinate ranges over \(1..2\), and each coordinate receives a value from \(1..3\):
+A common modelling pattern is to assign exactly one value to each element of a finite domain. In the example, a two-dimensional coordinate ranges over $1..2$, and each coordinate receives a value from $1..3$:
 
 ```prolog
 coord(1..2).
@@ -120,7 +120,7 @@ value(1..3).
 1 { assign(X,Y,V) : value(V) } 1 :- coord(X), coord(Y).
 ```
 
-For every pair \((X,Y)\), the cardinality bounds are both 1. The rule therefore selects exactly one atom `assign(X,Y,V)` among the possible values of `V`. In this encoding, `assign` behaves as a function from coordinates to values.
+For every pair $(X,Y)$, the cardinality bounds are both 1. The rule therefore selects exactly one atom `assign(X,Y,V)` among the possible values of `V`. In this encoding, `assign` behaves as a function from coordinates to values.
 
 The conditional element `assign(X,Y,V) : value(V)` can be expanded into an explicit list of alternatives for the three values. Grounding then instantiates the rule for each coordinate pair. The slide shows the resulting four ground constraints, one for each point in the 2-by-2 coordinate grid.
 
@@ -237,7 +237,7 @@ The lecture now applies the syntactic constructs to combinatorial problems. In t
 
 ## The N-Queens problem
 
-The 4-Queens task is to place four queens on a 4-by-4 chessboard so that no two queens attack one another. The lecture defines `queen(I,J)` to mean that a queen is placed at cell \((I,J)\), and uses `numero(1..n)` as the board-coordinate domain. The example board shown in the slides is one valid 4-Queens arrangement:
+The 4-Queens task is to place four queens on a 4-by-4 chessboard so that no two queens attack one another. The lecture defines `queen(I,J)` to mean that a queen is placed at cell $(I,J)$, and uses `numero(1..n)` as the board-coordinate domain. The example board shown in the slides is one valid 4-Queens arrangement:
 
 ![The 4-Queens arrangement shown in the lecture.](../assets/16-asp-programming/four-queens-example.png){fig-alt="Four queens on a four-by-four chessboard, at row-column positions (1,3), (2,1), (3,4), and (4,2)."}
 

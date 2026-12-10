@@ -437,8 +437,8 @@ The two formulas express the same idea:
 The conditional alert probabilities can be derived directly from the
 joint probability table shown above.
 
-For each species \(x\), the probability of receiving an alert after
-learning that the observed species is \(x\) is
+For each species $x$, the probability of receiving an alert after
+learning that the observed species is $x$ is
 
 $$
 P(Y=1\mid X=x)
@@ -448,8 +448,8 @@ P(Y=1\mid X=x)
 \frac{p_{X,Y}(x,1)}{p_X(x)}.
 $$
 
-The numerator is the joint probability found in the \(Y=1\) row and in
-the column corresponding to species \(x\). The denominator is the
+The numerator is the joint probability found in the $Y=1$ row and in
+the column corresponding to species $x$. The denominator is the
 marginal probability of that species, shown at the bottom of the same
 column.
 
@@ -501,8 +501,8 @@ P(Y=1\mid X=w)
 1.
 $$
 
-Therefore, the complete conditional distributions of \(Y\), written in
-the order \((Y=0,Y=1)\), are
+Therefore, the complete conditional distributions of $Y$, written in
+the order $(Y=0,Y=1)$, are
 
 $$
 p_{Y\mid X}(\cdot\mid c)
@@ -563,7 +563,7 @@ h(1)
 0.
 $$
 
-The conditional entropy \(H(Y\mid X)\) is the weighted average of these
+The conditional entropy $H(Y\mid X)$ is the weighted average of these
 four values. Each conditional entropy must be weighted by the marginal
 probability of the corresponding species:
 

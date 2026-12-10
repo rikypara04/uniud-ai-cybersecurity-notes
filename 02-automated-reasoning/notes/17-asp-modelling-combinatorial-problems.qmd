@@ -53,21 +53,21 @@ The examples progress from compact assignment problems to scheduling, bioinforma
 
 ## Magic squares
 
-An \(n\times n\) magic square contains every integer from \(1\) through \(n^2\) exactly once. The sum in every row, column, and main diagonal must be equal. The total of the numbers is
+An $n\times n$ magic square contains every integer from $1$ through $n^2$ exactly once. The sum in every row, column, and main diagonal must be equal. The total of the numbers is
 
 $$
 1+2+\cdots+n^2=\frac{n^2(n^2+1)}{2}.
 $$
 
-Since there are \(n\) rows with a common sum, the target for each row, column, and diagonal is
+Since there are $n$ rows with a common sum, the target for each row, column, and diagonal is
 
 $$
 \operatorname{magicval}=\frac{n(n^2+1)}{2}.
 $$
 
-For \(n=3\), this target is \(15\).
+For $n=3$, this target is $15$.
 
-The ASP model uses <code>lato</code> for indices \(1,\ldots,n\), <code>valore</code> for the numbers, and <code>magic(X,Y,V)</code> to mean that cell \((X,Y)\) contains \(V\).
+The ASP model uses <code>lato</code> for indices $1,\ldots,n$, <code>valore</code> for the numbers, and <code>magic(X,Y,V)</code> to mean that cell $(X,Y)$ contains $V$.
 
 ~~~prolog
 lato(1..n).
@@ -91,24 +91,24 @@ sum_diag(2,S) :- S = #sum{V : magic(L,n-L+1,V), lato(L)}.
 :- diag(D), sum_diag(D,V), magicval(T), V != T.
 ~~~
 
-The first cardinality rule is instantiated for every cell. Its lower and upper bounds are both \(1\), so exactly one <code>magic(X,Y,V)</code> is selected for each pair \((X,Y)\). The second rule is instantiated for each value \(V\), and requires that value to occur in exactly one cell. Together, they express a bijection between the \(n^2\) cells and the \(n^2\) values.
+The first cardinality rule is instantiated for every cell. Its lower and upper bounds are both $1$, so exactly one <code>magic(X,Y,V)</code> is selected for each pair $(X,Y)$. The second rule is instantiated for each value $V$, and requires that value to occur in exactly one cell. Together, they express a bijection between the $n^2$ cells and the $n^2$ values.
 
-The aggregate rules calculate one sum per column, one per row, and the two diagonal sums. For the second diagonal, \(n-L+1\) traverses the opposite direction. Each integrity constraint rejects a candidate as soon as one computed sum differs from the target.
+The aggregate rules calculate one sum per column, one per row, and the two diagonal sums. For the second diagonal, $n-L+1$ traverses the opposite direction. Each integrity constraint rejects a candidate as soon as one computed sum differs from the target.
 
 ## Sudoku
 
-A Sudoku is another finite assignment problem. Each cell of a \(9\times9\) grid receives a value from \(1\) to \(9\), subject to four requirements:
+A Sudoku is another finite assignment problem. Each cell of a $9\times9$ grid receives a value from $1$ to $9$, subject to four requirements:
 
 - every cell has exactly one value;
 - each value occurs once in each row;
 - each value occurs once in each column;
-- each value occurs once in each \(3\times3\) subsquare.
+- each value occurs once in each $3\times3$ subsquare.
 
-The puzzle supplied in the lecture is shown below. Coordinates are written as \((\text{row},\text{column})\). Its clue facts include <code>x(1,3,6)</code>, <code>x(1,8,9)</code>, <code>x(2,4,5)</code>, <code>x(2,6,1)</code>, and <code>x(2,7,7)</code>; the other givens appear in the grid.
+The puzzle supplied in the lecture is shown below. Coordinates are written as $(\text{row},\text{column})$. Its clue facts include <code>x(1,3,6)</code>, <code>x(1,8,9)</code>, <code>x(2,4,5)</code>, <code>x(2,6,1)</code>, and <code>x(2,7,7)</code>; the other givens appear in the grid.
 
 ![The lecture's initial 9-by-9 Sudoku puzzle, with row and column coordinates.](../assets/17-asp-modelling-combinatorial-problems/sudoku-puzzle.png){fig-alt="A 9 by 9 Sudoku grid with the original lecture's givens."}
 
-The predicate <code>x(X,Y,N)</code> means that row \(X\), column \(Y\) contains digit \(N\). Clue facts fix selected atoms. The remaining rules generate values for the empty cells while enforcing the four requirements.
+The predicate <code>x(X,Y,N)</code> means that row $X$, column $Y$ contains digit $N$. Clue facts fix selected atoms. The remaining rules generate values for the empty cells while enforcing the four requirements.
 
 ~~~prolog
 coord(1..9).
@@ -132,15 +132,15 @@ square(I,X,Y) :-
 1 { x(X,Y,N) : square(I,X,Y) } 1 :- val(N), coord(I).
 ~~~
 
-For the subsquare rule, <code>square(I,X,Y)</code> groups each coordinate into one of nine \(3\times3\) boxes. The arithmetic uses integer division: as \(X\) and \(Y\) range from 1 to 9, each quotient \((X-1)/3\) or \((Y-1)/3\) is 0, 1, or 2. Thus each cell belongs to exactly one box. The formula numbers those boxes; the particular numbering is only an internal label.
+For the subsquare rule, <code>square(I,X,Y)</code> groups each coordinate into one of nine $3\times3$ boxes. The arithmetic uses integer division: as $X$ and $Y$ range from 1 to 9, each quotient $(X-1)/3$ or $(Y-1)/3$ is 0, 1, or 2. Thus each cell belongs to exactly one box. The formula numbers those boxes; the particular numbering is only an internal label.
 
 The clue facts and the four families of constraints play different roles. A clue fixes one cell, while the rules restrict all cells. If the clues conflict with any Sudoku requirement, no answer set satisfies the program.
 
 # Hamming codes
 
-A codeword of length \(n\) is a tuple with one symbol at each of \(n\) positions. The lecture begins with \(k\) binary codewords but notes that the alphabet can be enlarged. Its model uses <code>word</code>, <code>position</code>, and <code>val</code> for the indices and symbols, and <code>tupla(I,J,V)</code> to mean that codeword \(I\) has value \(V\) at position \(J\).
+A codeword of length $n$ is a tuple with one symbol at each of $n$ positions. The lecture begins with $k$ binary codewords but notes that the alphabet can be enlarged. Its model uses <code>word</code>, <code>position</code>, and <code>val</code> for the indices and symbols, and <code>tupla(I,J,V)</code> to mean that codeword $I$ has value $V$ at position $J$.
 
-The Hamming distance between two equal-length words is the number of positions at which their symbols differ. A code with minimum distance at least \(d\) requires every distinct pair of codewords to differ in at least \(d\) positions.
+The Hamming distance between two equal-length words is the number of positions at which their symbols differ. A code with minimum distance at least $d$ requires every distinct pair of codewords to differ in at least $d$ positions.
 
 ~~~prolog
 word(1..k).
@@ -167,7 +167,7 @@ badcode :-
 :- badcode.
 ~~~
 
-The cardinality rule assigns exactly one symbol to each position of each word. The aggregate counts a position \(J\) only when the two words have different values there. The condition \(I_1<I_2\) considers each unordered pair once. If any distance is below the requested bound, <code>badcode</code> is derived and the final integrity constraint rejects the candidate.
+The cardinality rule assigns exactly one symbol to each position of each word. The aggregate counts a position $J$ only when the two words have different values there. The condition $I_1<I_2$ considers each unordered pair once. If any distance is below the requested bound, <code>badcode</code> is derived and the final integrity constraint rejects the candidate.
 
 ## Symmetry breaking and display
 
@@ -198,7 +198,7 @@ ordered(I1,I2,J) :-
 
 At a pair's first differing position, the lower-indexed word must have the smaller symbol. If their symbols are equal at one position, the rule continues to the next position. Ordering removes models that differ only by a permutation of the word labels; it does not impose a new coding requirement on the set.
 
-The output section fixes a display width of ten symbols. It introduces <code>x</code> as a padding value for positions \(n+1,\ldots,10\), and uses <code>#show mostra/10</code> to display ten-place tuples. When \(n<10\), these additional symbols are placeholders rather than code symbols. If \(n>10\), the fixed display predicate shows only the first ten positions; the width affects presentation, not the underlying code.
+The output section fixes a display width of ten symbols. It introduces <code>x</code> as a padding value for positions $n+1,\ldots,10$, and uses <code>#show mostra/10</code> to display ten-place tuples. When $n<10$, these additional symbols are placeholders rather than code symbols. If $n>10$, the fixed display predicate shows only the first ten positions; the width affects presentation, not the underlying code.
 
 ~~~prolog
 % Complete with placeholder values if n < 10
@@ -220,7 +220,7 @@ A general class timetable assigns courses to daily time slots and rooms. Hard co
 
 ## Teams, calendar, and match slots
 
-There are eight teams, <code>a</code> through <code>h</code>, seven days in each week, \(s\) weeks, and three daily kick-off times: 17:00, 19:00, and 21:00. A match is represented by <code>gioca(X,Y,G,S,O)</code>: teams \(X,Y\), day \(G\), week \(S\), and time \(O\). Teams are stored in canonical order so that each unordered pair has only one representation.
+There are eight teams, <code>a</code> through <code>h</code>, seven days in each week, $s$ weeks, and three daily kick-off times: 17:00, 19:00, and 21:00. A match is represented by <code>gioca(X,Y,G,S,O)</code>: teams $X,Y$, day $G$, week $S$, and time $O$. Teams are stored in canonical order so that each unordered pair has only one representation.
 
 ~~~prolog
 squadra(a;b;c;d;e;f;g;h).
@@ -233,7 +233,7 @@ slot(G,S,O) :- giorno(G), settimana(S), orario(O).
 squadreord(X,Y) :- squadra(X), squadra(Y), X < Y.
 ~~~
 
-Eight teams produce \(\binom{8}{2}=28\) distinct pairings. Each pair must play exactly once, and each slot can contain at most one match:
+Eight teams produce $\binom{8}{2}=28$ distinct pairings. Each pair must play exactly once, and each slot can contain at most one match:
 
 ~~~prolog
 testaserie(a;b;c;d).
@@ -247,7 +247,7 @@ testeserie(A,B) :- testaserie(A), testeserie(B), A < B.
 0 { gioca(X,Y,G,S,O) : squadreord(X,Y) } 1 :- slot(G,S,O).
 ~~~
 
-The teams \(a,b,c,d\) are the “best teams” in the lecture's example; <code>testeserie(A,B)</code> enumerates their six pairings.
+The teams $a,b,c,d$ are the “best teams” in the lecture's example; <code>testeserie(A,B)</code> enumerates their six pairings.
 
 ## Rest days and calendar rollover
 
@@ -302,13 +302,13 @@ The remaining hard constraints encode the tournament's practical requirements:
 |---|---|
 | No match Tuesday or Wednesday at 21:00 | Those slots are reserved for Champions League broadcasts. |
 | No match Saturday or Sunday at 21:00 | Those slots are reserved for Serie A broadcasts. |
-| Best teams do not meet in the first week | All <code>testeserie</code> pairings are excluded when \(S=1\). |
+| Best teams do not meet in the first week | All <code>testeserie</code> pairings are excluded when $S=1$. |
 | At most one best-team match per day | Two different top-team pairings cannot occupy the same day's slots. |
 | Each weekday in each week has a match | Days 1 through 5 must have at least one occupied slot. |
 | Team <code>a</code> is unavailable Saturday; team <code>b</code> Monday | Both possible positions in the canonical pair are constrained. |
-| First and last calendar days have at least two matches | At most one of the three slots may be empty on day 1 of week 1 and day 7 of week \(s\). |
+| First and last calendar days have at least two matches | At most one of the three slots may be empty on day 1 of week 1 and day 7 of week $s$. |
 
-The slide motivates the unavailability of team \(a\) with players who play basketball and gives a light-hearted parenthetical explanation for team \(b\)'s Monday restriction. The encoding itself makes the intended unavailable days precise.
+The slide motivates the unavailability of team $a$ with players who play basketball and gives a light-hearted parenthetical explanation for team $b$'s Monday restriction. The encoding itself makes the intended unavailable days precise.
 
 For example, the television restrictions and the requirement that every weekday has at least one match have this form:
 
@@ -379,9 +379,9 @@ contagiornisingoli(N) :- N = #count{G,S : giorno_singolo(G,S)}.
 #minimize {N : contagiornisingoli(N)}.
 ~~~
 
-The aggregate counts pairs \((G,S)\) with one match. The minimize statement asks the solver for a valid schedule with the smallest such count. It does not replace the hard constraints.
+The aggregate counts pairs $(G,S)$ with one match. The minimize statement asks the solver for a valid schedule with the smallest such count. It does not replace the hard constraints.
 
-On the first and last day, the slide forbids any pair of empty slots. Since there are three possible times, this leaves at least two occupied slots. The output predicate converts a day/week pair into a linear day number \(A=G+7(S-1)\) and records the two teams in each time slot. Empty slots are displayed as <code>nil,nil</code>:
+On the first and last day, the slide forbids any pair of empty slots. Since there are three possible times, this leaves at least two occupied slots. The output predicate converts a day/week pair into a linear day number $A=G+7(S-1)$ and records the two teams in each time slot. Empty slots are displayed as <code>nil,nil</code>:
 
 ~~~prolog
 day(A,X1,X2,X3,X4,X5,X6) :-
@@ -401,11 +401,11 @@ completamento(nil,nil,G,S,O) :-
 
 Haplotype inference is presented as an application of parsimony: explain every observed genotype using as few distinct haplotypes as possible.
 
-A haplotype is a binary sequence \(h\in\{0,1\}^n\). A genotype is a sequence \(g\in\{0,1,2\}^n\). In this lecture's encoding, genotype values 0 and 1 are homozygous: both haplotypes must carry that value at the site. Value 2 is heterozygous: one haplotype carries 0 and the other carries 1. The ASP rules make this convention explicit; in particular, genotype value 1 means the pair \((1,1)\), not a mixed pair.
+A haplotype is a binary sequence $h\in\{0,1\}^n$. A genotype is a sequence $g\in\{0,1,2\}^n$. In this lecture's encoding, genotype values 0 and 1 are homozygous: both haplotypes must carry that value at the site. Value 2 is heterozygous: one haplotype carries 0 and the other carries 1. The ASP rules make this convention explicit; in particular, genotype value 1 means the pair $(1,1)$, not a mixed pair.
 
 ![The lecture's examples of genotype rows explained by pairs of haplotype rows.](../assets/17-asp-modelling-combinatorial-problems/haplotype-examples.png){fig-alt="Two genotype sequences are each explained by a pair of binary haplotype sequences."}
 
-More formally, a pair \(h_1,h_2\) explains \(g\) when the sequences have equal length and, at every position \(j\),
+More formally, a pair $h_1,h_2$ explains $g$ when the sequences have equal length and, at every position $j$,
 
 $$
 g[j]\in\{0,1\}\Longrightarrow h_1[j]=h_2[j]=g[j],
@@ -413,15 +413,15 @@ g[j]\in\{0,1\}\Longrightarrow h_1[j]=h_2[j]=g[j],
 g[j]=2\Longrightarrow h_1[j]\ne h_2[j].
 $$
 
-For example, haplotypes \(011\) and \(110\) explain genotype \(212\): the first and third sites have opposite bits, while the middle site has two 1s. Similarly, \(101\) and \(111\) explain \(121\).
+For example, haplotypes $011$ and $110$ explain genotype $212$: the first and third sites have opposite bits, while the middle site has two 1s. Similarly, $101$ and $111$ explain $121$.
 
-A set \(H\) explains a set of genotypes \(G\) when every genotype in \(G\) has some explaining pair from \(H\). Given \(G\) and a bound \(k\), the decision problem asks whether there is an explaining set with exactly \(k\) distinct haplotypes. The optimization version seeks a smallest such set. The lecture identifies the decision problem as NP-complete.
+A set $H$ explains a set of genotypes $G$ when every genotype in $G$ has some explaining pair from $H$. Given $G$ and a bound $k$, the decision problem asks whether there is an explaining set with exactly $k$ distinct haplotypes. The optimization version seeks a smallest such set. The lecture identifies the decision problem as NP-complete.
 
 ## Pairing each genotype with candidate haplotypes
 
-With \(m\) input genotypes, the model creates \(2m\) candidate haplotypes. The \(i\)-th genotype is paired with indices \(2i-1\) and \(2i\). Candidate indices may denote identical sequences; this permits different genotypes to reuse the same haplotype.
+With $m$ input genotypes, the model creates $2m$ candidate haplotypes. The $i$-th genotype is paired with indices $2i-1$ and $2i$. Candidate indices may denote identical sequences; this permits different genotypes to reuse the same haplotype.
 
-The model uses the domains <code>geno(1..m)</code>, <code>site(1..n)</code>, and <code>haplo(1..2*m)</code>. The fact <code>g(I,J,V)</code> means site \(J\) of genotype \(I\) has value \(V\). The atom <code>h(A,J)</code> is true exactly when haplotype \(A\) has allele 1 at site \(J\); if the atom is absent, the closed-world reading treats that bit as 0.
+The model uses the domains <code>geno(1..m)</code>, <code>site(1..n)</code>, and <code>haplo(1..2*m)</code>. The fact <code>g(I,J,V)</code> means site $J$ of genotype $I$ has value $V$. The atom <code>h(A,J)</code> is true exactly when haplotype $A$ has allele 1 at site $J$; if the atom is absent, the closed-world reading treats that bit as 0.
 
 ~~~prolog
 geno(1..m).
@@ -447,7 +447,7 @@ For value 2, the two default-negated rules support one of the two bits and exclu
 
 ## Counting distinct haplotypes
 
-The \(2m\) candidates can contain duplicates. The model guesses which lower-indexed pairs are identical, checks the guess at every site, and counts only the lowest-indexed member of each selected equality class:
+The $2m$ candidates can contain duplicates. The model guesses which lower-indexed pairs are identical, checks the guess at every site, and counts only the lowest-indexed member of each selected equality class:
 
 ~~~prolog
 representative_haplo(A) :-
@@ -468,17 +468,17 @@ diff_haplo(N) :-
 #minimize {N : diff_haplo(N)}.
 ~~~
 
-If <code>samehaplo(A,B)</code> is selected, the two candidates must agree at every site. A candidate \(B\) is covered when an equal candidate with a smaller index exists. Consequently, the first candidate in each equal group is its representative. The aggregate counts these representatives and the minimize statement selects an explanation with the fewest distinct haplotypes. The optional equality atoms are a symmetry-handling device; they do not assert that every pair of candidates is different.
+If <code>samehaplo(A,B)</code> is selected, the two candidates must agree at every site. A candidate $B$ is covered when an equal candidate with a smaller index exists. Consequently, the first candidate in each equal group is its representative. The aggregate counts these representatives and the minimize statement selects an explanation with the fewest distinct haplotypes. The optional equality atoms are a symmetry-handling device; they do not assert that every pair of candidates is different.
 
 # Protein structure prediction
 
-The final model places a sequence of amino acids on a two-dimensional integer grid. Each sequence element is either hydrophobic, \(h\), or polar, \(p\). A folding is a function
+The final model places a sequence of amino acids on a two-dimensional integer grid. Each sequence element is either hydrophobic, $h$, or polar, $p$. A folding is a function
 
 $$
 \omega:\{1,\ldots,n\}\longrightarrow\mathbb{N}^2
 $$
 
-that maps sequence position \(i\) to a grid coordinate. Consecutive amino acids must be adjacent, and distinct amino acids must occupy distinct coordinates. Two amino acids are in contact whenever their grid coordinates have Manhattan distance 1.
+that maps sequence position $i$ to a grid coordinate. Consecutive amino acids must be adjacent, and distinct amino acids must occupy distinct coordinates. Two amino acids are in contact whenever their grid coordinates have Manhattan distance 1.
 
 ![The lecture's two grid examples illustrate chain placements and spatial contacts.](../assets/17-asp-modelling-combinatorial-problems/protein-folding-examples.png){fig-alt="Two self-avoiding chains on a square grid, with contacts between nonconsecutive amino acids highlighted."}
 
@@ -499,18 +499,18 @@ E(S,\omega)=
 \operatorname{next}(\omega(i),\omega(j)).
 $$
 
-Here \(\operatorname{next}\) is 1 when coordinates are adjacent and 0 otherwise. Each nonconsecutive hydrophobic contact contributes \(-1\); other contacts contribute 0. Minimizing this energy is equivalent to maximizing the number of such hydrophobic contacts.
+Here $\operatorname{next}$ is 1 when coordinates are adjacent and 0 otherwise. Each nonconsecutive hydrophobic contact contributes $-1$; other contacts contribute 0. Minimizing this energy is equivalent to maximizing the number of such hydrophobic contacts.
 
 ## ASP representation of a folding
 
-The example sequence has eight facts, in the pattern \(p,h,p,h,p,p,h,p\):
+The example sequence has eight facts, in the pattern $p,h,p,h,p,p,h,p$:
 
 ~~~prolog
 prot(1,p). prot(2,h). prot(3,p). prot(4,h).
 prot(5,p). prot(6,p). prot(7,h). prot(8,p).
 ~~~
 
-The model counts the sequence length \(N\), creates a square coordinate domain, fixes the first two residues to remove translation and rotation symmetries, and chooses one location for every residue.
+The model counts the sequence length $N$, creates a square coordinate domain, fixes the first two residues to remove translation and rotation symmetries, and chooses one location for every residue.
 
 ~~~prolog
 size(N) :- N = #count{I : prot(I,J)}.
@@ -528,9 +528,9 @@ sol(2,N,N+1) :- size(N).
    sol(I1,X,Y), sol(I2,X,Y), range(X,Y).
 ~~~
 
-The cardinality rule gives each sequence index exactly one location. The denial prevents two different indices from occupying the same cell, so the folding is self-avoiding. The first two residues are fixed to \((N,N)\) and \((N,N+1)\); this selects a representative among translated and rotated versions of the same shape.
+The cardinality rule gives each sequence index exactly one location. The denial prevents two different indices from occupying the same cell, so the folding is self-avoiding. The first two residues are fixed to $(N,N)$ and $(N,N+1)$; this selects a representative among translated and rotated versions of the same shape.
 
-The slide's prose says the coordinate range is \(1,\ldots,2N\). The displayed rule also requires \(|X-N|<N\) and \(|Y-N|<N\), which restricts each coordinate to \(1,\ldots,2N-1\). This is a discrepancy between the stated range and the actual ASP condition; the chapter preserves the rule as displayed rather than silently changing it.
+The slide's prose says the coordinate range is $1,\ldots,2N$. The displayed rule also requires $|X-N|<N$ and $|Y-N|<N$, which restricts each coordinate to $1,\ldots,2N-1$. This is a discrepancy between the stated range and the actual ASP condition; the chapter preserves the rule as displayed rather than silently changing it.
 
 A derived predicate <code>next(I1,I2)</code> holds when the two chosen grid points are at Manhattan distance 1. Every pair of consecutive indices must satisfy it. The model then identifies nonlocal hydrophobic contacts, counts them, and maximizes the count:
 
@@ -554,20 +554,20 @@ energy(N) :- N = #count{(I1,I2) : energy_pair(I1,I2)}.
 #maximize {N : energy(N)}.
 ~~~
 
-The modulo condition keeps only odd sequence-index differences. A square grid is bipartite: each step changes the parity of \(X+Y\). Since the chain alternates parity at every step, a pair that are spatial neighbors can only have an odd index difference. The condition filters out differences that cannot yield a contact.
+The modulo condition keeps only odd sequence-index differences. A square grid is bipartite: each step changes the parity of $X+Y$. Since the chain alternates parity at every step, a pair that are spatial neighbors can only have an odd index difference. The condition filters out differences that cannot yield a contact.
 
-There is a second detail to check when reading the code. The displayed energy formula includes \(j=i+2\), which allows one intervening sequence position. The ASP condition <code>I1+2 &lt; I2</code> requires \(j\ge i+3\), so it excludes that boundary case. The slide's explanatory bullet says there is at least one amino acid between contacting residues, which agrees with the formula but not with the stricter code. These are presented as written in the lecture, and the difference is left explicit.
+There is a second detail to check when reading the code. The displayed energy formula includes $j=i+2$, which allows one intervening sequence position. The ASP condition <code>I1+2 &lt; I2</code> requires $j\ge i+3$, so it excludes that boundary case. The slide's explanatory bullet says there is at least one amino acid between contacting residues, which agrees with the formula but not with the stricter code. These are presented as written in the lecture, and the difference is left explicit.
 
 # Further modelling exercises
 
 The lecture closes with further problems intended for ASP encodings:
 
-- **Rooks and bishops.** On an \(n\times n\) chessboard, place \(h\) rooks and \(k\) bishops so that no two pieces attack one another.
-- **Knight tour.** On an \(m\times n\) board, find a path that visits every cell exactly once; the start and end cells are different.
-- **Game of Life.** On an \(n\times n\) board, find a stable configuration with exactly \(h\) live cells.
-- **Equal numbers of bishops and knights.** On an \(n\times n\) board, find the maximum \(k\) for which \(k\) bishops and \(k\) knights can be placed without attacks; use symmetry breaking to reduce redundant search.
+- **Rooks and bishops.** On an $n\times n$ chessboard, place $h$ rooks and $k$ bishops so that no two pieces attack one another.
+- **Knight tour.** On an $m\times n$ board, find a path that visits every cell exactly once; the start and end cells are different.
+- **Game of Life.** On an $n\times n$ board, find a stable configuration with exactly $h$ live cells.
+- **Equal numbers of bishops and knights.** On an $n\times n$ board, find the maximum $k$ for which $k$ bishops and $k$ knights can be placed without attacks; use symmetry breaking to reduce redundant search.
 - **Road tour.** Given a weighted road map, a distinguished start town, and required towns, find a closed route from the distinguished town visiting every required town. The lecture proposes two optimization variants: minimize the number of other towns visited, or minimize total route length.
-- **Rizzi's numbers.** Given \(n\) and \(k\), place the numbers \(1,\ldots,n\) into \(k\) bins so that each number is assigned to exactly two different bins. No bin may contain two distinct numbers whose product also occurs in that bin; in particular, 1 must be alone. The slide asks students to verify \((10,4)\) unsatisfiable, \((10,5)\) satisfiable, \((20,5)\) unsatisfiable, \((20,6)\) satisfiable, and \((100,7)\) satisfiable, then asks for the largest \(n\) that can be split into six bins. These are the lecture's stated checks, not solver outputs generated for this chapter.
-- **Balancing row and column products.** Place \(n^2\) input numbers, which need not be distinct, on an \(n\times n\) board. For each row and column, compute the product of its entries. Let \(R\) be the sum of the \(n\) row products and \(C\) the sum of the \(n\) column products. Minimize \(|R-C|\).
+- **Rizzi's numbers.** Given $n$ and $k$, place the numbers $1,\ldots,n$ into $k$ bins so that each number is assigned to exactly two different bins. No bin may contain two distinct numbers whose product also occurs in that bin; in particular, 1 must be alone. The slide asks students to verify $(10,4)$ unsatisfiable, $(10,5)$ satisfiable, $(20,5)$ unsatisfiable, $(20,6)$ satisfiable, and $(100,7)$ satisfiable, then asks for the largest $n$ that can be split into six bins. These are the lecture's stated checks, not solver outputs generated for this chapter.
+- **Balancing row and column products.** Place $n^2$ input numbers, which need not be distinct, on an $n\times n$ board. For each row and column, compute the product of its entries. Let $R$ be the sum of the $n$ row products and $C$ the sum of the $n$ column products. Minimize $|R-C|$.
 
 These problems reuse the same elements seen earlier: finite domains, exact cardinalities, integrity constraints, aggregates, optimization, and symmetry breaking. Their statements specify the intended modelling tasks; no ASP encodings or additional solutions are supplied in the lecture.
