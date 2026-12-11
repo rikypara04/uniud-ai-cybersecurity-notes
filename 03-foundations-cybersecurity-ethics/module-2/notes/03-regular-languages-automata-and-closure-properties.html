@@ -79,6 +79,9 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -865,65 +868,149 @@ L(\neg R)=A^*\setminus L(R).
 <p>The star-free class is included here to distinguish its syntax from GRE. The lecture does not develop star-free expressions further; their properties are deferred.</p>
 <section id="induction-setup" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="induction-setup"><span class="header-section-number">1.1</span> Induction setup</h2>
-<p>The base expressions <span class="math inline">\(\emptyset\)</span>, <span class="math inline">\(\{\varepsilon\}\)</span>, and <span class="math inline">\(\{a\}\)</span> have already been handled. For the inductive step, assume that expressions <span class="math inline">\(R_1\)</span> and <span class="math inline">\(R_2\)</span> have NFAs with <span class="math inline">\(\varepsilon\)</span>-moves, <span class="math inline">\(\mathcal{A}_1\)</span> and <span class="math inline">\(\mathcal{A}_2\)</span>, recognizing <span class="math inline">\(L(R_1)\)</span> and <span class="math inline">\(L(R_2)\)</span>.</p>
+<p>The base expressions <span class="math inline">\(\emptyset\)</span>, <span class="math inline">\(\{\varepsilon\}\)</span>, and <span class="math inline">\(\{a\}\)</span> have already been handled. For the inductive step, assume that expressions <span class="math inline">\(r_1\)</span> and <span class="math inline">\(r_2\)</span> have NFAs with <span class="math inline">\(\varepsilon\)</span>-moves, <span class="math inline">\(\mathcal{A}_1\)</span> and <span class="math inline">\(\mathcal{A}_2\)</span>, recognizing <span class="math inline">\(L(r_1)\)</span> and <span class="math inline">\(L(r_2)\)</span>.</p>
 <p>To simplify the constructions, assume each automaton has one final state <span class="math inline">\(f_i\)</span> and that <span class="math inline">\(f_i\)</span> has no outgoing transitions. Also assume the state sets are disjoint, renaming states if necessary, and the alphabets are the same. The lecture leaves the normalization to one final state with no outgoing transitions as an exercise. The construction permits incoming transitions to the old initial states <span class="math inline">\(q_1\)</span> and <span class="math inline">\(q_2\)</span>; they do not have to be source states.</p>
 <p>An <span class="math inline">\(\varepsilon\)</span>-transition changes the automaton state without consuming an input symbol. Since an NFA accepts when at least one computation succeeds, these transitions let a construction choose a branch, join two computations, or repeat a component without changing the word being read.</p>
 </section>
 <section id="union" class="level2" data-number="1.2">
 <h2 data-number="1.2" class="anchored" data-anchor-id="union"><span class="header-section-number">1.2</span> Union</h2>
-<p>For <span class="math inline">\(R_1\cup R_2\)</span>, add a fresh initial state <span class="math inline">\(q_0\)</span> and a fresh sole final state <span class="math inline">\(f_0\)</span>. The old state sets and all internal transitions are retained, except that the old final states have no outgoing transitions by assumption.</p>
-<pre class="text"><code>Q = Q1 union Q2 union {q0, f0}
-initial state: q0
-final states: {f0}
+<p>For <span class="math inline">\(r_1\cup r_2\)</span>, add a fresh initial state <span class="math inline">\(q_0\)</span> and a fresh sole final state <span class="math inline">\(f_0\)</span>. The old state sets and all internal transitions are retained, except that the old final states have no outgoing transitions by assumption.</p>
+<div class="formula-box">
+<div class="formula-title">
+Automaton for the union
+</div>
+<p>The constructed automaton is <span class="math display">\[
+\mathcal{A}=(Q,A,\delta,q_0,\{f_0\}),
+\qquad
+Q=Q_1\cup Q_2\cup\{q_0,f_0\},
+\]</span> with initial state <span class="math inline">\(q_0\)</span> and sole final state <span class="math inline">\(f_0\)</span>. Its transitions are <span class="math display">\[
+\begin{aligned}
+\delta(q_0,\varepsilon) &amp;= \{q_1,q_2\},\\
+\delta(q,a) &amp;= \delta_1(q,a)
+&amp;&amp;\text{for }q\in Q_1\setminus\{f_1\},\ a\in A\cup\{\varepsilon\},\\
+\delta(q,a) &amp;= \delta_2(q,a)
+&amp;&amp;\text{for }q\in Q_2\setminus\{f_2\},\ a\in A\cup\{\varepsilon\},\\
+\delta(f_1,\varepsilon) &amp;= \{f_0\},\\
+\delta(f_2,\varepsilon) &amp;= \{f_0\}.
+\end{aligned}
+\]</span></p>
+</div>
+<p>Before reading the input, the new automaton can move from <span class="math inline">\(q_0\)</span> to either old initial state. It then follows the corresponding component automaton. Reaching either old final state permits an <span class="math inline">\(\varepsilon\)</span>-move to <span class="math inline">\(f_0\)</span>. Therefore a word is accepted exactly when it belongs to at least one of <span class="math inline">\(L(r_1)\)</span> and <span class="math inline">\(L(r_2)\)</span>.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
 
-delta(q0, epsilon) = {q1, q2}
-
-delta(q, a) = delta1(q, a)
-    for q in Q1 minus {f1}, a in A union {epsilon}
-
-delta(q, a) = delta2(q, a)
-    for q in Q2 minus {f2}, a in A union {epsilon}
-
-delta(f1, epsilon) = {f0}
-delta(f2, epsilon) = {f0}</code></pre>
-<p>Before reading the input, the new automaton can move from <span class="math inline">\(q_0\)</span> to either old initial state. It then follows the corresponding component automaton. Reaching either old final state permits an <span class="math inline">\(\varepsilon\)</span>-move to <span class="math inline">\(f_0\)</span>. Therefore a word is accepted exactly when it belongs to at least one of <span class="math inline">\(L(R_1)\)</span> and <span class="math inline">\(L(R_2)\)</span>.</p>
-<p><sub></sub>~{mermaid} %%| fig-cap: “The union construction branches to either component and joins both old final states to the new final state.” %%| fig-alt: “A new initial state has epsilon transitions to the starts of automata A1 and A2. Their final states have epsilon transitions to a single new final state.” flowchart LR q0((“q0”)) q1[“A1 start q1”] f1((“A1 final f1”)) q2[“A2 start q2”] f2((“A2 final f2”)) f0((“new final f0”)) q0 –&gt;|“epsilon”| q1 q0 –&gt;|“epsilon”| q2 q1 –&gt;|“A1 transitions”| f1 q2 –&gt;|“A2 transitions”| f2 f1 –&gt;|“epsilon”| f0 f2 –&gt;|“epsilon”| f0 <sub></sub>~</p>
+<pre class="mermaid mermaid-js" data-fig-alt="A new initial state has epsilon transitions to the starts of automata A1 and A2. Their final states have epsilon transitions to a single new final state.">flowchart LR
+  q0(("q0"))
+  q1["A1 start q1"]
+  f1(("A1 final f1"))
+  q2["A2 start q2"]
+  f2(("A2 final f2"))
+  f0(("new final f0"))
+  q0 --&gt;|"epsilon"| q1
+  q0 --&gt;|"epsilon"| q2
+  q1 --&gt;|"A1 transitions"| f1
+  q2 --&gt;|"A2 transitions"| f2
+  f1 --&gt;|"epsilon"| f0
+  f2 --&gt;|"epsilon"| f0
+</pre>
+</div>
+<p></p><figcaption> The union construction branches to either component and joins both old final states to the new final state.</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
 <p>The component arrows in the diagram stand for the original internal transitions, which are copied unchanged. The two branches share no states. Although the old initial states can have incoming transitions from within their own components, those transitions do not create a path from one component into the other.</p>
 <p>The lecture asks whether the same result can be obtained directly with an NFA that has no <span class="math inline">\(\varepsilon\)</span>-moves. Simply merging the two old initial states is not a valid general construction: if a component has a transition back to its initial state, the merged state can let a computation switch between the two components and combine pieces of their languages. The direct no-<span class="math inline">\(\varepsilon\)</span> construction is left as an exercise.</p>
 </section>
 <section id="concatenation" class="level2" data-number="1.3">
 <h2 data-number="1.3" class="anchored" data-anchor-id="concatenation"><span class="header-section-number">1.3</span> Concatenation</h2>
-<p>For <span class="math inline">\(R_1R_2\)</span>, use the union of the old state sets. The initial state is <span class="math inline">\(q_1\)</span>, and the sole final state is <span class="math inline">\(f_2\)</span>. Keep the transitions of both components, except for outgoing transitions from <span class="math inline">\(f_1\)</span> and <span class="math inline">\(f_2\)</span>, which are absent under the construction assumption. Add one <span class="math inline">\(\varepsilon\)</span>-transition from <span class="math inline">\(f_1\)</span> to <span class="math inline">\(q_2\)</span>:</p>
-<pre class="text"><code>Q = Q1 union Q2
-initial state: q1
-final states: {f2}
+<p>For <span class="math inline">\(r_1r_2\)</span>, use the union of the old state sets. The initial state is <span class="math inline">\(q_1\)</span>, and the sole final state is <span class="math inline">\(f_2\)</span>. Keep the transitions of both components, except for outgoing transitions from <span class="math inline">\(f_1\)</span> and <span class="math inline">\(f_2\)</span>, which are absent under the construction assumption. Add one <span class="math inline">\(\varepsilon\)</span>-transition from <span class="math inline">\(f_1\)</span> to <span class="math inline">\(q_2\)</span>:</p>
+<div class="formula-box">
+<div class="formula-title">
+Automaton for concatenation
+</div>
+<p>The constructed automaton is <span class="math display">\[
+\mathcal{A}=(Q,A,\delta,q_1,\{f_2\}),
+\qquad
+Q=Q_1\cup Q_2.
+\]</span> Its transitions are <span class="math display">\[
+\begin{aligned}
+\delta(q,a) &amp;= \delta_1(q,a)
+&amp;&amp;\text{for }q\in Q_1\setminus\{f_1\},\ a\in A\cup\{\varepsilon\},\\
+\delta(q,a) &amp;= \delta_2(q,a)
+&amp;&amp;\text{for }q\in Q_2\setminus\{f_2\},\ a\in A\cup\{\varepsilon\},\\
+\delta(f_1,\varepsilon) &amp;= \{q_2\}.
+\end{aligned}
+\]</span></p>
+</div>
+<p>A successful computation first reads a word from <span class="math inline">\(L(r_1)\)</span>. Once it reaches <span class="math inline">\(f_1\)</span>, it can move to <span class="math inline">\(q_2\)</span> without consuming input and continue with a word from <span class="math inline">\(L(r_2)\)</span>. The final state <span class="math inline">\(f_2\)</span> is reached after both parts have been read. This is exactly the language concatenation <span class="math inline">\(L(r_1)L(r_2)\)</span>.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
 
-delta(q, a) = delta1(q, a)
-    for q in Q1 minus {f1}, a in A union {epsilon}
-
-delta(q, a) = delta2(q, a)
-    for q in Q2 minus {f2}, a in A union {epsilon}
-
-delta(f1, epsilon) = {q2}</code></pre>
-<p>A successful computation first reads a word from <span class="math inline">\(L(R_1)\)</span>. Once it reaches <span class="math inline">\(f_1\)</span>, it can move to <span class="math inline">\(q_2\)</span> without consuming input and continue with a word from <span class="math inline">\(L(R_2)\)</span>. The final state <span class="math inline">\(f_2\)</span> is reached after both parts have been read. This is exactly the language concatenation <span class="math inline">\(L(R_1)L(R_2)\)</span>.</p>
-<p><sub></sub>~{mermaid} %%| fig-cap: “The concatenation construction links the final state of the first component to the initial state of the second.” %%| fig-alt: “The start of A1 leads through its internal transitions to final state f1, then an epsilon transition leads to the start of A2, whose final state is f2.” flowchart LR q1[“A1 start q1”] f1((“A1 final f1”)) q2[“A2 start q2”] f2((“A2 final f2”)) q1 –&gt;|“A1 transitions”| f1 f1 –&gt;|“epsilon”| q2 q2 –&gt;|“A2 transitions”| f2 <sub></sub>~</p>
+<pre class="mermaid mermaid-js" data-fig-alt="The start of A1 leads through its internal transitions to final state f1, then an epsilon transition leads to the start of A2, whose final state is f2.">flowchart LR
+  q1["A1 start q1"]
+  f1(("A1 final f1"))
+  q2["A2 start q2"]
+  f2(("A2 final f2"))
+  q1 --&gt;|"A1 transitions"| f1
+  f1 --&gt;|"epsilon"| q2
+  q2 --&gt;|"A2 transitions"| f2
+</pre>
+</div>
+<p></p><figcaption> The concatenation construction links the final state of the first component to the initial state of the second.</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
 <p>The lecture also leaves the direct construction for concatenation without <span class="math inline">\(\varepsilon\)</span>-moves as an exercise.</p>
 </section>
 <section id="kleene-star" class="level2" data-number="1.4">
 <h2 data-number="1.4" class="anchored" data-anchor-id="kleene-star"><span class="header-section-number">1.4</span> Kleene star</h2>
-<p>For <span class="math inline">\(R_1^*\)</span>, add a fresh initial state <span class="math inline">\(q_0\)</span> and a fresh sole final state <span class="math inline">\(f_0\)</span>. Include one branch that accepts immediately and another that enters <span class="math inline">\(\mathcal{A}_1\)</span>. After each successful pass through <span class="math inline">\(\mathcal{A}_1\)</span>, the computation can either finish or start another pass:</p>
-<pre class="text"><code>Q = Q1 union {q0, f0}
-initial state: q0
-final states: {f0}
+<p>For <span class="math inline">\(r_1^*\)</span>, add a fresh initial state <span class="math inline">\(q_0\)</span> and a fresh sole final state <span class="math inline">\(f_0\)</span>. Include one branch that accepts immediately and another that enters <span class="math inline">\(\mathcal{A}_1\)</span>. After each successful pass through <span class="math inline">\(\mathcal{A}_1\)</span>, the computation can either finish or start another pass:</p>
+<div class="formula-box">
+<div class="formula-title">
+Automaton for Kleene star
+</div>
+<p>The constructed automaton is <span class="math display">\[
+\mathcal{A}=(Q,A,\delta,q_0,\{f_0\}),
+\qquad
+Q=Q_1\cup\{q_0,f_0\},
+\]</span> with initial state <span class="math inline">\(q_0\)</span> and sole final state <span class="math inline">\(f_0\)</span>. Its transitions are <span class="math display">\[
+\begin{aligned}
+\delta(q_0,\varepsilon) &amp;= \{q_1,f_0\},\\
+\delta(q,a) &amp;= \delta_1(q,a)
+&amp;&amp;\text{for }q\in Q_1\setminus\{f_1\},\ a\in A\cup\{\varepsilon\},\\
+\delta(f_1,\varepsilon) &amp;= \{q_1,f_0\}.
+\end{aligned}
+\]</span></p>
+</div>
+<p>The direct move from <span class="math inline">\(q_0\)</span> to <span class="math inline">\(f_0\)</span> accepts <span class="math inline">\(\varepsilon\)</span>, which represents zero repetitions. The move from <span class="math inline">\(q_0\)</span> to <span class="math inline">\(q_1\)</span> starts the first word from <span class="math inline">\(L(r_1)\)</span>. At <span class="math inline">\(f_1\)</span>, the automaton either returns to <span class="math inline">\(q_1\)</span> for another word or moves to <span class="math inline">\(f_0\)</span> to finish. It therefore accepts exactly zero or more concatenated words from <span class="math inline">\(L(r_1)\)</span>.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
 
-delta(q0, epsilon) = {q1, f0}
-
-delta(q, a) = delta1(q, a)
-    for q in Q1 minus {f1}, a in A union {epsilon}
-
-delta(f1, epsilon) = {q1, f0}</code></pre>
-<p>The direct move from <span class="math inline">\(q_0\)</span> to <span class="math inline">\(f_0\)</span> accepts <span class="math inline">\(\varepsilon\)</span>, which represents zero repetitions. The move from <span class="math inline">\(q_0\)</span> to <span class="math inline">\(q_1\)</span> starts the first word from <span class="math inline">\(L(R_1)\)</span>. At <span class="math inline">\(f_1\)</span>, the automaton either returns to <span class="math inline">\(q_1\)</span> for another word or moves to <span class="math inline">\(f_0\)</span> to finish. It therefore accepts exactly zero or more concatenated words from <span class="math inline">\(L(R_1)\)</span>.</p>
-<p><sub></sub>~{mermaid} %%| fig-cap: “The Kleene-star construction accepts zero repetitions or any finite number of passes through A1.” %%| fig-alt: “A new initial state can move by epsilon directly to the new final state or into A1. The old final state can move by epsilon back to A1 or to the new final state.” flowchart LR q0((“new start q0”)) q1[“A1 start q1”] f1((“A1 final f1”)) f0((“new final f0”)) q0 –&gt;|“epsilon”| q1 q0 –&gt;|“epsilon”| f0 q1 –&gt;|“A1 transitions”| f1 f1 –&gt;|“epsilon, repeat”| q1 f1 –&gt;|“epsilon, finish”| f0 <sub></sub>~</p>
+<pre class="mermaid mermaid-js" data-fig-alt="A new initial state can move by epsilon directly to the new final state or into A1. The old final state can move by epsilon back to A1 or to the new final state.">flowchart LR
+  q0(("new start q0"))
+  q1["A1 start q1"]
+  f1(("A1 final f1"))
+  f0(("new final f0"))
+  q0 --&gt;|"epsilon"| q1
+  q0 --&gt;|"epsilon"| f0
+  q1 --&gt;|"A1 transitions"| f1
+  f1 --&gt;|"epsilon, repeat"| q1
+  f1 --&gt;|"epsilon, finish"| f0
+</pre>
+</div>
+<p></p><figcaption> The Kleene-star construction accepts zero repetitions or any finite number of passes through A1.</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
 <div class="theorem-box">
 <div class="theorem-title">
 Restricted expressions and finite automata
@@ -990,7 +1077,22 @@ Product construction for intersection
 L(\mathcal{A}_{\cap})
 =L(\mathcal{A}_1)\cap L(\mathcal{A}_2).
 \]</span></p>
-<p><sub></sub>~{mermaid} %%| fig-cap: “A product state advances both automata on the same input symbol.” %%| fig-alt: “A pair state p and r advances on one shared input symbol to the pair of their respective successor states.” flowchart LR pair[“Current pair (p, r)”] next[“Next pair (p_next, r_next)”] pair –&gt;|“same input symbol a”| next <sub></sub>~</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js" data-fig-alt="A pair state p and r advances on one shared input symbol to the pair of their respective successor states.">flowchart LR
+  pair["Current pair (p, r)"]
+  next["Next pair (p_next, r_next)"]
+  pair --&gt;|"same input symbol a"| next
+</pre>
+</div>
+<p></p><figcaption> A product state advances both automata on the same input symbol.</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
 <p>The synchronization is essential for finite words: both components read the entire word and finish at the same time. The lecture asks whether a similar product can construct union. For intersection both components must accept; for union, one successful component is enough, so the accepting condition must reflect that difference.</p>
 </section>
 </section>
@@ -1072,7 +1174,22 @@ L(\mathcal{A}_2)\cap\bigl(A^*\setminus L(\mathcal{A}_1)\bigr)=\emptyset.
 \]</span></p>
 </div>
 <p>Universality reduces to complement and then emptiness. Inclusion reduces to the part of <span class="math inline">\(L(\mathcal{A}_1)\)</span> that lies outside <span class="math inline">\(L(\mathcal{A}_2)\)</span>. Equality holds exactly when neither language contains a word missing from the other, so it reduces to two inclusion tests and hence to emptiness.</p>
-<p><sub></sub>~{mermaid} %%| fig-cap: “Universality, inclusion, and equivalence reduce to one or more emptiness checks.” %%| fig-alt: “Universality becomes emptiness of a complement; inclusion becomes emptiness of an intersection with a complement; equivalence becomes two inclusion checks.” flowchart LR uni[“Universality”] –&gt;|“complement”| emp[“Emptiness”] inc[“Inclusion”] –&gt;|“intersect with complement”| emp eq[“Equivalence”] –&gt;|“two inclusions”| emp <sub></sub>~</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js" data-fig-alt="Universality becomes emptiness of a complement; inclusion becomes emptiness of an intersection with a complement; equivalence becomes two inclusion checks.">flowchart LR
+  uni["Universality"] --&gt;|"complement"| emp["Emptiness"]
+  inc["Inclusion"] --&gt;|"intersect with complement"| emp
+  eq["Equivalence"] --&gt;|"two inclusions"| emp
+</pre>
+</div>
+<p></p><figcaption> Universality, inclusion, and equivalence reduce to one or more emptiness checks.</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
 </section>
 <section id="a-short-witness-for-nonemptiness" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> A short witness for nonemptiness</h1>
@@ -1096,7 +1213,22 @@ q_i=\widehat{\delta}(q_0,a_1a_2\cdots a_i).
 <p>Write <span class="math inline">\(w=xyz\)</span>, where <span class="math inline">\(x=a_1\cdots a_i\)</span>, <span class="math inline">\(y=a_{i+1}\cdots a_j\)</span>, and <span class="math inline">\(z=a_{j+1}\cdots a_m\)</span>. The factor <span class="math inline">\(y\)</span> takes the computation from <span class="math inline">\(q_i\)</span> back to the same state <span class="math inline">\(q_j=q_i\)</span>. Removing <span class="math inline">\(y\)</span> leaves a valid accepting computation: after reading <span class="math inline">\(x\)</span>, the automaton is in <span class="math inline">\(q_i\)</span>, and reading <span class="math inline">\(z\)</span> from that same state reaches the same final state as before. Hence <span class="math inline">\(xz\)</span> is accepted and is shorter than <span class="math inline">\(w\)</span>.</p>
 <p>Whenever a state repeats, the same loop-removal argument shortens the accepted word. Eventually no state repeats. Such a run visits at most <span class="math inline">\(n\)</span> distinct states, so it has at most <span class="math inline">\(n-1\)</span> transitions and the accepted word has length at most <span class="math inline">\(n-1\)</span>.</p>
 <p>The repeated portion is a loop: since the run returns to <span class="math inline">\(q_i\)</span>, the remaining suffix <span class="math inline">\(z\)</span> can be read from <span class="math inline">\(q_i\)</span> directly. Removing the loop therefore preserves acceptance.</p>
-<p><sub></sub>~{mermaid} %%| fig-cap: “A repeated state creates a loop that can be removed without changing the accepting endpoint.” %%| fig-alt: “The run reaches state qi after prefix x, follows loop y back to qi, and then follows suffix z to a final state. Removing y leaves the same suffix z from qi.” flowchart LR q0[“q0”] –&gt;|“prefix x”| qi((“qi = qj”)) qi –&gt;|“loop y”| qi qi –&gt;|“suffix z”| qf(((“final state”))) <sub></sub>~</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js" data-fig-alt="The run reaches state qi after prefix x, follows loop y back to qi, and then follows suffix z to a final state. Removing y leaves the same suffix z from qi.">flowchart LR
+  q0["q0"] --&gt;|"prefix x"| qi(("qi = qj"))
+  qi --&gt;|"loop y"| qi
+  qi --&gt;|"suffix z"| qf((("final state")))
+</pre>
+</div>
+<p></p><figcaption> A repeated state creates a loop that can be removed without changing the accepting endpoint.</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
 <p>This gives a finite emptiness procedure. For an automaton with <span class="math inline">\(n\)</span> states, inspect every word in</p>
 <p><span class="math display">\[
 A^{\leq n-1}
