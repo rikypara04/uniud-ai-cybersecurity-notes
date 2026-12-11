@@ -1,0 +1,594 @@
+---
+title: "Knowledge Representation and the Complexity of Logic Programs"
+subtitle: "Lecture 21 - 11 December 2026"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+---
+
+```{=html}
+<style>
+.theorem-box {
+  border: 2px solid #b02a37;
+  border-left: 0.55rem solid #b02a37;
+  border-radius: 0.45rem;
+  padding: 1rem 1.15rem 0.85rem;
+  margin: 1.25rem 0;
+  background: rgba(176, 42, 55, 0.07);
+}
+.theorem-box > :first-child { margin-top: 0; }
+.theorem-box > :last-child { margin-bottom: 0; }
+.theorem-title {
+  color: #b02a37;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+@media (prefers-color-scheme: dark) {
+  .theorem-box {
+    background: rgba(255, 107, 122, 0.10);
+    border-color: #ff6b7a;
+  }
+  .theorem-title { color: #ff8a96; }
+}
+</style>
+```
+
+# Knowledge representation and computational complexity
+
+Logic programs represent knowledge as rules and constraints. A program can describe facts that must hold, alternatives that remain possible, and conditions that rule out an interpretation. The central semantic object in this lecture is a **stable model**: an interpretation that satisfies the program and is supported by its rules in the appropriate minimal sense.
+
+The lecture compares four syntactic families. Their expressive features differ, and those differences change the complexity of deciding whether a program has a stable model.
+
+| Program family | Rule heads | Rule bodies | Stable-model characterization |
+|---|---|---|---|
+| Definite | One atom | Positive atoms | The unique least Herbrand model |
+| General | One atom | Positive and default-negated atoms | The least model of the Gelfond–Lifschitz reduct |
+| Positive disjunctive | A disjunction of atoms | Positive atoms | A minimal Herbrand model |
+| General disjunctive | A disjunction of atoms | Positive and default-negated atoms | A minimal model of the reduct |
+
+The word **positive** means that default negation does not occur in rule bodies. A denial, written with an empty head, is a constraint that forbids any interpretation satisfying its body.
+
+## Definite programs
+
+A definite rule has one atom in its head and a conjunction of atoms in its body:
+
+$$
+A \leftarrow B_1,\ldots,B_m.
+$$
+
+It means that whenever all of $B_1,\ldots,B_m$ hold, $A$ must also hold. A fact is the special case with an empty body, such as $man(lazzarus)$.
+
+Let $HB_P$ be the Herbrand base of a ground program $P$: the set of all ground atoms that can be formed from the program's predicate symbols and constants. A Herbrand interpretation is a subset of $HB_P$. It declares precisely the atoms in that subset to be true.
+
+Definite programs have a particularly simple semantics. Their rules repeatedly derive atoms from facts and already derived atoms. This process reaches a least fixed point, which is contained in every model of the program.
+
+::: {.theorem-box}
+<div class="theorem-title">Least-model property for definite programs</div>
+
+Every definite program has exactly one stable model. It is the least Herbrand model of the program.
+:::
+
+This gives both a semantic and an algorithmic simplification: there are no competing stable models to choose among. Later in the lecture, this property makes the consistency problem for definite programs trivial: a definite program always has its unique stable model.
+
+## General programs and default negation
+
+A general (normal) rule allows default-negated atoms in its body:
+
+$$
+A \leftarrow B_1,\ldots,B_m,\ \operatorname{not} C_1,\ldots,\operatorname{not} C_n.
+$$
+
+Here $\operatorname{not} C$ means that $C$ is not known to hold in the candidate interpretation. It is default negation; it is not the same connective as classical negation. For example, failure to derive $living(x)$ may allow a rule for $dead(x)$ to apply, without asserting a classical contradiction between living and dead.
+
+Because a rule's applicability depends on which atoms are in the candidate model, stable-model checking first turns the program into a positive program.
+
+### The Gelfond–Lifschitz reduct
+
+For a ground program $P$ and a candidate interpretation $S$, the **Gelfond–Lifschitz reduct** $P^S$ is constructed in two steps:
+
+1. Delete every rule containing a body literal $\operatorname{not} A$ for which $A \in S$.
+2. In every remaining rule, remove all default-negated body literals.
+
+The resulting program is positive. Its stable model, if the original candidate is stable, must be the least model in the normal case and a minimal model in the disjunctive case.
+
+```{mermaid}
+%%| fig-cap: "Stable-model checking first forms a positive reduct relative to a candidate, then checks the reduct's least or minimal model."
+%%| fig-alt: "A candidate interpretation determines which rules are removed from the program. Default negation is then erased, and the remaining positive program is checked for its least or minimal model."
+flowchart LR
+  p["Ground program P"] --> s["Candidate interpretation S"]
+  s --> r["Form reduct P^S"]
+  p --> r
+  r --> m["Find least or minimal model"]
+  m --> c["Compare with S"]
+```
+
+The comparison is essential. Merely satisfying the original rules is not enough: the candidate must be exactly the model selected by its reduct.
+
+For a concrete general program, take:
+
+```{.text}
+dead(X) :- man(X), not living(X).
+man(lazzarus).
+```
+
+The fact makes $man(lazzarus)$ true. Since there is no rule deriving $living(lazzarus)$, the default-negated condition succeeds, and the first rule derives $dead(lazzarus)$. The unique stable model is therefore
+
+$$
+\{man(lazzarus), dead(lazzarus)\}.
+$$
+
+In contrast, replacing the default-negated body condition with a positive condition would require evidence for $living(lazzarus)$ and would not derive $dead(lazzarus)$ from the given facts.
+
+## Disjunctive heads and minimality
+
+A positive disjunctive rule has a disjunction in its head and a conjunction of positive atoms in its body:
+
+$$
+A_1 \operatorname{or} \cdots \operatorname{or} A_k
+\leftarrow B_1,\ldots,B_m.
+$$
+
+If the body is true, at least one head atom must be true. The rule does not choose which one; the possible choices are represented by different models. An empty head is a denial:
+
+$$
+\leftarrow B_1,\ldots,B_m,
+$$
+
+which forbids any model in which all body atoms hold.
+
+For positive disjunctive programs, stable models are the **minimal Herbrand models**. Minimality is with respect to set inclusion: a model is minimal if no proper subset of it is also a model. Minimal does not mean “having the smallest numerical cardinality among all models”; two incomparable models can both be minimal.
+
+::: {.theorem-box}
+<div class="theorem-title">Stable models of positive disjunctive programs</div>
+
+For a positive disjunctive program, an interpretation is a stable model exactly when it is a minimal Herbrand model of the program.
+:::
+
+### The Lazarus example
+
+The rule
+
+```{.text}
+living(X) or dead(X) :- man(X).
+man(lazzarus).
+```
+
+says that every man must be either living or dead, while the fact identifies Lazarus as a man. The two minimal models are
+
+$$
+\{man(lazzarus), living(lazzarus)\}
+\quad\text{and}\quad
+\{man(lazzarus), dead(lazzarus)\}.
+$$
+
+The interpretation containing both alternatives,
+
+$$
+\{man(lazzarus), living(lazzarus), dead(lazzarus)\},
+$$
+
+is a model, but it is not minimal: it has either of the preceding models as a proper subset. This example separates ordinary modelhood from stable-modelhood.
+
+### A second minimality example
+
+Consider:
+
+```{.text}
+a or b.
+b or c :- a.
+```
+
+The first rule is a disjunctive fact: at least one of $a$ and $b$ must hold. The second rule says that if $a$ holds, then $b$ or $c$ must hold.
+
+| Interpretation | Model? | Minimal? | Reason |
+|---|---:|---:|---|
+| $\{a,b\}$ | Yes | No | $\{b\}$ is a proper-subset model |
+| $\{a,c\}$ | Yes | Yes | Neither proper subset satisfies the first rule and second rule together |
+| $\{b\}$ | Yes | Yes | It satisfies the disjunctive fact and the second rule is inactive |
+| $\{b,c\}$ | Yes | No | $\{b\}$ is a proper-subset model |
+
+Thus the stable models are $\{a,c\}$ and $\{b\}$. In particular, the second rule does not require $c$ whenever $a$ is true: it requires the disjunction $b$ or $c$, and $b$ can already satisfy it.
+
+### Encoding a 3-coloring
+
+Suppose the input graph has predicates $node(X)$ and $edge(A,B)$. A node must receive one of three colors, and adjacent nodes cannot share a color:
+
+```{.text}
+color(red). color(green). color(blue).
+
+colored(X,red) or colored(X,green) or colored(X,blue) :-
+    node(X).
+
+:- color(C), edge(A,B), colored(A,C), colored(B,C).
+```
+
+The three facts provide the available colors. The disjunctive rule requires every node to have at least one of them. The denial rules out an edge whose endpoints have the same color. Minimality removes unnecessary color atoms, so each stable model represents a valid coloring with one selected color for each node. A graph with no valid 3-coloring has no stable model for this encoding.
+
+The denial is important: without it, the rules would express that nodes receive colors but would not express the adjacency restriction. The disjunctive rule alone also permits multiple colors in an ordinary model; stable-model minimality is what removes additional color assignments when they are not needed to satisfy the rules.
+
+## General disjunctive programs
+
+A general disjunctive rule combines disjunctive heads with default negation in the body:
+
+$$
+A_1 \operatorname{or} \cdots \operatorname{or} A_k
+\leftarrow
+B_1,\ldots,B_m,\ \operatorname{not} C_1,\ldots,\operatorname{not} C_n.
+$$
+
+The reduct is formed relative to a candidate in the same way as for a general program: discard rules defeated by a default-negated atom in the candidate, then erase the remaining default-negated literals. The candidate is stable precisely when it is a minimal model of this positive disjunctive reduct.
+
+::: {.theorem-box}
+<div class="theorem-title">Stable models of general disjunctive programs</div>
+
+A ground interpretation $S$ is a stable model of a general disjunctive program $P$ exactly when $S$ is a minimal Herbrand model of the Gelfond–Lifschitz reduct $P^S$.
+:::
+
+This definition combines two sources of nondeterminism: disjunctive heads leave alternative atoms to be selected, while default negation makes the rules retained in the reduct depend on the candidate.
+
+## Strategic Companies
+
+The Strategic Companies problem illustrates the expressive power of positive disjunction together with minimality. The input specifies a set $C$ of companies, a set $G$ of goods, which companies produce each good, and which companies control (own) each company.
+
+A set $S \subseteq C$ is strategic when it satisfies the following conditions:
+
+1. **Coverage:** every good is produced by at least one company in $S$.
+2. **Control closure:** if all owners of a company belong to $S$, that company belongs to $S$.
+3. **Minimality:** no proper subset of $S$ still satisfies coverage and control closure.
+
+The associated decision problem asks whether there is a strategic set containing two specified companies. The lecture classifies this problem as $\mathrm{NP}^{\mathrm{NP}}$-complete, equivalently $\Sigma_2^P$-complete.
+
+::: {.theorem-box}
+<div class="theorem-title">Strategic Companies</div>
+
+Deciding whether a strategic set contains a specified pair of companies is $\mathrm{NP}^{\mathrm{NP}}$-complete ($\Sigma_2^P$-complete).
+:::
+
+The input format bounds the number of producers of a good and the number of owners of a company by four. Lists shorter than four can be padded by repeating an entry. Repetition does not change the intended “at least one producer” condition or the requirement that all listed owners be strategic.
+
+The example input is:
+
+```{.text}
+produced_by(pasta,barilla,amato,dececco,divella).
+produced_by(tonno,callipo,star,almera,asdomar).
+controlled_by(callipo,star,almera,asdomar,barilla).
+controlled_by(barilla,callipo,almera,dececco,star).
+strategic_pair(callipo,barilla).
+```
+
+A rule chooses at least one listed producer for each good:
+
+```{.text}
+strategic(X1) or strategic(X2) or strategic(X3) or strategic(X4) :-
+    produced_by(G,X1,X2,X3,X4).
+```
+
+This is a compact way to express coverage: whenever a good has the listed producers, some producer must be strategic. The closure condition is represented by:
+
+```{.text}
+strategic(W) :-
+    controlled_by(W,X1,X2,X3,X4),
+    strategic(X1), strategic(X2), strategic(X3), strategic(X4).
+```
+
+If all four listed owners of $W$ are strategic, the rule derives that $W$ is strategic. Minimality ensures that the resulting strategic set contains no company that can be removed while preserving the conditions.
+
+Finally, the required pair is enforced by denials:
+
+```{.text}
+:- strategic_pair(X,Y), not strategic(X).
+:- strategic_pair(X,Y), not strategic(Y).
+```
+
+A stable model can satisfy these rules only if both companies in the input pair belong to the strategic set. The longer producer rules mentioned in the lecture are superfluous for this encoding: the disjunctive coverage rule already requires a strategic producer for every good.
+
+# The consistency problem
+
+For a ground program $P$, the **consistency problem** asks whether $P$ has at least one stable model. This is a decision problem: it asks whether such a model exists, not for a particular model or for the full list of models.
+
+## Definite programs
+
+Every definite program has a unique least model, which is also its unique stable model. Consequently, every definite program is consistent. Computing that model is a separate task, but the yes/no consistency question is always answered “yes.”
+
+## General programs: NP-completeness
+
+For a ground general program, a candidate stable model can be represented by the atoms it contains. Atoms outside the program's Herbrand base need not be guessed, so the certificate has polynomial size. Given a candidate $S$, form its reduct and compute the least model of the resulting definite program. Then check whether that least model is exactly $S$. This check is polynomial, so consistency is in NP.
+
+The problem is NP-hard by a reduction from 3SAT. The lecture's example formula is
+
+$$
+\varphi =
+(A \lor \neg B \lor C)
+\land
+(\neg A \lor B \lor \neg C).
+$$
+
+For each Boolean variable, the program uses a pair of atoms, one for each truth value:
+
+```{.text}
+a  :- not na.     na :- not a.
+b  :- not nb.     nb :- not b.
+c  :- not nc.     nc :- not c.
+```
+
+In a stable model, exactly one atom from each pair is selected. For example, $a$ represents that $A$ is true and $na$ that $A$ is false. Atoms $c1$ and $c2$ record whether the corresponding clauses are satisfied:
+
+```{.text}
+c1 :- a.    c1 :- nb.    c1 :- c.
+c2 :- na.   c2 :- b.     c2 :- nc.
+
+:- not c1.
+:- not c2.
+```
+
+Each clause atom is derived if at least one of its literals is true. The denials require both clauses to be satisfied. Extending this construction to all variables and clauses of a 3CNF formula gives a stable model exactly when the formula is satisfiable.
+
+::: {.theorem-box}
+<div class="theorem-title">Consistency of general programs</div>
+
+Deciding whether a ground general program has a stable model is NP-complete.
+:::
+
+## Positive disjunctive programs: NP-completeness
+
+Membership in NP follows by guessing a Herbrand interpretation and checking in polynomial time whether it is a model. If the program has any model, then, because its Herbrand base is finite, some model is inclusion-minimal. That minimal model is stable for a positive disjunctive program.
+
+The qualification about denials matters. If there are no denials, the full Herbrand base is always a model: every positive rule whose body is true has its head atoms in the full interpretation. With denials, the full Herbrand base may violate a constraint, but any existing model still has an inclusion-minimal model.
+
+The hardness slide illustrates the correspondence with a 3SAT instance:
+
+$$
+\varphi =
+(A \lor \neg B \lor C)
+\land
+(\neg A \lor B \lor \neg C)
+\land
+(\neg A \lor \neg B)
+$$
+
+using the positive disjunctive program
+
+```{.text}
+a or c :- b.
+b :- a,c.
+:- a,b.
+```
+
+The slide states that the displayed program has a model exactly when this displayed formula is satisfiable. For this instance, both sides are true: for example, $A=\mathrm{false}$, $B=\mathrm{false}$, $C=\mathrm{true}$ satisfies all three clauses, and $\{a\}$ is a model of the program. The program as printed does not show a complete variable-by-variable and clause-by-clause mapping for arbitrary 3SAT instances, so it should be read as a compact illustration accompanying the hardness theorem, not as the entire general reduction.
+
+::: {.theorem-box}
+<div class="theorem-title">Consistency of positive disjunctive programs</div>
+
+Deciding whether a positive disjunctive program has a stable model is NP-complete.
+:::
+
+## The polynomial hierarchy
+
+The consistency problem for general disjunctive programs requires one more level of complexity than NP. To state the result, the lecture introduces the polynomial hierarchy.
+
+The classes at level zero are
+
+$$
+\Sigma_0^P = \Pi_0^P = P.
+$$
+
+For $k \geq 0$, define
+
+$$
+\Sigma_{k+1}^P = \mathrm{NP}^{\Sigma_k^P},
+\qquad
+\Pi_{k+1}^P = \operatorname{co}\text{-}\Sigma_{k+1}^P.
+$$
+
+The notation $\mathrm{NP}^{\Sigma_k^P}$ means nondeterministic polynomial-time computation with an oracle for a problem complete for $\Sigma_k^P$. An oracle answers membership queries to that class. In particular,
+
+$$
+\Sigma_1^P = \mathrm{NP},
+\qquad
+\Pi_1^P = \mathrm{coNP},
+\qquad
+\Sigma_2^P = \mathrm{NP}^{\mathrm{NP}}.
+$$
+
+The class $\Pi_2^P$ is the complement of $\Sigma_2^P$ (also written $\mathrm{coNP}^{\mathrm{NP}}$ in the lecture's notation).
+
+A canonical complete problem for $\Sigma_2^P$ is the truth problem for quantified Boolean formulas of the form
+
+$$
+\exists x\ \forall y\ B(x,y),
+$$
+
+where $x$ and $y$ are tuples of Boolean variables and $B$ is a propositional formula. The existential player chooses $x$; the condition must then hold for every choice of $y$.
+
+The problem remains $\Sigma_2^P$-complete when $B$ is in disjunctive normal form with terms containing at most three literals. One way to see the normal-form statement is to rewrite
+
+$$
+\exists x\ \forall y\ B(x,y)
+\quad\Longleftrightarrow\quad
+\exists x\ \neg\exists y\ \neg B(x,y).
+$$
+
+Encode $\neg B$ by a polynomial-size 3CNF formula $C(x,y,z)$, introducing auxiliary variables $z$ for the Boolean operations. The encoding is chosen so that for every fixed assignment to $x,y$, some assignment to $z$ satisfies $C$ exactly when $\neg B$ is true. Then
+
+$$
+\exists x\ \neg\exists y\exists z\ C(x,y,z)
+\quad\Longleftrightarrow\quad
+\exists x\ \forall y\forall z\ \neg C(x,y,z).
+$$
+
+Negating a 3CNF formula produces a DNF whose terms have at most three literals, which gives the restricted matrix form used in the hardness argument.
+
+## General disjunctive programs: $\Sigma_2^P$-completeness
+
+### Membership
+
+To test whether a general disjunctive program has a stable model, nondeterministically guess an interpretation $S$. Construct the reduct $P^S$ and check in polynomial time whether $S$ is a model of it.
+
+The remaining condition is minimality: there must be no proper subset $S' \subset S$ that is also a model of the reduct. An NP oracle can test whether such a proper-subset model exists. The nondeterministic outer computation accepts only when the oracle answers “no.” Thus the problem belongs to $\mathrm{NP}^{\mathrm{NP}} = \Sigma_2^P$.
+
+### Hardness from quantified Boolean formulas
+
+The lecture reduces a quantified formula with a three-literal DNF matrix to stable-model existence. Its example is
+
+$$
+\exists x_1\exists x_2\exists x_3\ \forall y_1\forall y_2\ B,
+$$
+
+where
+
+$$
+B =
+(x_1 \land \neg x_2 \land y_1)
+\lor
+(\neg x_1 \land x_3 \land \neg y_1 \land y_2).
+$$
+
+The slide's general hardness statement uses a DNF whose terms have at most three literals, but its displayed example has four literals in the second term, $(\neg x_1 \land x_3 \land \neg y_1 \land y_2)$. This is a discrepancy in the lecture material; the general completeness result relies on the bounded-term normal form above. Each Boolean variable is represented by two positive atoms: $x_i$ and $x_i'$, or $y_j$ and $y_j'$. The primed atom represents the negative truth choice; it is a distinct atom, not default negation.
+
+The program first makes one of each pair available:
+
+```{.text}
+x1 or x1'.   x2 or x2'.   x3 or x3'.
+y1 or y1'.   y2 or y2'.
+```
+
+A candidate model must select at least one atom from each pair. The rule for $w$ causes a stable model to contain $w$:
+
+```{.text}
+w :- not w.
+```
+
+If $w$ were absent from the candidate, the reduct would retain this rule as the fact $w$, so the candidate could not equal a model of its reduct. If $w$ is present, the rule is removed from the reduct.
+
+The universal choices are made available inside the $w$-candidate, and a satisfied DNF term can support $w$:
+
+```{.text}
+y1  :- w.    y2  :- w.
+y1' :- w.    y2' :- w.
+
+w :- x1,  x2', y1.          % D1
+w :- x1', x3,  y1', y2.     % D2
+```
+
+In the general construction, each DNF term contributes one rule with head $w$ and body containing the atom corresponding to each literal. The primed positive atoms let these literal tests remain in a positive rule body. The second term shown in the slide is transcribed as displayed; in applying the stated three-literal restriction, the formula is first put into the corresponding bounded-term form.
+
+The disjunctive facts require at least one atom from each pair but do not syntactically forbid both atoms from being true. In particular, when $w$ holds, both atoms for every universal variable are derived. Minimality represents the universal quantifier: a proper subset can retain one polarity for each $y_j$, thereby representing a particular universal assignment. The chosen $x$-polarities represent the existential assignment, and the $w$-rules require a satisfied DNF term to support $w$. If some universal assignment falsifies every term, its selected $y$-atoms form a proper-subset model of the reduct without $w$, contradicting minimality. Conversely, if every universal assignment makes at least one term true, no such proper-subset model exists. Thus the construction's minimality test captures the universal quantifier, and stable-model existence captures the truth of the quantified formula.
+
+::: {.theorem-box}
+<div class="theorem-title">Consistency of general disjunctive programs</div>
+
+Deciding whether a general disjunctive program has a stable model is $\Sigma_2^P$-complete, equivalently $\mathrm{NP}^{\mathrm{NP}}$-complete.
+:::
+
+# Decision problems for skeptical entailment
+
+The final slides are marked as additional decision-problem material. They study **skeptical entailment**: whether a literal is true in every stable model of a ground program $P$.
+
+For an atom $A$ and stable model $S$:
+
+- the positive literal $A$ is true in $S$ exactly when $A \in S$;
+- the negative literal $\neg A$ is true in $S$ exactly when $A \notin S$.
+
+Thus $P \models_{\mathrm{sm}} A$ means that $A$ belongs to every stable model, while $P \models_{\mathrm{sm}} \neg A$ means that $A$ belongs to none of them. If $P$ has no stable models, both universal statements hold vacuously. This convention is important when using reductions from consistency.
+
+## Definite programs
+
+A definite program has exactly one stable model $M_P$, its least model. Therefore
+
+$$
+P \models_{\mathrm{sm}} A
+\quad\Longleftrightarrow\quad
+A \in M_P.
+$$
+
+The least model can be computed by iterating the immediate-consequence operator $T_P$, which adds the head of every rule whose body is already satisfied. The process terminates after polynomially many additions, so the positive skeptical query is decidable in polynomial time. The lecture also notes that Horn satisfiability can be decided by a linear-time graph algorithm.
+
+Equivalently, $P \models_{\mathrm{sm}} A$ exactly when adding the classical denial $\leftarrow A$ makes the definite program inconsistent (Horn-SAT). For the negative query,
+
+$$
+P \models_{\mathrm{sm}} \neg A
+\quad\Longleftrightarrow\quad
+A \notin M_P.
+$$
+
+Both queries are therefore polynomial-time decidable for definite programs.
+
+## General programs
+
+For a general program, checking whether a proposed stable model is stable is polynomial: form the reduct and compute its least model. Nevertheless, there may be many stable models, so a skeptical query asks whether **none** of those models violates the queried literal.
+
+### Positive query
+
+The problem of deciding whether a ground general program skeptically entails a positive atom $A$ is coNP-complete.
+
+Its complement asks whether there is a stable model that omits $A$. Such a stable model is a polynomial-size witness and can be checked in polynomial time, so the complement is in NP.
+
+For hardness, the lecture reuses the SAT-to-consistency reduction and adds the rule
+
+```{.text}
+nonphi :- not phi.
+```
+
+The atom $\phi$ marks successful satisfaction. When the formula is satisfiable, stable models contain $\phi$, so none contains $\mathrm{nonphi}$. When the formula is unsatisfiable, the program has no stable models and therefore skeptically entails $\mathrm{nonphi}$ vacuously. Hence $P \models_{\mathrm{sm}} \mathrm{nonphi}$ exactly in the unsatisfiable case; its complement is SAT, which gives coNP-hardness.
+
+::: {.theorem-box}
+<div class="theorem-title">Positive skeptical queries for general programs</div>
+
+Given a ground general program $P$ and atom $A$, deciding whether $P \models_{\mathrm{sm}} A$ is coNP-complete.
+:::
+
+### Negative query
+
+The problem of deciding whether a general program skeptically entails $\neg A$ is also coNP-complete. Its complement asks whether some stable model contains $A$, again a polynomially verifiable witness.
+
+The hardness construction adds the fact $p.$ to the SAT-consistency program. If the formula is satisfiable, every stable model contains $p$, so $\neg p$ is not skeptically entailed. If it is unsatisfiable, no stable model exists and the negative query is vacuously true. Therefore the negative skeptical query is at least as hard as the complement of SAT, and membership places it in coNP.
+
+## Positive disjunctive programs
+
+For positive disjunctive programs, skeptical entailment of a positive atom $A$ is coNP-complete. A counterexample is a model omitting $A$. If any model omits $A$, choose an inclusion-minimal model among such models; it is still a stable model omitting $A$. Thus failure of positive entailment has a polynomial-size witness.
+
+The negative query has higher complexity:
+
+$$
+P \models_{\mathrm{sm}} \neg A
+\quad\Longleftrightarrow\quad
+\text{there is no stable model containing }A.
+$$
+
+A counterexample to this entailment is a stable model containing $A$. In contrast with the positive query, verifying the stability of a candidate requires checking that no proper subset is a model. That nonexistence test uses an NP oracle. The complement query therefore lies in $\Sigma_2^P$, and the skeptical negative query lies in $\Pi_2^P$. The lecture states the matching hardness result, while deferring its proof.
+
+::: {.theorem-box}
+<div class="theorem-title">Skeptical queries for positive disjunctive programs</div>
+
+For a ground positive disjunctive program, skeptical entailment of a positive atom is coNP-complete, while skeptical entailment of a negative literal is $\Pi_2^P$-complete.
+:::
+
+## General disjunctive programs
+
+For a general disjunctive program, the lecture's final classification is the same for either polarity of a queried literal: skeptical entailment is $\Pi_2^P$-complete.
+
+Membership follows by considering the complement. A counterexample is a stable model in which the literal is false. Guess the interpretation and form its reduct; checking that it is a model is polynomial, while excluding every proper-subset model uses an NP oracle. This places the complement in $\Sigma_2^P$, hence skeptical entailment in $\Pi_2^P$.
+
+For hardness, the lecture states that the construction adapts the corresponding result for disjunctive programs without default negation by adding a fact $p.$. The added fact guarantees that every stable model, if one exists, contains $p$; when the program has no stable model, skeptical entailment is vacuously true. The final slides state the completeness result for either polarity of the queried literal without expanding the full reduction for each case.
+
+::: {.theorem-box}
+<div class="theorem-title">Skeptical entailment for general disjunctive programs</div>
+
+For either a positive atom or a negative literal $L$, deciding whether a ground general disjunctive program $P$ skeptically entails $L$ is $\Pi_2^P$-complete.
+:::
+
+## Complexity map
+
+The lecture's results can be read by asking two questions: does the program allow disjunction in heads, and does it allow default negation in bodies? Adding disjunction raises the consistency problem from NP to the second level of the polynomial hierarchy when default negation is also present. The skeptical decision problem quantifies over all stable models, so it has complementary complexity bounds.
+
+| Program family | Consistency | Skeptical positive atom | Skeptical negative literal |
+|---|---|---|---|
+| Definite | Always consistent; unique least model | P | P |
+| General | NP-complete | coNP-complete | coNP-complete |
+| Positive disjunctive | NP-complete | coNP-complete | $\Pi_2^P$-complete |
+| General disjunctive | $\Sigma_2^P$-complete | $\Pi_2^P$-complete | $\Pi_2^P$-complete |
+
+The lecture closes by noting that these different program families are useful for different knowledge-representation tasks. Modern answer-set solvers such as DLV and clingo implement reasoning with these rules. Related applications include modal and temporal logics in verification and description logics in the Semantic Web.
+

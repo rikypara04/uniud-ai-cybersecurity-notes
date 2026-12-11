@@ -140,6 +140,8 @@ website:
             text: "ASP Planning and Puzzle Encodings"
           - href: 02-automated-reasoning/notes/20-asp-laboratory-combinatorial-models.qmd
             text: "ASP Laboratory: Combinatorial Models, Puzzles, and Planning"
+          - href: 02-automated-reasoning/notes/21-knowledge-representation-and-the-complexity-of-logic-programs.qmd
+            text: "Knowledge Representation and the Complexity of Logic Programs"
 
       - section: "Foundations of Cybersecurity and Ethics"
         contents:
