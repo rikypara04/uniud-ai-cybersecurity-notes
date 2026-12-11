@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Knowledge Representation and the Complexity of Logic Programs – MSc Artificial Intelligence &amp; Cybersecurity</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-0a46d1a1a46250a2315cf4fe63fcb590.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-f8955850fd611ae44229807ebcfb1cef.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-0a46d1a1a46250a2315cf4fe63fcb590.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">MSc Artificial Intelligence &amp; Cybersecurity</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../02-automated-reasoning/index.html">Automated Reasoning</a></li><li class="breadcrumb-item"><a href="../../02-automated-reasoning/notes/21-knowledge-representation-and-the-complexity-of-logic-programs.html">Knowledge Representation and the Complexity of Logic Programs</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Complexity and Information Theory</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/01-introduction-to-information-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Information Theory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/02-information-probability-and-random-variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Information, Probability, and Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/03-properties-of-entropy-and-conditional-entropy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Properties of Entropy and Conditional Entropy</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/04-mutual-information-relative-entropy-and-source-coding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mutual Information, Relative Entropy, and Source Coding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/05-prefix-codes-and-kraft-mcmillan-inequality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefix Codes and the Kraft-McMillan Inequality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/06-shannon-codes-huffman-codes-and-asymptotic-optimality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Shannon Codes, Huffman Codes, and Asymptotic Optimality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/07-lz77-and-kolmogorov-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">LZ77 Compression and Kolmogorov Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/08-kolmogorov-complexity-and-entropy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kolmogorov Complexity and Its Relation to Entropy</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/09-computational-complexity-models-and-cost-criteria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Computational Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/10-operational-semantics-time-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Operational Semantics and Time Complexity of Turing Machines</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/11-multitape-simulation-time-speedup.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Multitape Simulation, Time Complexity, and Linear Speed-Up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/12-time-and-space-complexity-classes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Time and Space Complexity Classes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/13-random-access-machines-and-nondeterministic-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Random-Access Machines and Nondeterministic Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/14-reachability-proper-functions-and-complements.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reachability, Proper Complexity Bounds, and Complements</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/15-deterministic-time-hierarchy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Deterministic Time Hierarchy Theorem</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/16-gap-theorem-and-time-space-relationships.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Gap Theorem and Relationships Between Time and Space Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/17-reachability-and-space-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reachability Methods and Space Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/18-reductions-and-completeness.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Space Complementation, Reductions, and Completeness</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/19-reachability-2-sat-and-nl-completeness.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reachability, 2-SAT, and NL-Completeness</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Automated Reasoning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/01-introduction-to-automated-reasoning-and-constraint-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Automated Reasoning and Constraint Programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/02-sat-encodings-and-dpll.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SAT Encodings and DPLL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Constraint Propagation and Local Consistency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/04-bounds-hyper-arc-and-path-consistency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bounds, Hyper-Arc, and Path Consistency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/05-minizinc-search-annotations-and-modeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MiniZinc Search Annotations and Constraint Modelling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/06-minizinc-modeling-examples-and-exercises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MiniZinc Modelling through Classical Constraint Problems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/07-scheduling-hamming-codes-and-timetabling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scheduling Models, Hamming Codes, and Timetabling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/08-constraint-optimization-local-search-and-bioinformatics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Constraint Optimization, Large Neighbourhood Search, and Bioinformatics Models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/09-global-constraints-matching-and-cumulative-scheduling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Global Constraints, Matching-Based Filtering, and Cumulative Scheduling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/10-syntax-and-definite-clause-programs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Syntax of Logic Programming and Definite-Clause Programs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/11-semantics-of-logic-programs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Semantics of Logic Programs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/12-unification-sld-resolution-and-computability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Unification, SLD Resolution, and the Limits of Computation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bottom-Up Semantics and Fixpoint Computation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/14-negation-program-completion-stable-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Negation, Program Completion, and Stable Models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/15-stable-models-and-answer-set-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stable Models and Answer Set Programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/16-asp-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ASP Programming: Syntactic Extensions and Modelling Examples</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ASP Modelling: Combinatorial Problems and Optimization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Knowledge Representation and Commonsense Reasoning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/19-asp-planning-and-puzzle-encodings.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ASP Planning and Puzzle Encodings</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/20-asp-laboratory-combinatorial-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ASP Laboratory: Combinatorial Models, Puzzles, and Planning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/21-knowledge-representation-and-the-complexity-of-logic-programs.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Knowledge Representation and the Complexity of Logic Programs</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Foundations of Cybersecurity and Ethics</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/01-introduction-to-formal-verification-and-logic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Formal Verification and Logic</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/02-classical-logics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Classical Logics: Propositional Logic, QBF, and First-Order Logic</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/03-games-in-logic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Games in Logic and First-Order Definability</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/04-learning-automata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Learning Automata and Sequential Transducers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/05-uppaal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Modelling and Verification in UPPAAL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/06-symbolic-verification-with-tamarin.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Symbolic Verification of Security Protocols with Tamarin</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Module 2</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-2/notes/01-preliminaries-on-automata-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preliminaries on Automata Theory: Finite Words and Finite-State Automata</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-2/notes/02-nondeterministic-automata-epsilon-transitions-and-regular-expressions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Nondeterministic Automata, Epsilon Transitions, and Regular Expressions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-2/notes/03-regular-languages-automata-and-closure-properties.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Regular Languages, Automata, and Closure Properties</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Deep Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/notes/01-introduction-to-deep-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Deep Learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/notes/02-neural-networks-training-and-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Neural Networks, Training, and Optimization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/notes/03-convolutional-neural-networks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Convolutional Neural Networks for Visual Recognition</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#knowledge-representation-and-computational-complexity" id="toc-knowledge-representation-and-computational-complexity" class="nav-link active" data-scroll-target="#knowledge-representation-and-computational-complexity"><span class="header-section-number">1</span> Knowledge representation and computational complexity</a>
+  <ul class="collapse">
+  <li><a href="#definite-programs" id="toc-definite-programs" class="nav-link" data-scroll-target="#definite-programs"><span class="header-section-number">1.1</span> Definite programs</a></li>
+  <li><a href="#general-programs-and-default-negation" id="toc-general-programs-and-default-negation" class="nav-link" data-scroll-target="#general-programs-and-default-negation"><span class="header-section-number">1.2</span> General programs and default negation</a>
+  <ul class="collapse">
+  <li><a href="#the-gelfondlifschitz-reduct" id="toc-the-gelfondlifschitz-reduct" class="nav-link" data-scroll-target="#the-gelfondlifschitz-reduct"><span class="header-section-number">1.2.1</span> The Gelfond–Lifschitz reduct</a></li>
+  </ul></li>
+  <li><a href="#disjunctive-heads-and-minimality" id="toc-disjunctive-heads-and-minimality" class="nav-link" data-scroll-target="#disjunctive-heads-and-minimality"><span class="header-section-number">1.3</span> Disjunctive heads and minimality</a>
+  <ul class="collapse">
+  <li><a href="#the-lazarus-example" id="toc-the-lazarus-example" class="nav-link" data-scroll-target="#the-lazarus-example"><span class="header-section-number">1.3.1</span> The Lazarus example</a></li>
+  <li><a href="#a-second-minimality-example" id="toc-a-second-minimality-example" class="nav-link" data-scroll-target="#a-second-minimality-example"><span class="header-section-number">1.3.2</span> A second minimality example</a></li>
+  <li><a href="#encoding-a-3-coloring" id="toc-encoding-a-3-coloring" class="nav-link" data-scroll-target="#encoding-a-3-coloring"><span class="header-section-number">1.3.3</span> Encoding a 3-coloring</a></li>
+  </ul></li>
+  <li><a href="#general-disjunctive-programs" id="toc-general-disjunctive-programs" class="nav-link" data-scroll-target="#general-disjunctive-programs"><span class="header-section-number">1.4</span> General disjunctive programs</a></li>
+  <li><a href="#strategic-companies" id="toc-strategic-companies" class="nav-link" data-scroll-target="#strategic-companies"><span class="header-section-number">1.5</span> Strategic Companies</a></li>
+  </ul></li>
+  <li><a href="#the-consistency-problem" id="toc-the-consistency-problem" class="nav-link" data-scroll-target="#the-consistency-problem"><span class="header-section-number">2</span> The consistency problem</a>
+  <ul class="collapse">
+  <li><a href="#definite-programs-1" id="toc-definite-programs-1" class="nav-link" data-scroll-target="#definite-programs-1"><span class="header-section-number">2.1</span> Definite programs</a></li>
+  <li><a href="#general-programs-np-completeness" id="toc-general-programs-np-completeness" class="nav-link" data-scroll-target="#general-programs-np-completeness"><span class="header-section-number">2.2</span> General programs: NP-completeness</a></li>
+  <li><a href="#positive-disjunctive-programs-np-completeness" id="toc-positive-disjunctive-programs-np-completeness" class="nav-link" data-scroll-target="#positive-disjunctive-programs-np-completeness"><span class="header-section-number">2.3</span> Positive disjunctive programs: NP-completeness</a></li>
+  <li><a href="#the-polynomial-hierarchy" id="toc-the-polynomial-hierarchy" class="nav-link" data-scroll-target="#the-polynomial-hierarchy"><span class="header-section-number">2.4</span> The polynomial hierarchy</a></li>
+  <li><a href="#general-disjunctive-programs-sigma_2p-completeness" id="toc-general-disjunctive-programs-sigma_2p-completeness" class="nav-link" data-scroll-target="#general-disjunctive-programs-sigma_2p-completeness"><span class="header-section-number">2.5</span> General disjunctive programs: <span class="math inline">\(\Sigma_2^P\)</span>-completeness</a>
+  <ul class="collapse">
+  <li><a href="#membership" id="toc-membership" class="nav-link" data-scroll-target="#membership"><span class="header-section-number">2.5.1</span> Membership</a></li>
+  <li><a href="#hardness-from-quantified-boolean-formulas" id="toc-hardness-from-quantified-boolean-formulas" class="nav-link" data-scroll-target="#hardness-from-quantified-boolean-formulas"><span class="header-section-number">2.5.2</span> Hardness from quantified Boolean formulas</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#decision-problems-for-skeptical-entailment" id="toc-decision-problems-for-skeptical-entailment" class="nav-link" data-scroll-target="#decision-problems-for-skeptical-entailment"><span class="header-section-number">3</span> Decision problems for skeptical entailment</a>
+  <ul class="collapse">
+  <li><a href="#definite-programs-2" id="toc-definite-programs-2" class="nav-link" data-scroll-target="#definite-programs-2"><span class="header-section-number">3.1</span> Definite programs</a></li>
+  <li><a href="#general-programs" id="toc-general-programs" class="nav-link" data-scroll-target="#general-programs"><span class="header-section-number">3.2</span> General programs</a>
+  <ul class="collapse">
+  <li><a href="#positive-query" id="toc-positive-query" class="nav-link" data-scroll-target="#positive-query"><span class="header-section-number">3.2.1</span> Positive query</a></li>
+  <li><a href="#negative-query" id="toc-negative-query" class="nav-link" data-scroll-target="#negative-query"><span class="header-section-number">3.2.2</span> Negative query</a></li>
+  </ul></li>
+  <li><a href="#positive-disjunctive-programs" id="toc-positive-disjunctive-programs" class="nav-link" data-scroll-target="#positive-disjunctive-programs"><span class="header-section-number">3.3</span> Positive disjunctive programs</a></li>
+  <li><a href="#general-disjunctive-programs-1" id="toc-general-disjunctive-programs-1" class="nav-link" data-scroll-target="#general-disjunctive-programs-1"><span class="header-section-number">3.4</span> General disjunctive programs</a></li>
+  <li><a href="#complexity-map" id="toc-complexity-map" class="nav-link" data-scroll-target="#complexity-map"><span class="header-section-number">3.5</span> Complexity map</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../02-automated-reasoning/index.html">Automated Reasoning</a></li><li class="breadcrumb-item"><a href="../../02-automated-reasoning/notes/21-knowledge-representation-and-the-complexity-of-logic-programs.html">Knowledge Representation and the Complexity of Logic Programs</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Knowledge Representation and the Complexity of Logic Programs</h1>
+<p class="subtitle lead">Lecture 21 - 11 December 2026</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<style>
+.theorem-box {
+  border: 2px solid #b02a37;
+  border-left: 0.55rem solid #b02a37;
+  border-radius: 0.45rem;
+  padding: 1rem 1.15rem 0.85rem;
+  margin: 1.25rem 0;
+  background: rgba(176, 42, 55, 0.07);
+}
+.theorem-box > :first-child { margin-top: 0; }
+.theorem-box > :last-child { margin-bottom: 0; }
+.theorem-title {
+  color: #b02a37;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+@media (prefers-color-scheme: dark) {
+  .theorem-box {
+    background: rgba(255, 107, 122, 0.10);
+    border-color: #ff6b7a;
+  }
+  .theorem-title { color: #ff8a96; }
+}
+</style>
+<section id="knowledge-representation-and-computational-complexity" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Knowledge representation and computational complexity</h1>
+<p>Logic programs represent knowledge as rules and constraints. A program can describe facts that must hold, alternatives that remain possible, and conditions that rule out an interpretation. The central semantic object in this lecture is a <strong>stable model</strong>: an interpretation that satisfies the program and is supported by its rules in the appropriate minimal sense.</p>
+<p>The lecture compares four syntactic families. Their expressive features differ, and those differences change the complexity of deciding whether a program has a stable model.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Program family</th>
+<th>Rule heads</th>
+<th>Rule bodies</th>
+<th>Stable-model characterization</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Definite</td>
+<td>One atom</td>
+<td>Positive atoms</td>
+<td>The unique least Herbrand model</td>
+</tr>
+<tr class="even">
+<td>General</td>
+<td>One atom</td>
+<td>Positive and default-negated atoms</td>
+<td>The least model of the Gelfond–Lifschitz reduct</td>
+</tr>
+<tr class="odd">
+<td>Positive disjunctive</td>
+<td>A disjunction of atoms</td>
+<td>Positive atoms</td>
+<td>A minimal Herbrand model</td>
+</tr>
+<tr class="even">
+<td>General disjunctive</td>
+<td>A disjunction of atoms</td>
+<td>Positive and default-negated atoms</td>
+<td>A minimal model of the reduct</td>
+</tr>
+</tbody>
+</table>
+<p>The word <strong>positive</strong> means that default negation does not occur in rule bodies. A denial, written with an empty head, is a constraint that forbids any interpretation satisfying its body.</p>
+<section id="definite-programs" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="definite-programs"><span class="header-section-number">1.1</span> Definite programs</h2>
+<p>A definite rule has one atom in its head and a conjunction of atoms in its body:</p>
+<p><span class="math display">\[
+A \leftarrow B_1,\ldots,B_m.
+\]</span></p>
+<p>It means that whenever all of <span class="math inline">\(B_1,\ldots,B_m\)</span> hold, <span class="math inline">\(A\)</span> must also hold. A fact is the special case with an empty body, such as <span class="math inline">\(man(lazzarus)\)</span>.</p>
+<p>Let <span class="math inline">\(HB_P\)</span> be the Herbrand base of a ground program <span class="math inline">\(P\)</span>: the set of all ground atoms that can be formed from the program’s predicate symbols and constants. A Herbrand interpretation is a subset of <span class="math inline">\(HB_P\)</span>. It declares precisely the atoms in that subset to be true.</p>
+<p>Definite programs have a particularly simple semantics. Their rules repeatedly derive atoms from facts and already derived atoms. This process reaches a least fixed point, which is contained in every model of the program.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Least-model property for definite programs
+</div>
+<p>Every definite program has exactly one stable model. It is the least Herbrand model of the program.</p>
+</div>
+<p>This gives both a semantic and an algorithmic simplification: there are no competing stable models to choose among. Later in the lecture, this property makes the consistency problem for definite programs trivial: a definite program always has its unique stable model.</p>
+</section>
+<section id="general-programs-and-default-negation" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="general-programs-and-default-negation"><span class="header-section-number">1.2</span> General programs and default negation</h2>
+<p>A general (normal) rule allows default-negated atoms in its body:</p>
+<p><span class="math display">\[
+A \leftarrow B_1,\ldots,B_m,\ \operatorname{not} C_1,\ldots,\operatorname{not} C_n.
+\]</span></p>
+<p>Here <span class="math inline">\(\operatorname{not} C\)</span> means that <span class="math inline">\(C\)</span> is not known to hold in the candidate interpretation. It is default negation; it is not the same connective as classical negation. For example, failure to derive <span class="math inline">\(living(x)\)</span> may allow a rule for <span class="math inline">\(dead(x)\)</span> to apply, without asserting a classical contradiction between living and dead.</p>
+<p>Because a rule’s applicability depends on which atoms are in the candidate model, stable-model checking first turns the program into a positive program.</p>
+<section id="the-gelfondlifschitz-reduct" class="level3" data-number="1.2.1">
+<h3 data-number="1.2.1" class="anchored" data-anchor-id="the-gelfondlifschitz-reduct"><span class="header-section-number">1.2.1</span> The Gelfond–Lifschitz reduct</h3>
+<p>For a ground program <span class="math inline">\(P\)</span> and a candidate interpretation <span class="math inline">\(S\)</span>, the <strong>Gelfond–Lifschitz reduct</strong> <span class="math inline">\(P^S\)</span> is constructed in two steps:</p>
+<ol type="1">
+<li>Delete every rule containing a body literal <span class="math inline">\(\operatorname{not} A\)</span> for which <span class="math inline">\(A \in S\)</span>.</li>
+<li>In every remaining rule, remove all default-negated body literals.</li>
+</ol>
+<p>The resulting program is positive. Its stable model, if the original candidate is stable, must be the least model in the normal case and a minimal model in the disjunctive case.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js" data-fig-alt="A candidate interpretation determines which rules are removed from the program. Default negation is then erased, and the remaining positive program is checked for its least or minimal model.">flowchart LR
+  p["Ground program P"] --&gt; s["Candidate interpretation S"]
+  s --&gt; r["Form reduct P^S"]
+  p --&gt; r
+  r --&gt; m["Find least or minimal model"]
+  m --&gt; c["Compare with S"]
+</pre>
+</div>
+<p></p><figcaption> Stable-model checking first forms a positive reduct relative to a candidate, then checks the reduct’s least or minimal model.</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The comparison is essential. Merely satisfying the original rules is not enough: the candidate must be exactly the model selected by its reduct.</p>
+<p>For a concrete general program, take:</p>
+<pre class="text"><code>dead(X) :- man(X), not living(X).
+man(lazzarus).</code></pre>
+<p>The fact makes <span class="math inline">\(man(lazzarus)\)</span> true. Since there is no rule deriving <span class="math inline">\(living(lazzarus)\)</span>, the default-negated condition succeeds, and the first rule derives <span class="math inline">\(dead(lazzarus)\)</span>. The unique stable model is therefore</p>
+<p><span class="math display">\[
+\{man(lazzarus), dead(lazzarus)\}.
+\]</span></p>
+<p>In contrast, replacing the default-negated body condition with a positive condition would require evidence for <span class="math inline">\(living(lazzarus)\)</span> and would not derive <span class="math inline">\(dead(lazzarus)\)</span> from the given facts.</p>
+</section>
+</section>
+<section id="disjunctive-heads-and-minimality" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="disjunctive-heads-and-minimality"><span class="header-section-number">1.3</span> Disjunctive heads and minimality</h2>
+<p>A positive disjunctive rule has a disjunction in its head and a conjunction of positive atoms in its body:</p>
+<p><span class="math display">\[
+A_1 \operatorname{or} \cdots \operatorname{or} A_k
+\leftarrow B_1,\ldots,B_m.
+\]</span></p>
+<p>If the body is true, at least one head atom must be true. The rule does not choose which one; the possible choices are represented by different models. An empty head is a denial:</p>
+<p><span class="math display">\[
+\leftarrow B_1,\ldots,B_m,
+\]</span></p>
+<p>which forbids any model in which all body atoms hold.</p>
+<p>For positive disjunctive programs, stable models are the <strong>minimal Herbrand models</strong>. Minimality is with respect to set inclusion: a model is minimal if no proper subset of it is also a model. Minimal does not mean “having the smallest numerical cardinality among all models”; two incomparable models can both be minimal.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Stable models of positive disjunctive programs
+</div>
+<p>For a positive disjunctive program, an interpretation is a stable model exactly when it is a minimal Herbrand model of the program.</p>
+</div>
+<section id="the-lazarus-example" class="level3" data-number="1.3.1">
+<h3 data-number="1.3.1" class="anchored" data-anchor-id="the-lazarus-example"><span class="header-section-number">1.3.1</span> The Lazarus example</h3>
+<p>The rule</p>
+<pre class="text"><code>living(X) or dead(X) :- man(X).
+man(lazzarus).</code></pre>
+<p>says that every man must be either living or dead, while the fact identifies Lazarus as a man. The two minimal models are</p>
+<p><span class="math display">\[
+\{man(lazzarus), living(lazzarus)\}
+\quad\text{and}\quad
+\{man(lazzarus), dead(lazzarus)\}.
+\]</span></p>
+<p>The interpretation containing both alternatives,</p>
+<p><span class="math display">\[
+\{man(lazzarus), living(lazzarus), dead(lazzarus)\},
+\]</span></p>
+<p>is a model, but it is not minimal: it has either of the preceding models as a proper subset. This example separates ordinary modelhood from stable-modelhood.</p>
+</section>
+<section id="a-second-minimality-example" class="level3" data-number="1.3.2">
+<h3 data-number="1.3.2" class="anchored" data-anchor-id="a-second-minimality-example"><span class="header-section-number">1.3.2</span> A second minimality example</h3>
+<p>Consider:</p>
+<pre class="text"><code>a or b.
+b or c :- a.</code></pre>
+<p>The first rule is a disjunctive fact: at least one of <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> must hold. The second rule says that if <span class="math inline">\(a\)</span> holds, then <span class="math inline">\(b\)</span> or <span class="math inline">\(c\)</span> must hold.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 28%">
+<col style="width: 28%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Interpretation</th>
+<th style="text-align: right;">Model?</th>
+<th style="text-align: right;">Minimal?</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\{a,b\}\)</span></td>
+<td style="text-align: right;">Yes</td>
+<td style="text-align: right;">No</td>
+<td><span class="math inline">\(\{b\}\)</span> is a proper-subset model</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\{a,c\}\)</span></td>
+<td style="text-align: right;">Yes</td>
+<td style="text-align: right;">Yes</td>
+<td>Neither proper subset satisfies the first rule and second rule together</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\{b\}\)</span></td>
+<td style="text-align: right;">Yes</td>
+<td style="text-align: right;">Yes</td>
+<td>It satisfies the disjunctive fact and the second rule is inactive</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\{b,c\}\)</span></td>
+<td style="text-align: right;">Yes</td>
+<td style="text-align: right;">No</td>
+<td><span class="math inline">\(\{b\}\)</span> is a proper-subset model</td>
+</tr>
+</tbody>
+</table>
+<p>Thus the stable models are <span class="math inline">\(\{a,c\}\)</span> and <span class="math inline">\(\{b\}\)</span>. In particular, the second rule does not require <span class="math inline">\(c\)</span> whenever <span class="math inline">\(a\)</span> is true: it requires the disjunction <span class="math inline">\(b\)</span> or <span class="math inline">\(c\)</span>, and <span class="math inline">\(b\)</span> can already satisfy it.</p>
+</section>
+<section id="encoding-a-3-coloring" class="level3" data-number="1.3.3">
+<h3 data-number="1.3.3" class="anchored" data-anchor-id="encoding-a-3-coloring"><span class="header-section-number">1.3.3</span> Encoding a 3-coloring</h3>
+<p>Suppose the input graph has predicates <span class="math inline">\(node(X)\)</span> and <span class="math inline">\(edge(A,B)\)</span>. A node must receive one of three colors, and adjacent nodes cannot share a color:</p>
+<pre class="text"><code>color(red). color(green). color(blue).
+
+colored(X,red) or colored(X,green) or colored(X,blue) :-
+    node(X).
+
+:- color(C), edge(A,B), colored(A,C), colored(B,C).</code></pre>
+<p>The three facts provide the available colors. The disjunctive rule requires every node to have at least one of them. The denial rules out an edge whose endpoints have the same color. Minimality removes unnecessary color atoms, so each stable model represents a valid coloring with one selected color for each node. A graph with no valid 3-coloring has no stable model for this encoding.</p>
+<p>The denial is important: without it, the rules would express that nodes receive colors but would not express the adjacency restriction. The disjunctive rule alone also permits multiple colors in an ordinary model; stable-model minimality is what removes additional color assignments when they are not needed to satisfy the rules.</p>
+</section>
+</section>
+<section id="general-disjunctive-programs" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="general-disjunctive-programs"><span class="header-section-number">1.4</span> General disjunctive programs</h2>
+<p>A general disjunctive rule combines disjunctive heads with default negation in the body:</p>
+<p><span class="math display">\[
+A_1 \operatorname{or} \cdots \operatorname{or} A_k
+\leftarrow
+B_1,\ldots,B_m,\ \operatorname{not} C_1,\ldots,\operatorname{not} C_n.
+\]</span></p>
+<p>The reduct is formed relative to a candidate in the same way as for a general program: discard rules defeated by a default-negated atom in the candidate, then erase the remaining default-negated literals. The candidate is stable precisely when it is a minimal model of this positive disjunctive reduct.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Stable models of general disjunctive programs
+</div>
+<p>A ground interpretation <span class="math inline">\(S\)</span> is a stable model of a general disjunctive program <span class="math inline">\(P\)</span> exactly when <span class="math inline">\(S\)</span> is a minimal Herbrand model of the Gelfond–Lifschitz reduct <span class="math inline">\(P^S\)</span>.</p>
+</div>
+<p>This definition combines two sources of nondeterminism: disjunctive heads leave alternative atoms to be selected, while default negation makes the rules retained in the reduct depend on the candidate.</p>
+</section>
+<section id="strategic-companies" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="strategic-companies"><span class="header-section-number">1.5</span> Strategic Companies</h2>
+<p>The Strategic Companies problem illustrates the expressive power of positive disjunction together with minimality. The input specifies a set <span class="math inline">\(C\)</span> of companies, a set <span class="math inline">\(G\)</span> of goods, which companies produce each good, and which companies control (own) each company.</p>
+<p>A set <span class="math inline">\(S \subseteq C\)</span> is strategic when it satisfies the following conditions:</p>
+<ol type="1">
+<li><strong>Coverage:</strong> every good is produced by at least one company in <span class="math inline">\(S\)</span>.</li>
+<li><strong>Control closure:</strong> if all owners of a company belong to <span class="math inline">\(S\)</span>, that company belongs to <span class="math inline">\(S\)</span>.</li>
+<li><strong>Minimality:</strong> no proper subset of <span class="math inline">\(S\)</span> still satisfies coverage and control closure.</li>
+</ol>
+<p>The associated decision problem asks whether there is a strategic set containing two specified companies. The lecture classifies this problem as <span class="math inline">\(\mathrm{NP}^{\mathrm{NP}}\)</span>-complete, equivalently <span class="math inline">\(\Sigma_2^P\)</span>-complete.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Strategic Companies
+</div>
+<p>Deciding whether a strategic set contains a specified pair of companies is <span class="math inline">\(\mathrm{NP}^{\mathrm{NP}}\)</span>-complete (<span class="math inline">\(\Sigma_2^P\)</span>-complete).</p>
+</div>
+<p>The input format bounds the number of producers of a good and the number of owners of a company by four. Lists shorter than four can be padded by repeating an entry. Repetition does not change the intended “at least one producer” condition or the requirement that all listed owners be strategic.</p>
+<p>The example input is:</p>
+<pre class="text"><code>produced_by(pasta,barilla,amato,dececco,divella).
+produced_by(tonno,callipo,star,almera,asdomar).
+controlled_by(callipo,star,almera,asdomar,barilla).
+controlled_by(barilla,callipo,almera,dececco,star).
+strategic_pair(callipo,barilla).</code></pre>
+<p>A rule chooses at least one listed producer for each good:</p>
+<pre class="text"><code>strategic(X1) or strategic(X2) or strategic(X3) or strategic(X4) :-
+    produced_by(G,X1,X2,X3,X4).</code></pre>
+<p>This is a compact way to express coverage: whenever a good has the listed producers, some producer must be strategic. The closure condition is represented by:</p>
+<pre class="text"><code>strategic(W) :-
+    controlled_by(W,X1,X2,X3,X4),
+    strategic(X1), strategic(X2), strategic(X3), strategic(X4).</code></pre>
+<p>If all four listed owners of <span class="math inline">\(W\)</span> are strategic, the rule derives that <span class="math inline">\(W\)</span> is strategic. Minimality ensures that the resulting strategic set contains no company that can be removed while preserving the conditions.</p>
+<p>Finally, the required pair is enforced by denials:</p>
+<pre class="text"><code>:- strategic_pair(X,Y), not strategic(X).
+:- strategic_pair(X,Y), not strategic(Y).</code></pre>
+<p>A stable model can satisfy these rules only if both companies in the input pair belong to the strategic set. The longer producer rules mentioned in the lecture are superfluous for this encoding: the disjunctive coverage rule already requires a strategic producer for every good.</p>
+</section>
+</section>
+<section id="the-consistency-problem" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> The consistency problem</h1>
+<p>For a ground program <span class="math inline">\(P\)</span>, the <strong>consistency problem</strong> asks whether <span class="math inline">\(P\)</span> has at least one stable model. This is a decision problem: it asks whether such a model exists, not for a particular model or for the full list of models.</p>
+<section id="definite-programs-1" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="definite-programs-1"><span class="header-section-number">2.1</span> Definite programs</h2>
+<p>Every definite program has a unique least model, which is also its unique stable model. Consequently, every definite program is consistent. Computing that model is a separate task, but the yes/no consistency question is always answered “yes.”</p>
+</section>
+<section id="general-programs-np-completeness" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="general-programs-np-completeness"><span class="header-section-number">2.2</span> General programs: NP-completeness</h2>
+<p>For a ground general program, a candidate stable model can be represented by the atoms it contains. Atoms outside the program’s Herbrand base need not be guessed, so the certificate has polynomial size. Given a candidate <span class="math inline">\(S\)</span>, form its reduct and compute the least model of the resulting definite program. Then check whether that least model is exactly <span class="math inline">\(S\)</span>. This check is polynomial, so consistency is in NP.</p>
+<p>The problem is NP-hard by a reduction from 3SAT. The lecture’s example formula is</p>
+<p><span class="math display">\[
+\varphi =
+(A \lor \neg B \lor C)
+\land
+(\neg A \lor B \lor \neg C).
+\]</span></p>
+<p>For each Boolean variable, the program uses a pair of atoms, one for each truth value:</p>
+<pre class="text"><code>a  :- not na.     na :- not a.
+b  :- not nb.     nb :- not b.
+c  :- not nc.     nc :- not c.</code></pre>
+<p>In a stable model, exactly one atom from each pair is selected. For example, <span class="math inline">\(a\)</span> represents that <span class="math inline">\(A\)</span> is true and <span class="math inline">\(na\)</span> that <span class="math inline">\(A\)</span> is false. Atoms <span class="math inline">\(c1\)</span> and <span class="math inline">\(c2\)</span> record whether the corresponding clauses are satisfied:</p>
+<pre class="text"><code>c1 :- a.    c1 :- nb.    c1 :- c.
+c2 :- na.   c2 :- b.     c2 :- nc.
+
+:- not c1.
+:- not c2.</code></pre>
+<p>Each clause atom is derived if at least one of its literals is true. The denials require both clauses to be satisfied. Extending this construction to all variables and clauses of a 3CNF formula gives a stable model exactly when the formula is satisfiable.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Consistency of general programs
+</div>
+<p>Deciding whether a ground general program has a stable model is NP-complete.</p>
+</div>
+</section>
+<section id="positive-disjunctive-programs-np-completeness" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="positive-disjunctive-programs-np-completeness"><span class="header-section-number">2.3</span> Positive disjunctive programs: NP-completeness</h2>
+<p>Membership in NP follows by guessing a Herbrand interpretation and checking in polynomial time whether it is a model. If the program has any model, then, because its Herbrand base is finite, some model is inclusion-minimal. That minimal model is stable for a positive disjunctive program.</p>
+<p>The qualification about denials matters. If there are no denials, the full Herbrand base is always a model: every positive rule whose body is true has its head atoms in the full interpretation. With denials, the full Herbrand base may violate a constraint, but any existing model still has an inclusion-minimal model.</p>
+<p>The hardness slide illustrates the correspondence with a 3SAT instance:</p>
+<p><span class="math display">\[
+\varphi =
+(A \lor \neg B \lor C)
+\land
+(\neg A \lor B \lor \neg C)
+\land
+(\neg A \lor \neg B)
+\]</span></p>
+<p>using the positive disjunctive program</p>
+<pre class="text"><code>a or c :- b.
+b :- a,c.
+:- a,b.</code></pre>
+<p>The slide states that the displayed program has a model exactly when this displayed formula is satisfiable. For this instance, both sides are true: for example, <span class="math inline">\(A=\mathrm{false}\)</span>, <span class="math inline">\(B=\mathrm{false}\)</span>, <span class="math inline">\(C=\mathrm{true}\)</span> satisfies all three clauses, and <span class="math inline">\(\{a\}\)</span> is a model of the program. The program as printed does not show a complete variable-by-variable and clause-by-clause mapping for arbitrary 3SAT instances, so it should be read as a compact illustration accompanying the hardness theorem, not as the entire general reduction.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Consistency of positive disjunctive programs
+</div>
+<p>Deciding whether a positive disjunctive program has a stable model is NP-complete.</p>
+</div>
+</section>
+<section id="the-polynomial-hierarchy" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="the-polynomial-hierarchy"><span class="header-section-number">2.4</span> The polynomial hierarchy</h2>
+<p>The consistency problem for general disjunctive programs requires one more level of complexity than NP. To state the result, the lecture introduces the polynomial hierarchy.</p>
+<p>The classes at level zero are</p>
+<p><span class="math display">\[
+\Sigma_0^P = \Pi_0^P = P.
+\]</span></p>
+<p>For <span class="math inline">\(k \geq 0\)</span>, define</p>
+<p><span class="math display">\[
+\Sigma_{k+1}^P = \mathrm{NP}^{\Sigma_k^P},
+\qquad
+\Pi_{k+1}^P = \operatorname{co}\text{-}\Sigma_{k+1}^P.
+\]</span></p>
+<p>The notation <span class="math inline">\(\mathrm{NP}^{\Sigma_k^P}\)</span> means nondeterministic polynomial-time computation with an oracle for a problem complete for <span class="math inline">\(\Sigma_k^P\)</span>. An oracle answers membership queries to that class. In particular,</p>
+<p><span class="math display">\[
+\Sigma_1^P = \mathrm{NP},
+\qquad
+\Pi_1^P = \mathrm{coNP},
+\qquad
+\Sigma_2^P = \mathrm{NP}^{\mathrm{NP}}.
+\]</span></p>
+<p>The class <span class="math inline">\(\Pi_2^P\)</span> is the complement of <span class="math inline">\(\Sigma_2^P\)</span> (also written <span class="math inline">\(\mathrm{coNP}^{\mathrm{NP}}\)</span> in the lecture’s notation).</p>
+<p>A canonical complete problem for <span class="math inline">\(\Sigma_2^P\)</span> is the truth problem for quantified Boolean formulas of the form</p>
+<p><span class="math display">\[
+\exists x\ \forall y\ B(x,y),
+\]</span></p>
+<p>where <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> are tuples of Boolean variables and <span class="math inline">\(B\)</span> is a propositional formula. The existential player chooses <span class="math inline">\(x\)</span>; the condition must then hold for every choice of <span class="math inline">\(y\)</span>.</p>
+<p>The problem remains <span class="math inline">\(\Sigma_2^P\)</span>-complete when <span class="math inline">\(B\)</span> is in disjunctive normal form with terms containing at most three literals. One way to see the normal-form statement is to rewrite</p>
+<p><span class="math display">\[
+\exists x\ \forall y\ B(x,y)
+\quad\Longleftrightarrow\quad
+\exists x\ \neg\exists y\ \neg B(x,y).
+\]</span></p>
+<p>Encode <span class="math inline">\(\neg B\)</span> by a polynomial-size 3CNF formula <span class="math inline">\(C(x,y,z)\)</span>, introducing auxiliary variables <span class="math inline">\(z\)</span> for the Boolean operations. The encoding is chosen so that for every fixed assignment to <span class="math inline">\(x,y\)</span>, some assignment to <span class="math inline">\(z\)</span> satisfies <span class="math inline">\(C\)</span> exactly when <span class="math inline">\(\neg B\)</span> is true. Then</p>
+<p><span class="math display">\[
+\exists x\ \neg\exists y\exists z\ C(x,y,z)
+\quad\Longleftrightarrow\quad
+\exists x\ \forall y\forall z\ \neg C(x,y,z).
+\]</span></p>
+<p>Negating a 3CNF formula produces a DNF whose terms have at most three literals, which gives the restricted matrix form used in the hardness argument.</p>
+</section>
+<section id="general-disjunctive-programs-sigma_2p-completeness" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="general-disjunctive-programs-sigma_2p-completeness"><span class="header-section-number">2.5</span> General disjunctive programs: <span class="math inline">\(\Sigma_2^P\)</span>-completeness</h2>
+<section id="membership" class="level3" data-number="2.5.1">
+<h3 data-number="2.5.1" class="anchored" data-anchor-id="membership"><span class="header-section-number">2.5.1</span> Membership</h3>
+<p>To test whether a general disjunctive program has a stable model, nondeterministically guess an interpretation <span class="math inline">\(S\)</span>. Construct the reduct <span class="math inline">\(P^S\)</span> and check in polynomial time whether <span class="math inline">\(S\)</span> is a model of it.</p>
+<p>The remaining condition is minimality: there must be no proper subset <span class="math inline">\(S' \subset S\)</span> that is also a model of the reduct. An NP oracle can test whether such a proper-subset model exists. The nondeterministic outer computation accepts only when the oracle answers “no.” Thus the problem belongs to <span class="math inline">\(\mathrm{NP}^{\mathrm{NP}} = \Sigma_2^P\)</span>.</p>
+</section>
+<section id="hardness-from-quantified-boolean-formulas" class="level3" data-number="2.5.2">
+<h3 data-number="2.5.2" class="anchored" data-anchor-id="hardness-from-quantified-boolean-formulas"><span class="header-section-number">2.5.2</span> Hardness from quantified Boolean formulas</h3>
+<p>The lecture reduces a quantified formula with a three-literal DNF matrix to stable-model existence. Its example is</p>
+<p><span class="math display">\[
+\exists x_1\exists x_2\exists x_3\ \forall y_1\forall y_2\ B,
+\]</span></p>
+<p>where</p>
+<p><span class="math display">\[
+B =
+(x_1 \land \neg x_2 \land y_1)
+\lor
+(\neg x_1 \land x_3 \land \neg y_1 \land y_2).
+\]</span></p>
+<p>The slide’s general hardness statement uses a DNF whose terms have at most three literals, but its displayed example has four literals in the second term, <span class="math inline">\((\neg x_1 \land x_3 \land \neg y_1 \land y_2)\)</span>. This is a discrepancy in the lecture material; the general completeness result relies on the bounded-term normal form above. Each Boolean variable is represented by two positive atoms: <span class="math inline">\(x_i\)</span> and <span class="math inline">\(x_i'\)</span>, or <span class="math inline">\(y_j\)</span> and <span class="math inline">\(y_j'\)</span>. The primed atom represents the negative truth choice; it is a distinct atom, not default negation.</p>
+<p>The program first makes one of each pair available:</p>
+<pre class="text"><code>x1 or x1'.   x2 or x2'.   x3 or x3'.
+y1 or y1'.   y2 or y2'.</code></pre>
+<p>A candidate model must select at least one atom from each pair. The rule for <span class="math inline">\(w\)</span> causes a stable model to contain <span class="math inline">\(w\)</span>:</p>
+<pre class="text"><code>w :- not w.</code></pre>
+<p>If <span class="math inline">\(w\)</span> were absent from the candidate, the reduct would retain this rule as the fact <span class="math inline">\(w\)</span>, so the candidate could not equal a model of its reduct. If <span class="math inline">\(w\)</span> is present, the rule is removed from the reduct.</p>
+<p>The universal choices are made available inside the <span class="math inline">\(w\)</span>-candidate, and a satisfied DNF term can support <span class="math inline">\(w\)</span>:</p>
+<pre class="text"><code>y1  :- w.    y2  :- w.
+y1' :- w.    y2' :- w.
+
+w :- x1,  x2', y1.          % D1
+w :- x1', x3,  y1', y2.     % D2</code></pre>
+<p>In the general construction, each DNF term contributes one rule with head <span class="math inline">\(w\)</span> and body containing the atom corresponding to each literal. The primed positive atoms let these literal tests remain in a positive rule body. The second term shown in the slide is transcribed as displayed; in applying the stated three-literal restriction, the formula is first put into the corresponding bounded-term form.</p>
+<p>The disjunctive facts require at least one atom from each pair but do not syntactically forbid both atoms from being true. In particular, when <span class="math inline">\(w\)</span> holds, both atoms for every universal variable are derived. Minimality represents the universal quantifier: a proper subset can retain one polarity for each <span class="math inline">\(y_j\)</span>, thereby representing a particular universal assignment. The chosen <span class="math inline">\(x\)</span>-polarities represent the existential assignment, and the <span class="math inline">\(w\)</span>-rules require a satisfied DNF term to support <span class="math inline">\(w\)</span>. If some universal assignment falsifies every term, its selected <span class="math inline">\(y\)</span>-atoms form a proper-subset model of the reduct without <span class="math inline">\(w\)</span>, contradicting minimality. Conversely, if every universal assignment makes at least one term true, no such proper-subset model exists. Thus the construction’s minimality test captures the universal quantifier, and stable-model existence captures the truth of the quantified formula.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Consistency of general disjunctive programs
+</div>
+<p>Deciding whether a general disjunctive program has a stable model is <span class="math inline">\(\Sigma_2^P\)</span>-complete, equivalently <span class="math inline">\(\mathrm{NP}^{\mathrm{NP}}\)</span>-complete.</p>
+</div>
+</section>
+</section>
+</section>
+<section id="decision-problems-for-skeptical-entailment" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Decision problems for skeptical entailment</h1>
+<p>The final slides are marked as additional decision-problem material. They study <strong>skeptical entailment</strong>: whether a literal is true in every stable model of a ground program <span class="math inline">\(P\)</span>.</p>
+<p>For an atom <span class="math inline">\(A\)</span> and stable model <span class="math inline">\(S\)</span>:</p>
+<ul>
+<li>the positive literal <span class="math inline">\(A\)</span> is true in <span class="math inline">\(S\)</span> exactly when <span class="math inline">\(A \in S\)</span>;</li>
+<li>the negative literal <span class="math inline">\(\neg A\)</span> is true in <span class="math inline">\(S\)</span> exactly when <span class="math inline">\(A \notin S\)</span>.</li>
+</ul>
+<p>Thus <span class="math inline">\(P \models_{\mathrm{sm}} A\)</span> means that <span class="math inline">\(A\)</span> belongs to every stable model, while <span class="math inline">\(P \models_{\mathrm{sm}} \neg A\)</span> means that <span class="math inline">\(A\)</span> belongs to none of them. If <span class="math inline">\(P\)</span> has no stable models, both universal statements hold vacuously. This convention is important when using reductions from consistency.</p>
+<section id="definite-programs-2" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="definite-programs-2"><span class="header-section-number">3.1</span> Definite programs</h2>
+<p>A definite program has exactly one stable model <span class="math inline">\(M_P\)</span>, its least model. Therefore</p>
+<p><span class="math display">\[
+P \models_{\mathrm{sm}} A
+\quad\Longleftrightarrow\quad
+A \in M_P.
+\]</span></p>
+<p>The least model can be computed by iterating the immediate-consequence operator <span class="math inline">\(T_P\)</span>, which adds the head of every rule whose body is already satisfied. The process terminates after polynomially many additions, so the positive skeptical query is decidable in polynomial time. The lecture also notes that Horn satisfiability can be decided by a linear-time graph algorithm.</p>
+<p>Equivalently, <span class="math inline">\(P \models_{\mathrm{sm}} A\)</span> exactly when adding the classical denial <span class="math inline">\(\leftarrow A\)</span> makes the definite program inconsistent (Horn-SAT). For the negative query,</p>
+<p><span class="math display">\[
+P \models_{\mathrm{sm}} \neg A
+\quad\Longleftrightarrow\quad
+A \notin M_P.
+\]</span></p>
+<p>Both queries are therefore polynomial-time decidable for definite programs.</p>
+</section>
+<section id="general-programs" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="general-programs"><span class="header-section-number">3.2</span> General programs</h2>
+<p>For a general program, checking whether a proposed stable model is stable is polynomial: form the reduct and compute its least model. Nevertheless, there may be many stable models, so a skeptical query asks whether <strong>none</strong> of those models violates the queried literal.</p>
+<section id="positive-query" class="level3" data-number="3.2.1">
+<h3 data-number="3.2.1" class="anchored" data-anchor-id="positive-query"><span class="header-section-number">3.2.1</span> Positive query</h3>
+<p>The problem of deciding whether a ground general program skeptically entails a positive atom <span class="math inline">\(A\)</span> is coNP-complete.</p>
+<p>Its complement asks whether there is a stable model that omits <span class="math inline">\(A\)</span>. Such a stable model is a polynomial-size witness and can be checked in polynomial time, so the complement is in NP.</p>
+<p>For hardness, the lecture reuses the SAT-to-consistency reduction and adds the rule</p>
+<pre class="text"><code>nonphi :- not phi.</code></pre>
+<p>The atom <span class="math inline">\(\phi\)</span> marks successful satisfaction. When the formula is satisfiable, stable models contain <span class="math inline">\(\phi\)</span>, so none contains <span class="math inline">\(\mathrm{nonphi}\)</span>. When the formula is unsatisfiable, the program has no stable models and therefore skeptically entails <span class="math inline">\(\mathrm{nonphi}\)</span> vacuously. Hence <span class="math inline">\(P \models_{\mathrm{sm}} \mathrm{nonphi}\)</span> exactly in the unsatisfiable case; its complement is SAT, which gives coNP-hardness.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Positive skeptical queries for general programs
+</div>
+<p>Given a ground general program <span class="math inline">\(P\)</span> and atom <span class="math inline">\(A\)</span>, deciding whether <span class="math inline">\(P \models_{\mathrm{sm}} A\)</span> is coNP-complete.</p>
+</div>
+</section>
+<section id="negative-query" class="level3" data-number="3.2.2">
+<h3 data-number="3.2.2" class="anchored" data-anchor-id="negative-query"><span class="header-section-number">3.2.2</span> Negative query</h3>
+<p>The problem of deciding whether a general program skeptically entails <span class="math inline">\(\neg A\)</span> is also coNP-complete. Its complement asks whether some stable model contains <span class="math inline">\(A\)</span>, again a polynomially verifiable witness.</p>
+<p>The hardness construction adds the fact <span class="math inline">\(p.\)</span> to the SAT-consistency program. If the formula is satisfiable, every stable model contains <span class="math inline">\(p\)</span>, so <span class="math inline">\(\neg p\)</span> is not skeptically entailed. If it is unsatisfiable, no stable model exists and the negative query is vacuously true. Therefore the negative skeptical query is at least as hard as the complement of SAT, and membership places it in coNP.</p>
+</section>
+</section>
+<section id="positive-disjunctive-programs" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="positive-disjunctive-programs"><span class="header-section-number">3.3</span> Positive disjunctive programs</h2>
+<p>For positive disjunctive programs, skeptical entailment of a positive atom <span class="math inline">\(A\)</span> is coNP-complete. A counterexample is a model omitting <span class="math inline">\(A\)</span>. If any model omits <span class="math inline">\(A\)</span>, choose an inclusion-minimal model among such models; it is still a stable model omitting <span class="math inline">\(A\)</span>. Thus failure of positive entailment has a polynomial-size witness.</p>
+<p>The negative query has higher complexity:</p>
+<p><span class="math display">\[
+P \models_{\mathrm{sm}} \neg A
+\quad\Longleftrightarrow\quad
+\text{there is no stable model containing }A.
+\]</span></p>
+<p>A counterexample to this entailment is a stable model containing <span class="math inline">\(A\)</span>. In contrast with the positive query, verifying the stability of a candidate requires checking that no proper subset is a model. That nonexistence test uses an NP oracle. The complement query therefore lies in <span class="math inline">\(\Sigma_2^P\)</span>, and the skeptical negative query lies in <span class="math inline">\(\Pi_2^P\)</span>. The lecture states the matching hardness result, while deferring its proof.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Skeptical queries for positive disjunctive programs
+</div>
+<p>For a ground positive disjunctive program, skeptical entailment of a positive atom is coNP-complete, while skeptical entailment of a negative literal is <span class="math inline">\(\Pi_2^P\)</span>-complete.</p>
+</div>
+</section>
+<section id="general-disjunctive-programs-1" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="general-disjunctive-programs-1"><span class="header-section-number">3.4</span> General disjunctive programs</h2>
+<p>For a general disjunctive program, the lecture’s final classification is the same for either polarity of a queried literal: skeptical entailment is <span class="math inline">\(\Pi_2^P\)</span>-complete.</p>
+<p>Membership follows by considering the complement. A counterexample is a stable model in which the literal is false. Guess the interpretation and form its reduct; checking that it is a model is polynomial, while excluding every proper-subset model uses an NP oracle. This places the complement in <span class="math inline">\(\Sigma_2^P\)</span>, hence skeptical entailment in <span class="math inline">\(\Pi_2^P\)</span>.</p>
+<p>For hardness, the lecture states that the construction adapts the corresponding result for disjunctive programs without default negation by adding a fact <span class="math inline">\(p.\)</span>. The added fact guarantees that every stable model, if one exists, contains <span class="math inline">\(p\)</span>; when the program has no stable model, skeptical entailment is vacuously true. The final slides state the completeness result for either polarity of the queried literal without expanding the full reduction for each case.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Skeptical entailment for general disjunctive programs
+</div>
+<p>For either a positive atom or a negative literal <span class="math inline">\(L\)</span>, deciding whether a ground general disjunctive program <span class="math inline">\(P\)</span> skeptically entails <span class="math inline">\(L\)</span> is <span class="math inline">\(\Pi_2^P\)</span>-complete.</p>
+</div>
+</section>
+<section id="complexity-map" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="complexity-map"><span class="header-section-number">3.5</span> Complexity map</h2>
+<p>The lecture’s results can be read by asking two questions: does the program allow disjunction in heads, and does it allow default negation in bodies? Adding disjunction raises the consistency problem from NP to the second level of the polynomial hierarchy when default negation is also present. The skeptical decision problem quantifies over all stable models, so it has complementary complexity bounds.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Program family</th>
+<th>Consistency</th>
+<th>Skeptical positive atom</th>
+<th>Skeptical negative literal</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Definite</td>
+<td>Always consistent; unique least model</td>
+<td>P</td>
+<td>P</td>
+</tr>
+<tr class="even">
+<td>General</td>
+<td>NP-complete</td>
+<td>coNP-complete</td>
+<td>coNP-complete</td>
+</tr>
+<tr class="odd">
+<td>Positive disjunctive</td>
+<td>NP-complete</td>
+<td>coNP-complete</td>
+<td><span class="math inline">\(\Pi_2^P\)</span>-complete</td>
+</tr>
+<tr class="even">
+<td>General disjunctive</td>
+<td><span class="math inline">\(\Sigma_2^P\)</span>-complete</td>
+<td><span class="math inline">\(\Pi_2^P\)</span>-complete</td>
+<td><span class="math inline">\(\Pi_2^P\)</span>-complete</td>
+</tr>
+</tbody>
+</table>
+<p>The lecture closes by noting that these different program families are useful for different knowledge-representation tasks. Modern answer-set solvers such as DLV and clingo implement reasoning with these rules. Related applications include modal and temporal logics in verification and description logics in the Semantic Web.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script>
+(() => {
+  if (!("serviceWorker" in navigator)) return;
+
+  const bar = document.createElement("div");
+  bar.id = "offline-download-status";
+  bar.style.cssText = "position:fixed;z-index:99999;left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:10px;background:#202124;color:white;font:14px system-ui,sans-serif;box-shadow:0 2px 12px #0004;display:none";
+  const attachBar = () => {
+    if (!bar.isConnected && document.body) document.body.appendChild(bar);
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachBar, { once: true });
+  } else {
+    attachBar();
+  }
+
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    const d = event.data;
+    if (!d || d.type !== "OFFLINE_PROGRESS" ||
+        ["already-complete", "up-to-date"].includes(d.status)) return;
+    attachBar();
+    bar.style.display = "block";
+
+    if (d.status === "complete") {
+      bar.textContent = "Download offline completato: " + d.done + " risorse salvate.";
+      setTimeout(() => { bar.style.display = "none"; }, 8000);
+    } else if (d.status === "updated") {
+      bar.textContent = "Aggiornamento offline completato: " + d.done + " nuove risorse salvate.";
+      setTimeout(() => { bar.style.display = "none"; }, 8000);
+    } else if (d.status === "partial-update" || d.status === "partial") {
+      bar.textContent = "Aggiornamento terminato: " + d.done +
+        " risorse elaborate. Alcuni file non sono disponibili." +
+        (d.detail ? " Dettagli: " + d.detail : "");
+    } else if (d.status === "error" || d.status === "update-error") {
+      bar.textContent = "Errore nell'aggiornamento offline: " + (d.detail || "errore sconosciuto");
+    } else {
+      bar.textContent = "Aggiornamento offline in corso: " + d.done + " risorse elaborate.";
+    }
+  });
+
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register(
+        "/uniud-ai-cybersecurity-notes/service-worker.js",
+        { scope: "/uniud-ai-cybersecurity-notes/" }
+      );
+      const askForUpdate = () => {
+        if (!navigator.onLine) return;
+        const worker = navigator.serviceWorker.controller || registration.active;
+        if (worker) worker.postMessage({ type: "CHECK_FOR_UPDATES" });
+      };
+      if (navigator.serviceWorker.controller || registration.active) askForUpdate();
+      else navigator.serviceWorker.ready.then(askForUpdate);
+    } catch (error) {
+      console.error("Offline support:", error);
+      attachBar();
+      bar.style.display = "block";
+      bar.textContent = "Errore nell'attivazione della modalità offline: " + error.message;
+    }
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rikypara04\.github\.io\/uniud-ai-cybersecurity-notes");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
