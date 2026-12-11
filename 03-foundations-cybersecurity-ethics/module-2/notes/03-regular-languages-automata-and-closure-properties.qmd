@@ -8,7 +8,7 @@ format:
     number-sections: true
 ---
 
-~~~{=html}
+```{=html}
 <style>
 .definition-box,
 .formula-box,
@@ -65,7 +65,7 @@ format:
   .theorem-title { color: #ff8a96; }
 }
 </style>
-~~~
+```
 
 # Restricted regular expressions and automata
 
@@ -105,7 +105,7 @@ The star-free class is included here to distinguish its syntax from GRE. The lec
 
 ## Induction setup
 
-The base expressions $\emptyset$, $\{\varepsilon\}$, and $\{a\}$ have already been handled. For the inductive step, assume that expressions $R_1$ and $R_2$ have NFAs with $\varepsilon$-moves, $\mathcal{A}_1$ and $\mathcal{A}_2$, recognizing $L(R_1)$ and $L(R_2)$.
+The base expressions $\emptyset$, $\{\varepsilon\}$, and $\{a\}$ have already been handled. For the inductive step, assume that expressions $r_1$ and $r_2$ have NFAs with $\varepsilon$-moves, $\mathcal{A}_1$ and $\mathcal{A}_2$, recognizing $L(r_1)$ and $L(r_2)$.
 
 To simplify the constructions, assume each automaton has one final state $f_i$ and that $f_i$ has no outgoing transitions. Also assume the state sets are disjoint, renaming states if necessary, and the alphabets are the same. The lecture leaves the normalization to one final state with no outgoing transitions as an exercise. The construction permits incoming transitions to the old initial states $q_1$ and $q_2$; they do not have to be source states.
 
@@ -113,28 +113,34 @@ An $\varepsilon$-transition changes the automaton state without consuming an inp
 
 ## Union
 
-For $R_1\cup R_2$, add a fresh initial state $q_0$ and a fresh sole final state $f_0$. The old state sets and all internal transitions are retained, except that the old final states have no outgoing transitions by assumption.
+For $r_1\cup r_2$, add a fresh initial state $q_0$ and a fresh sole final state $f_0$. The old state sets and all internal transitions are retained, except that the old final states have no outgoing transitions by assumption.
 
-~~~text
-Q = Q1 union Q2 union {q0, f0}
-initial state: q0
-final states: {f0}
+::: {.formula-box}
+<div class="formula-title">Automaton for the union</div>
 
-delta(q0, epsilon) = {q1, q2}
+The constructed automaton is
+$$
+\mathcal{A}=(Q,A,\delta,q_0,\{f_0\}),
+\qquad
+Q=Q_1\cup Q_2\cup\{q_0,f_0\},
+$$
+with initial state $q_0$ and sole final state $f_0$. Its transitions are
+$$
+\begin{aligned}
+\delta(q_0,\varepsilon) &= \{q_1,q_2\},\\
+\delta(q,a) &= \delta_1(q,a)
+&&\text{for }q\in Q_1\setminus\{f_1\},\ a\in A\cup\{\varepsilon\},\\
+\delta(q,a) &= \delta_2(q,a)
+&&\text{for }q\in Q_2\setminus\{f_2\},\ a\in A\cup\{\varepsilon\},\\
+\delta(f_1,\varepsilon) &= \{f_0\},\\
+\delta(f_2,\varepsilon) &= \{f_0\}.
+\end{aligned}
+$$
+:::
 
-delta(q, a) = delta1(q, a)
-    for q in Q1 minus {f1}, a in A union {epsilon}
+Before reading the input, the new automaton can move from $q_0$ to either old initial state. It then follows the corresponding component automaton. Reaching either old final state permits an $\varepsilon$-move to $f_0$. Therefore a word is accepted exactly when it belongs to at least one of $L(r_1)$ and $L(r_2)$.
 
-delta(q, a) = delta2(q, a)
-    for q in Q2 minus {f2}, a in A union {epsilon}
-
-delta(f1, epsilon) = {f0}
-delta(f2, epsilon) = {f0}
-~~~
-
-Before reading the input, the new automaton can move from $q_0$ to either old initial state. It then follows the corresponding component automaton. Reaching either old final state permits an $\varepsilon$-move to $f_0$. Therefore a word is accepted exactly when it belongs to at least one of $L(R_1)$ and $L(R_2)$.
-
-~~~{mermaid}
+```{mermaid}
 %%| fig-cap: "The union construction branches to either component and joins both old final states to the new final state."
 %%| fig-alt: "A new initial state has epsilon transitions to the starts of automata A1 and A2. Their final states have epsilon transitions to a single new final state."
 flowchart LR
@@ -150,7 +156,7 @@ flowchart LR
   q2 -->|"A2 transitions"| f2
   f1 -->|"epsilon"| f0
   f2 -->|"epsilon"| f0
-~~~
+```
 
 The component arrows in the diagram stand for the original internal transitions, which are copied unchanged. The two branches share no states. Although the old initial states can have incoming transitions from within their own components, those transitions do not create a path from one component into the other.
 
@@ -158,25 +164,32 @@ The lecture asks whether the same result can be obtained directly with an NFA th
 
 ## Concatenation
 
-For $R_1R_2$, use the union of the old state sets. The initial state is $q_1$, and the sole final state is $f_2$. Keep the transitions of both components, except for outgoing transitions from $f_1$ and $f_2$, which are absent under the construction assumption. Add one $\varepsilon$-transition from $f_1$ to $q_2$:
+For $r_1r_2$, use the union of the old state sets. The initial state is $q_1$, and the sole final state is $f_2$. Keep the transitions of both components, except for outgoing transitions from $f_1$ and $f_2$, which are absent under the construction assumption. Add one $\varepsilon$-transition from $f_1$ to $q_2$:
 
-~~~text
-Q = Q1 union Q2
-initial state: q1
-final states: {f2}
+::: {.formula-box}
+<div class="formula-title">Automaton for concatenation</div>
 
-delta(q, a) = delta1(q, a)
-    for q in Q1 minus {f1}, a in A union {epsilon}
+The constructed automaton is
+$$
+\mathcal{A}=(Q,A,\delta,q_1,\{f_2\}),
+\qquad
+Q=Q_1\cup Q_2.
+$$
+Its transitions are
+$$
+\begin{aligned}
+\delta(q,a) &= \delta_1(q,a)
+&&\text{for }q\in Q_1\setminus\{f_1\},\ a\in A\cup\{\varepsilon\},\\
+\delta(q,a) &= \delta_2(q,a)
+&&\text{for }q\in Q_2\setminus\{f_2\},\ a\in A\cup\{\varepsilon\},\\
+\delta(f_1,\varepsilon) &= \{q_2\}.
+\end{aligned}
+$$
+:::
 
-delta(q, a) = delta2(q, a)
-    for q in Q2 minus {f2}, a in A union {epsilon}
+A successful computation first reads a word from $L(r_1)$. Once it reaches $f_1$, it can move to $q_2$ without consuming input and continue with a word from $L(r_2)$. The final state $f_2$ is reached after both parts have been read. This is exactly the language concatenation $L(r_1)L(r_2)$.
 
-delta(f1, epsilon) = {q2}
-~~~
-
-A successful computation first reads a word from $L(R_1)$. Once it reaches $f_1$, it can move to $q_2$ without consuming input and continue with a word from $L(R_2)$. The final state $f_2$ is reached after both parts have been read. This is exactly the language concatenation $L(R_1)L(R_2)$.
-
-~~~{mermaid}
+```{mermaid}
 %%| fig-cap: "The concatenation construction links the final state of the first component to the initial state of the second."
 %%| fig-alt: "The start of A1 leads through its internal transitions to final state f1, then an epsilon transition leads to the start of A2, whose final state is f2."
 flowchart LR
@@ -187,30 +200,37 @@ flowchart LR
   q1 -->|"A1 transitions"| f1
   f1 -->|"epsilon"| q2
   q2 -->|"A2 transitions"| f2
-~~~
+```
 
 The lecture also leaves the direct construction for concatenation without $\varepsilon$-moves as an exercise.
 
 ## Kleene star
 
-For $R_1^*$, add a fresh initial state $q_0$ and a fresh sole final state $f_0$. Include one branch that accepts immediately and another that enters $\mathcal{A}_1$. After each successful pass through $\mathcal{A}_1$, the computation can either finish or start another pass:
+For $r_1^*$, add a fresh initial state $q_0$ and a fresh sole final state $f_0$. Include one branch that accepts immediately and another that enters $\mathcal{A}_1$. After each successful pass through $\mathcal{A}_1$, the computation can either finish or start another pass:
 
-~~~text
-Q = Q1 union {q0, f0}
-initial state: q0
-final states: {f0}
+::: {.formula-box}
+<div class="formula-title">Automaton for Kleene star</div>
 
-delta(q0, epsilon) = {q1, f0}
+The constructed automaton is
+$$
+\mathcal{A}=(Q,A,\delta,q_0,\{f_0\}),
+\qquad
+Q=Q_1\cup\{q_0,f_0\},
+$$
+with initial state $q_0$ and sole final state $f_0$. Its transitions are
+$$
+\begin{aligned}
+\delta(q_0,\varepsilon) &= \{q_1,f_0\},\\
+\delta(q,a) &= \delta_1(q,a)
+&&\text{for }q\in Q_1\setminus\{f_1\},\ a\in A\cup\{\varepsilon\},\\
+\delta(f_1,\varepsilon) &= \{q_1,f_0\}.
+\end{aligned}
+$$
+:::
 
-delta(q, a) = delta1(q, a)
-    for q in Q1 minus {f1}, a in A union {epsilon}
+The direct move from $q_0$ to $f_0$ accepts $\varepsilon$, which represents zero repetitions. The move from $q_0$ to $q_1$ starts the first word from $L(r_1)$. At $f_1$, the automaton either returns to $q_1$ for another word or moves to $f_0$ to finish. It therefore accepts exactly zero or more concatenated words from $L(r_1)$.
 
-delta(f1, epsilon) = {q1, f0}
-~~~
-
-The direct move from $q_0$ to $f_0$ accepts $\varepsilon$, which represents zero repetitions. The move from $q_0$ to $q_1$ starts the first word from $L(R_1)$. At $f_1$, the automaton either returns to $q_1$ for another word or moves to $f_0$ to finish. It therefore accepts exactly zero or more concatenated words from $L(R_1)$.
-
-~~~{mermaid}
+```{mermaid}
 %%| fig-cap: "The Kleene-star construction accepts zero repetitions or any finite number of passes through A1."
 %%| fig-alt: "A new initial state can move by epsilon directly to the new final state or into A1. The old final state can move by epsilon back to A1 or to the new final state."
 flowchart LR
@@ -223,7 +243,7 @@ flowchart LR
   q1 -->|"A1 transitions"| f1
   f1 -->|"epsilon, repeat"| q1
   f1 -->|"epsilon, finish"| f0
-~~~
+```
 
 ::: {.theorem-box}
 <div class="theorem-title">Restricted expressions and finite automata</div>
@@ -303,14 +323,14 @@ L(\mathcal{A}_{\cap})
 =L(\mathcal{A}_1)\cap L(\mathcal{A}_2).
 $$
 
-~~~{mermaid}
+```{mermaid}
 %%| fig-cap: "A product state advances both automata on the same input symbol."
 %%| fig-alt: "A pair state p and r advances on one shared input symbol to the pair of their respective successor states."
 flowchart LR
   pair["Current pair (p, r)"]
   next["Next pair (p_next, r_next)"]
   pair -->|"same input symbol a"| next
-~~~
+```
 
 The synchronization is essential for finite words: both components read the entire word and finish at the same time. The lecture asks whether a similar product can construct union. For intersection both components must accept; for union, one successful component is enough, so the accepting condition must reflect that difference.
 
@@ -384,14 +404,14 @@ $$
 
 Universality reduces to complement and then emptiness. Inclusion reduces to the part of $L(\mathcal{A}_1)$ that lies outside $L(\mathcal{A}_2)$. Equality holds exactly when neither language contains a word missing from the other, so it reduces to two inclusion tests and hence to emptiness.
 
-~~~{mermaid}
+```{mermaid}
 %%| fig-cap: "Universality, inclusion, and equivalence reduce to one or more emptiness checks."
 %%| fig-alt: "Universality becomes emptiness of a complement; inclusion becomes emptiness of an intersection with a complement; equivalence becomes two inclusion checks."
 flowchart LR
   uni["Universality"] -->|"complement"| emp["Emptiness"]
   inc["Inclusion"] -->|"intersect with complement"| emp
   eq["Equivalence"] -->|"two inclusions"| emp
-~~~
+```
 
 # A short witness for nonemptiness
 
@@ -423,14 +443,14 @@ Whenever a state repeats, the same loop-removal argument shortens the accepted w
 
 The repeated portion is a loop: since the run returns to $q_i$, the remaining suffix $z$ can be read from $q_i$ directly. Removing the loop therefore preserves acceptance.
 
-~~~{mermaid}
+```{mermaid}
 %%| fig-cap: "A repeated state creates a loop that can be removed without changing the accepting endpoint."
 %%| fig-alt: "The run reaches state qi after prefix x, follows loop y back to qi, and then follows suffix z to a final state. Removing y leaves the same suffix z from qi."
 flowchart LR
   q0["q0"] -->|"prefix x"| qi(("qi = qj"))
   qi -->|"loop y"| qi
   qi -->|"suffix z"| qf((("final state")))
-~~~
+```
 
 This gives a finite emptiness procedure. For an automaton with $n$ states, inspect every word in
 
