@@ -2,8 +2,8 @@ const CACHE_PREFIX = "uniud-cybersecurity-notes-";
 const CACHE_NAME = CACHE_PREFIX + "v7";
 const BASE_PATH = "/uniud-ai-cybersecurity-notes/";
 const START_URL = BASE_PATH;
-const COMPLETED_MARKER = new URL("__offline_download_v7_complete__", self.location.origin + BASE_PATH).href;
-const SITEMAP_KEY = new URL("__offline_sitemap_snapshot_v7__", self.location.origin + BASE_PATH).href;
+const COMPLETED_MARKER = new URL("__offline_download_v8_complete__", self.location.origin + BASE_PATH).href;
+const SITEMAP_KEY = new URL("__offline_sitemap_snapshot_v8__", self.location.origin + BASE_PATH).href;
 const UPDATE_THROTTLE_MS = 2 * 60 * 1000;
 let cacheJob = null;
 let updateJob = null;
@@ -205,11 +205,14 @@ async function runInitialDownload() {
   await cache.put(sitemapUrl, response.clone());
   const result = await cacheResourcesFromPages(entries, cache);
   await saveSnapshot(cache, entries);
-  await cache.put(COMPLETED_MARKER, new Response(JSON.stringify({
-    completedAt: new Date().toISOString(), pages: entries.length
-  }), { headers: { "Content-Type": "application/json" } }));
+  if (!result.failed.length) {
+    await cache.put(COMPLETED_MARKER, new Response(JSON.stringify({
+      completedAt: new Date().toISOString(), pages: entries.length
+    }), { headers: { "Content-Type": "application/json" } }));
+  }
   await reportProgress(entries.length + result.resources, entries.length + result.resources,
     result.failed.length ? "partial" : "complete", result.failed.slice(0, 4).join("; "));
+  return result.failed.length === 0;
 }
 
 async function cacheSite() {
@@ -218,9 +221,9 @@ async function cacheSite() {
       const cache = await caches.open(CACHE_NAME);
       if (await cache.match(COMPLETED_MARKER)) {
         await reportProgress(0, 0, "already-complete");
-        return;
+        return true;
       }
-      await runInitialDownload();
+      return await runInitialDownload();
     })().catch(async (e) => {
       await reportProgress(0, 0, "error", e.message || String(e));
       throw e;
@@ -231,13 +234,18 @@ async function cacheSite() {
 
 async function checkForUpdates() {
   if (updateJob) return updateJob;
-  const now = Date.now();
-  if (now - lastUpdateCheck < UPDATE_THROTTLE_MS) return;
-  lastUpdateCheck = now;
+  if (Date.now() - lastUpdateCheck < UPDATE_THROTTLE_MS) return;
   updateJob = (async () => {
     if (!self.navigator.onLine) return;
     const cache = await caches.open(CACHE_NAME);
-    if (!(await cache.match(COMPLETED_MARKER))) return;
+    if (!(await cache.match(COMPLETED_MARKER))) {
+      try {
+        if (await cacheSite()) lastUpdateCheck = Date.now();
+      } catch (_) {
+        // cacheSite reports initial-download failures to clients.
+      }
+      return;
+    }
     const { sitemapUrl, response, entries } = await getSitemapEntries();
     if (!entries.length) return;
     const previous = await readSnapshot(cache);
@@ -255,6 +263,7 @@ async function checkForUpdates() {
     if (!changed.length) {
       await saveSnapshot(cache, entries);
       await reportProgress(0, 0, "up-to-date");
+      lastUpdateCheck = Date.now();
       return;
     }
 
@@ -262,7 +271,10 @@ async function checkForUpdates() {
     const cachedKeys = await cache.keys();
     const cachedUrls = new Set(cachedKeys.map((r) => r.url));
     const result = await cacheResourcesFromPages(changed, cache, cachedUrls);
-    await saveSnapshot(cache, entries);
+    if (!result.failed.length) {
+      await saveSnapshot(cache, entries);
+      lastUpdateCheck = Date.now();
+    }
     await reportProgress(changed.length + result.resources,
       changed.length + result.resources,
       result.failed.length ? "partial-update" : "updated",

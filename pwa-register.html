@@ -49,6 +49,7 @@
         const worker = navigator.serviceWorker.controller || registration.active;
         if (worker) worker.postMessage({ type: "CHECK_FOR_UPDATES" });
       };
+      window.addEventListener("online", askForUpdate);
       if (navigator.serviceWorker.controller || registration.active) askForUpdate();
       else navigator.serviceWorker.ready.then(askForUpdate);
     } catch (error) {
