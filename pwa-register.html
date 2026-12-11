@@ -28,9 +28,11 @@
       bar.textContent = "Aggiornamento offline completato: " + d.done + " nuove risorse salvate.";
       setTimeout(() => { bar.style.display = "none"; }, 8000);
     } else if (d.status === "partial-update" || d.status === "partial") {
-      bar.textContent = "Aggiornamento terminato: " + d.done +
-        " risorse elaborate. Alcuni file non sono disponibili." +
-        (d.detail ? " Dettagli: " + d.detail : "");
+      const kind = d.status === "partial" ? "Download offline incompleto: " :
+        "Aggiornamento offline incompleto: ";
+      bar.textContent = kind + d.done + " risorse elaborate. " +
+        (d.detail || "Alcuni file non sono disponibili.") +
+        " Il prossimo controllo o ripristino della connessione riproverà.";
     } else if (d.status === "error" || d.status === "update-error") {
       bar.textContent = "Errore nell'aggiornamento offline: " + (d.detail || "errore sconosciuto");
     } else {

@@ -5,6 +5,8 @@ const START_URL = BASE_PATH;
 const COMPLETED_MARKER = new URL("__offline_download_v8_complete__", self.location.origin + BASE_PATH).href;
 const SITEMAP_KEY = new URL("__offline_sitemap_snapshot_v8__", self.location.origin + BASE_PATH).href;
 const UPDATE_THROTTLE_MS = 2 * 60 * 1000;
+const MAX_FETCH_ATTEMPTS = 3;
+const RETRY_DELAY_MS = 500;
 let cacheJob = null;
 let updateJob = null;
 let lastUpdateCheck = 0;
@@ -103,10 +105,43 @@ function extractCssUrls(css, base) {
 }
 
 async function fetchAndCache(url, cache) {
-  const response = await fetch(url, { cache: "no-store" });
-  if (!response.ok) throw new Error("HTTP " + response.status);
-  await cache.put(url, response.clone());
-  return response;
+  for (let attempt = 1; attempt <= MAX_FETCH_ATTEMPTS; attempt++) {
+    const response = await fetch(url, { cache: "no-store" });
+    if (response.ok) {
+      await cache.put(url, response.clone());
+      return response;
+    }
+    if (attempt === MAX_FETCH_ATTEMPTS ||
+        (response.status !== 429 && response.status < 500)) {
+      throw new Error("HTTP " + response.status);
+    }
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS * attempt));
+  }
+  throw new Error("Download failed");
+}
+
+function summarizeFailures(failed) {
+  const counts = new Map();
+  const examples = [];
+  for (const failure of failed) {
+    const status = (failure.match(/HTTP \d{3}/) || ["rete"])[0];
+    counts.set(status, (counts.get(status) || 0) + 1);
+    if (examples.length < 3) {
+      const location = failure.replace(/\s*\(.*$/, "");
+      let label = location;
+      try {
+        const path = new URL(location).pathname;
+        label = decodeURIComponent(path.slice(path.lastIndexOf("/") + 1) || path);
+      } catch (_) {}
+      if (label.length > 48) label = label.slice(0, 45) + "...";
+      examples.push(label + " (" + status + ")");
+    }
+  }
+  const summary = [...counts].map(([status, count]) => status + ": " + count).join(", ");
+  const count = failed.length === 1 ? "1 risorsa non scaricata" :
+    failed.length + " risorse non scaricate";
+  return count + " (" + summary + "). Esempi: " +
+    examples.join("; ");
 }
 
 async function mathJaxPackageUrls(scriptUrl) {
@@ -211,7 +246,8 @@ async function runInitialDownload() {
     }), { headers: { "Content-Type": "application/json" } }));
   }
   await reportProgress(entries.length + result.resources, entries.length + result.resources,
-    result.failed.length ? "partial" : "complete", result.failed.slice(0, 4).join("; "));
+    result.failed.length ? "partial" : "complete",
+    result.failed.length ? summarizeFailures(result.failed) : "");
   return result.failed.length === 0;
 }
 
@@ -278,7 +314,7 @@ async function checkForUpdates() {
     await reportProgress(changed.length + result.resources,
       changed.length + result.resources,
       result.failed.length ? "partial-update" : "updated",
-      result.failed.slice(0, 4).join("; "));
+      result.failed.length ? summarizeFailures(result.failed) : "");
   })().catch(async (e) => {
     await reportProgress(0, 0, "update-error", e.message || String(e));
   }).finally(() => { updateJob = null; });

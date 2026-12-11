@@ -38,7 +38,7 @@ body.quarto-dark .formula-box .formal-title { color: #a8c7e5; }
 </style>
 ~~~
 
-This laboratory applies Answer Set Programming (ASP) to five problems: partitioning repeated numbers into bins, interpreting a self-referential three-wishes puzzle, coordinating electric cars, checking a truth-teller puzzle, and finding a short closed walk in a weighted graph. Each solution starts from the exercise statement and turns its requirements into choices, derived predicates, aggregates, and integrity constraints. The [complete exercise sheet](../assets/20-asp-laboratory/exercise-sheet.pdf) is available alongside the models and run outputs linked in the relevant sections.
+This laboratory applies Answer Set Programming (ASP) to five problems: partitioning repeated numbers into bins, interpreting a self-referential three-wishes puzzle, coordinating electric cars, checking a truth-teller puzzle, and finding a short closed walk in a weighted graph. Each solution starts from the exercise statement and turns its requirements into choices, derived predicates, aggregates, and integrity constraints. The exercise statements are included below; a separate PDF handout is not published.
 
 Across the exercises, the same modelling pattern takes different forms: static assignments, interpretations of statements, time-indexed states and actions, and graph walks.
 
@@ -467,9 +467,8 @@ The exercise material includes graph 2 as another test input, but no correspondi
 
 # Laboratory files
 
-The original exercise sheet, solution models, input instances, and recorded run outputs are available with this chapter:
+The solution models, input instances, and recorded run outputs available with this chapter are:
 
-- [Exercise sheet (PDF)](../assets/20-asp-laboratory/exercise-sheet.pdf)
 - Models: [numbins](../assets/20-asp-laboratory/models/numbins.lp), [sample input](../assets/20-asp-laboratory/models/numbins-instance.lp), [Genius](../assets/20-asp-laboratory/models/genius.lp), [Funny Planning](../assets/20-asp-laboratory/models/funny-planning.lp), [Reasoning](../assets/20-asp-laboratory/models/reasoning.lp), and [Travels](../assets/20-asp-laboratory/models/travels.lp)
 - Graph inputs: [graph 1](../assets/20-asp-laboratory/models/graph1.lp) and [graph 2](../assets/20-asp-laboratory/models/graph2.lp)
 - Recorded outputs: [Numbins](../assets/20-asp-laboratory/results/numbins-run.txt), [Genius](../assets/20-asp-laboratory/results/genius-run.txt), [Funny Planning, 12-slot run](../assets/20-asp-laboratory/results/funny-planning-12-step-run.txt), [Funny Planning, default run](../assets/20-asp-laboratory/results/funny-planning-default-run.txt), [Reasoning](../assets/20-asp-laboratory/results/reasoning-run.txt), [Travels, graph 1](../assets/20-asp-laboratory/results/travels-graph1-run.txt), and [result interpretation](../assets/20-asp-laboratory/results/results.md).

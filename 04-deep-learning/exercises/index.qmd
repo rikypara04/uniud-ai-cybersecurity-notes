@@ -9,7 +9,7 @@ format:
 
 # Exercise sheet
 
-The supplied exercise sheet contains ten questions on the neural-network topics covered in the lectures. It includes:
+The supplied exercise sheet contains ten questions on the neural-network topics covered in the lectures. Its PDF is not included in the published site. The questions cover:
 
 - interpreting a sigmoid unit with weights and bias as a Boolean function;
 - carrying out a forward pass with given matrices, biases, and activations;
@@ -20,6 +20,4 @@ The supplied exercise sheet contains ten questions on the neural-network topics 
 - selecting an output activation for binary classification; and
 - reasoning about zero initialisation and symmetry between units.
 
-The sheet does not include an answer key. The exercises are linked here without altering their original content.
-
-[Open the neural-network exercise sheet](neural-network-exercises.pdf)
+The sheet does not include an answer key.
