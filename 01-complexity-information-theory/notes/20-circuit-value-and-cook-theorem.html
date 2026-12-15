@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Circuit Value, Cook’s Theorem, and NP-Completeness – MSc Artificial Intelligence &amp; Cybersecurity</title>
+<title>Circuit Value, Computation Tableaux, and Cook’s Theorem – MSc Artificial Intelligence &amp; Cybersecurity</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -48,9 +48,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-0a46d1a1a46250a2315cf4fe63fcb590.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-f8955850fd611ae44229807ebcfb1cef.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-0a46d1a1a46250a2315cf4fe63fcb590.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-8b65b85e975d7f3f1568c6942320d45d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-fde9458ef0b1e16825af5fd4e348d8e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-8b65b85e975d7f3f1568c6942320d45d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -319,7 +319,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../01-complexity-information-theory/index.html">Complexity and Information Theory</a></li><li class="breadcrumb-item"><a href="../../01-complexity-information-theory/notes/20-circuit-value-and-cook-theorem.html">Circuit Value, Cook’s Theorem, and NP-Completeness</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../01-complexity-information-theory/index.html">Complexity and Information Theory</a></li><li class="breadcrumb-item"><a href="../../01-complexity-information-theory/notes/20-circuit-value-and-cook-theorem.html">Circuit Value, Computation Tableaux, and Cook’s Theorem</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -468,7 +468,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../01-complexity-information-theory/notes/20-circuit-value-and-cook-theorem.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Circuit Value, Cook’s Theorem, and NP-Completeness</span></a>
+ <span class="menu-text">Circuit Value, Computation Tableaux, and Cook’s Theorem</span></a>
   </div>
 </li>
       </ul>
@@ -731,23 +731,24 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#from-complexity-classes-to-complete-problems" id="toc-from-complexity-classes-to-complete-problems" class="nav-link active" data-scroll-target="#from-complexity-classes-to-complete-problems"><span class="header-section-number">1</span> From complexity classes to complete problems</a>
+  <li><a href="#from-the-previous-classes-to-the-problems-of-this-lecture" id="toc-from-the-previous-classes-to-the-problems-of-this-lecture" class="nav-link active" data-scroll-target="#from-the-previous-classes-to-the-problems-of-this-lecture"><span class="header-section-number">1</span> From the previous classes to the problems of this lecture</a></li>
+  <li><a href="#boolean-formulas-and-boolean-circuits" id="toc-boolean-formulas-and-boolean-circuits" class="nav-link" data-scroll-target="#boolean-formulas-and-boolean-circuits"><span class="header-section-number">2</span> Boolean formulas and Boolean circuits</a>
   <ul class="collapse">
-  <li><a href="#boolean-formulas-and-boolean-circuits" id="toc-boolean-formulas-and-boolean-circuits" class="nav-link" data-scroll-target="#boolean-formulas-and-boolean-circuits"><span class="header-section-number">1.1</span> Boolean formulas and Boolean circuits</a>
+  <li><a href="#boolean-formulas" id="toc-boolean-formulas" class="nav-link" data-scroll-target="#boolean-formulas"><span class="header-section-number">2.1</span> Boolean formulas</a></li>
+  <li><a href="#boolean-circuits-and-fan-out" id="toc-boolean-circuits-and-fan-out" class="nav-link" data-scroll-target="#boolean-circuits-and-fan-out"><span class="header-section-number">2.2</span> Boolean circuits and fan-out</a>
   <ul class="collapse">
-  <li><a href="#evaluating-the-lecture-circuit" id="toc-evaluating-the-lecture-circuit" class="nav-link" data-scroll-target="#evaluating-the-lecture-circuit"><span class="header-section-number">1.1.1</span> Evaluating the lecture circuit</a></li>
-  </ul></li>
-  <li><a href="#the-circuit-value-problem" id="toc-the-circuit-value-problem" class="nav-link" data-scroll-target="#the-circuit-value-problem"><span class="header-section-number">1.2</span> The Circuit Value problem</a>
-  <ul class="collapse">
-  <li><a href="#the-tableau-for-a-deterministic-computation" id="toc-the-tableau-for-a-deterministic-computation" class="nav-link" data-scroll-target="#the-tableau-for-a-deterministic-computation"><span class="header-section-number">1.2.1</span> The tableau for a deterministic computation</a></li>
-  <li><a href="#why-the-reduction-is-logspace-computable" id="toc-why-the-reduction-is-logspace-computable" class="nav-link" data-scroll-target="#why-the-reduction-is-logspace-computable"><span class="header-section-number">1.2.2</span> Why the reduction is logspace-computable</a></li>
+  <li><a href="#the-lectures-circuit-example" id="toc-the-lectures-circuit-example" class="nav-link" data-scroll-target="#the-lectures-circuit-example"><span class="header-section-number">2.2.1</span> The lecture’s circuit example</a></li>
   </ul></li>
   </ul></li>
-  <li><a href="#circuit-sat-and-cooks-theorem" id="toc-circuit-sat-and-cooks-theorem" class="nav-link" data-scroll-target="#circuit-sat-and-cooks-theorem"><span class="header-section-number">2</span> Circuit-SAT and Cook’s theorem</a>
+  <li><a href="#circuit-value-and-its-p-completeness" id="toc-circuit-value-and-its-p-completeness" class="nav-link" data-scroll-target="#circuit-value-and-its-p-completeness"><span class="header-section-number">3</span> Circuit Value and its P-completeness</a>
   <ul class="collapse">
-  <li><a href="#encoding-nondeterministic-choices-as-variables" id="toc-encoding-nondeterministic-choices-as-variables" class="nav-link" data-scroll-target="#encoding-nondeterministic-choices-as-variables"><span class="header-section-number">2.0.1</span> Encoding nondeterministic choices as variables</a></li>
+  <li><a href="#the-decision-problem" id="toc-the-decision-problem" class="nav-link" data-scroll-target="#the-decision-problem"><span class="header-section-number">3.1</span> The decision problem</a></li>
+  <li><a href="#the-computation-tableau" id="toc-the-computation-tableau" class="nav-link" data-scroll-target="#the-computation-tableau"><span class="header-section-number">3.2</span> The computation tableau</a></li>
+  <li><a href="#from-local-updates-to-one-boolean-circuit" id="toc-from-local-updates-to-one-boolean-circuit" class="nav-link" data-scroll-target="#from-local-updates-to-one-boolean-circuit"><span class="header-section-number">3.3</span> From local updates to one Boolean circuit</a></li>
+  <li><a href="#the-reduction-is-computable-in-logarithmic-space" id="toc-the-reduction-is-computable-in-logarithmic-space" class="nav-link" data-scroll-target="#the-reduction-is-computable-in-logarithmic-space"><span class="header-section-number">3.4</span> The reduction is computable in logarithmic space</a></li>
   </ul></li>
-  <li><a href="#from-circuit-sat-to-further-np-complete-problems" id="toc-from-circuit-sat-to-further-np-complete-problems" class="nav-link" data-scroll-target="#from-circuit-sat-to-further-np-complete-problems"><span class="header-section-number">3</span> From Circuit-SAT to further NP-complete problems</a></li>
+  <li><a href="#circuit-sat-and-the-levincook-theorem" id="toc-circuit-sat-and-the-levincook-theorem" class="nav-link" data-scroll-target="#circuit-sat-and-the-levincook-theorem"><span class="header-section-number">4</span> Circuit-SAT and the Levin–Cook theorem</a></li>
+  <li><a href="#the-route-from-circuit-sat-to-independent-set" id="toc-the-route-from-circuit-sat-to-independent-set" class="nav-link" data-scroll-target="#the-route-from-circuit-sat-to-independent-set"><span class="header-section-number">5</span> The route from Circuit-SAT to Independent Set</a></li>
   </ul>
 </nav>
     </div>
@@ -755,9 +756,9 @@ window.Quarto = {
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../01-complexity-information-theory/index.html">Complexity and Information Theory</a></li><li class="breadcrumb-item"><a href="../../01-complexity-information-theory/notes/20-circuit-value-and-cook-theorem.html">Circuit Value, Cook’s Theorem, and NP-Completeness</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../01-complexity-information-theory/index.html">Complexity and Information Theory</a></li><li class="breadcrumb-item"><a href="../../01-complexity-information-theory/notes/20-circuit-value-and-cook-theorem.html">Circuit Value, Computation Tableaux, and Cook’s Theorem</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">Circuit Value, Cook’s Theorem, and NP-Completeness</h1>
+<h1 class="title">Circuit Value, Computation Tableaux, and Cook’s Theorem</h1>
 <p class="subtitle lead">Lecture 20 - 15 December 2026</p>
 </div>
 
@@ -791,86 +792,170 @@ window.Quarto = {
   font-weight: 700;
   margin-bottom: 0.45rem;
 }
-.tableau-window {
+.definition-box {
+  border: 2px solid #176b87;
+  border-left: 0.55rem solid #176b87;
+  border-radius: 0.45rem;
+  padding: 1rem 1.15rem 0.85rem;
+  margin: 1.25rem 0;
+  background: rgba(23, 107, 135, 0.08);
+}
+.definition-box > :first-child { margin-top: 0; }
+.definition-box > :last-child { margin-bottom: 0; }
+.definition-title {
+  color: #176b87;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+.tableau-scroll {
+  overflow-x: auto;
+  margin: 1rem 0 1.25rem;
+  border: 1px solid #777;
+  border-radius: 0.4rem;
+}
+.tableau {
   border-collapse: collapse;
-  margin: 1rem auto;
-  width: min(100%, 48rem);
+  width: 100%;
+  min-width: 62rem;
   text-align: center;
 }
-.tableau-window caption {
+.tableau caption {
   caption-side: top;
-  padding: 0.5rem;
-  font-weight: 600;
+  text-align: left;
+  padding: 0.75rem;
+  font-weight: 700;
   color: inherit;
 }
-.tableau-window th,
-.tableau-window td {
-  border: 1px solid currentColor;
-  padding: 0.55rem 0.7rem;
+.tableau th,
+.tableau td {
+  border: 1px solid #777;
+  padding: 0.52rem 0.6rem;
+  vertical-align: middle;
 }
+.tableau thead th,
+.tableau tbody th {
+  background: rgba(100, 116, 139,  0.14);
+}
+.tableau .time-label { min-width: 8rem; }
+.tableau .local-cell {
+  background: rgba(23, 107, 135, 0.14);
+  font-weight: 700;
+}
+.tableau .output-cell {
+  background: rgba(176, 42, 55, 0.13);
+  font-weight: 700;
+}
+.encoding-table {
+  border-collapse: collapse;
+  margin: 0.75rem 0 1rem;
+  text-align: center;
+}
+.encoding-table caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0.5rem 0;
+  font-weight: 700;
+}
+.encoding-table th,
+.encoding-table td {
+  border: 1px solid #777;
+  padding: 0.5rem 0.8rem;
+}
+.encoding-table th { background: rgba(100, 116, 139, 0.14); }
 @media (prefers-color-scheme: dark) {
   .theorem-box {
     background: rgba(255, 107, 122, 0.10);
     border-color: #ff6b7a;
   }
   .theorem-title { color: #ff8a96; }
+  .definition-box {
+    background: rgba(88, 190, 220, 0.11);
+    border-color: #58bedc;
+  }
+  .definition-title { color: #77d2ec; }
+  .tableau th,
+  .tableau td,
+  .encoding-table th,
+  .encoding-table td { border-color: #a7a7a7; }
+  .tableau thead th,
+  .tableau tbody th,
+  .encoding-table th { background: rgba(203, 213, 225, 0.12); }
+  .tableau .local-cell { background: rgba(88, 190, 220, 0.17); }
+  .tableau .output-cell { background: rgba(255, 107, 122, 0.16); }
 }
 </style>
-<section id="from-complexity-classes-to-complete-problems" class="level1" data-number="1">
-<h1 data-number="1"><span class="header-section-number">1</span> From complexity classes to complete problems</h1>
-<p>The previous lecture established the inclusions <span class="math display">\[
-\mathrm{L}\subseteq\mathrm{NL}\subseteq\mathrm{P}\subseteq\mathrm{NP}\subseteq\mathrm{PSPACE}
-\]</span> and discussed results such as <span class="math inline">\(\mathrm{NL}=\mathrm{coNL}\)</span> and <span class="math inline">\(\mathrm{PSPACE}=\mathrm{NPSPACE}\)</span>. It also introduced complete problems for <span class="math inline">\(\mathrm{L}\)</span> and <span class="math inline">\(\mathrm{NL}\)</span>, including 2-SAT and reachability. This lecture turns to two further classes: <span class="math inline">\(\mathrm{P}\)</span> and <span class="math inline">\(\mathrm{NP}\)</span>.</p>
-<p>The opening recap also recalls that every nontrivial language <span class="math inline">\(A\in\mathrm{L}\)</span>, with <span class="math inline">\(A\neq\varnothing\)</span> and <span class="math inline">\(A\neq\Sigma^*\)</span>, is <span class="math inline">\(\mathrm{L}\)</span>-complete.</p>
-<p>A complete problem is useful because a single reduction from it can transfer hardness to other problems. In particular, if a <span class="math inline">\(\mathrm{P}\)</span>-complete problem under logspace reductions were also solvable in logspace, then every language in <span class="math inline">\(\mathrm{P}\)</span> would be solvable in logspace.</p>
-<section id="boolean-formulas-and-boolean-circuits" class="level2" data-number="1.1">
-<h2 data-number="1.1" class="anchored" data-anchor-id="boolean-formulas-and-boolean-circuits"><span class="header-section-number">1.1</span> Boolean formulas and Boolean circuits</h2>
-<p>A Boolean formula is built from variables <span class="math inline">\(x_1,\ldots,x_m\)</span>, constants <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>, and the operators negation <span class="math inline">\(\neg\)</span>, disjunction <span class="math inline">\(\lor\)</span>, and conjunction <span class="math inline">\(\land\)</span>. The lecture first considers formulas containing only constants:</p>
-<p>Here <span class="math inline">\(0\)</span> denotes false and <span class="math inline">\(1\)</span> denotes true.</p>
-<p><span class="math display">\[
+<section id="from-the-previous-classes-to-the-problems-of-this-lecture" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> From the previous classes to the problems of this lecture</h1>
+<p>The previous lectures established the chain <span class="math display">\[
+\mathrm{L}\subseteq\mathrm{NL}\subseteq\mathrm{P}\subseteq\mathrm{NP}\subseteq\mathrm{PSPACE}.
+\]</span> The recap also recalls <span class="math inline">\(\mathrm{NL}=\mathrm{coNL}\)</span>, the <span class="math inline">\(\mathrm{NL}\)</span>-completeness of reachability and 2-SAT, and the space result <span class="math inline">\(\mathrm{PSPACE}=\mathrm{NSPACE}(\mathrm{poly})\)</span>. For <span class="math inline">\(\mathrm{L}\)</span>, every nontrivial language in the class is <span class="math inline">\(\mathrm{L}\)</span>-complete: if <span class="math inline">\(A\in\mathrm{L}\)</span>, <span class="math inline">\(A\neq\varnothing\)</span>, and <span class="math inline">\(A\neq\Sigma^*\)</span>, then <span class="math inline">\(A\)</span> is <span class="math inline">\(\mathrm{L}\)</span>-complete under the reductions used in the course.</p>
+<p>This lecture moves to complete problems for <span class="math inline">\(\mathrm{P}\)</span> and <span class="math inline">\(\mathrm{NP}\)</span>. The first is Circuit Value. To understand why evaluating a circuit can be computationally powerful, we first distinguish a formula from a circuit and then build the computation of a machine into a circuit.</p>
+</section>
+<section id="boolean-formulas-and-boolean-circuits" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Boolean formulas and Boolean circuits</h1>
+<section id="boolean-formulas" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="boolean-formulas"><span class="header-section-number">2.1</span> Boolean formulas</h2>
+<p>A Boolean formula combines Boolean variables, fixed truth values, and logical operators.</p>
+<div class="definition-box">
+<div class="definition-title">
+Definition — Boolean formula
+</div>
+<p>A Boolean formula is an expression built from variables <span class="math inline">\(x_1,\ldots,x_m\)</span>, constants <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>, and the operators negation <span class="math inline">\(\neg\)</span>, disjunction <span class="math inline">\(\lor\)</span>, and conjunction <span class="math inline">\(\land\)</span>. The constants represent false and true, respectively.</p>
+</div>
+<p>The first example contains constants only: <span class="math display">\[
 (\neg 0\lor 1)\land(0\lor 1\lor\neg 1).
-\]</span></p>
-<p>Evaluate the two sides of the conjunction separately:</p>
-<ul>
-<li><span class="math inline">\(\neg 0=1\)</span>, so <span class="math inline">\(\neg 0\lor 1=1\lor1=1\)</span>;</li>
-<li><span class="math inline">\(\neg 1=0\)</span>, so <span class="math inline">\(0\lor1\lor\neg1=0\lor1\lor0=1\)</span>.</li>
-</ul>
-<p>The whole formula therefore has value <span class="math inline">\(1\land1=1\)</span>. In general, a formula without variables can be evaluated by processing its operators from their inputs toward the root. This takes polynomial time (and linear time in a standard representation of the formula).</p>
-<p>A <strong>Boolean circuit</strong> is a directed acyclic graph (DAG). Its nodes have the following types:</p>
+\]</span> Its value can be evaluated from the inner operations outward:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>Node type</th>
-<th style="text-align: right;">Incoming edges</th>
+<th>Part</th>
+<th>Evaluation</th>
+<th style="text-align: right;">Value</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Constant <span class="math inline">\(0\)</span> or <span class="math inline">\(1\)</span></td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr class="even">
-<td>Variable <span class="math inline">\(x_i\)</span></td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr class="odd">
-<td>Negation <span class="math inline">\(\neg\)</span></td>
+<td>Left disjunctive part</td>
+<td><span class="math inline">\(\neg 0\lor 1=1\lor1\)</span></td>
 <td style="text-align: right;">1</td>
 </tr>
 <tr class="even">
-<td>Disjunction <span class="math inline">\(\lor\)</span></td>
-<td style="text-align: right;">2</td>
+<td>Right disjunctive part</td>
+<td><span class="math inline">\(0\lor1\lor\neg1=0\lor1\lor0\)</span></td>
+<td style="text-align: right;">1</td>
 </tr>
 <tr class="odd">
-<td>Conjunction <span class="math inline">\(\land\)</span></td>
-<td style="text-align: right;">2</td>
+<td>Whole formula</td>
+<td><span class="math inline">\(1\land1\)</span></td>
+<td style="text-align: right;">1</td>
 </tr>
 </tbody>
 </table>
-<p>Edges point from an operand to the gate that uses it. The lecture initially assumes that exactly one node has no outgoing edges; this sink is the output. The lecturer notes that this is a convenient convention that can be relaxed. A node may have several outgoing edges: its value can be used by multiple gates. This is the circuit’s <strong>fan-out</strong>, and it lets a DAG share a subcomputation instead of copying it as a formula tree.</p>
-<section id="evaluating-the-lecture-circuit" class="level3" data-number="1.1.1">
-<h3 data-number="1.1.1" class="anchored" data-anchor-id="evaluating-the-lecture-circuit"><span class="header-section-number">1.1.1</span> Evaluating the lecture circuit</h3>
-<p>The handwritten example assigns <span class="math inline">\(x=1\)</span>, <span class="math inline">\(y=0\)</span>, and <span class="math inline">\(z=1\)</span>. The gates evaluate as follows.</p>
+<p>A formula with no variables has a uniquely determined value. Reading the expression and evaluating each operation once takes linear time in a standard representation, and therefore polynomial time. This is the simple evaluation problem that motivates Circuit Value.</p>
+</section>
+<section id="boolean-circuits-and-fan-out" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="boolean-circuits-and-fan-out"><span class="header-section-number">2.2</span> Boolean circuits and fan-out</h2>
+<p>A formula is tree-shaped: if the same subexpression is used several times, it is written several times. A circuit can share that computation. Its graph is a directed acyclic graph, so a gate’s output may feed more than one later gate.</p>
+<div class="definition-box">
+<div class="definition-title">
+Definition — Boolean circuit
+</div>
+<p>A Boolean circuit is a directed acyclic graph whose nodes have one of these types:</p>
+<ul>
+<li>a constant node labelled <span class="math inline">\(0\)</span> or <span class="math inline">\(1\)</span>, with no incoming edges;</li>
+<li>a variable node labelled <span class="math inline">\(x_i\)</span>, with no incoming edges;</li>
+<li>a negation gate <span class="math inline">\(\neg\)</span>, with one incoming edge;</li>
+<li>a disjunction gate <span class="math inline">\(\lor\)</span>, with two incoming edges;</li>
+<li>a conjunction gate <span class="math inline">\(\land\)</span>, with two incoming edges.</li>
+</ul>
+<p>Edges point from an input or earlier gate to the gate that uses its value. A node may have any number of outgoing edges (its fan-out). We use the convenient convention that exactly one node has no outgoing edges; that node is the output. The convention can be relaxed when defining the circuit representation.</p>
+</div>
+<p>A directed acyclic graph admits a topological ordering: every gate appears after its input gates. Evaluating a circuit means traversing such an order and applying the operation at each gate. Fan-out does not require recomputing a value; the same gate output is simply used along multiple edges.</p>
+<section id="the-lectures-circuit-example" class="level3" data-number="2.2.1">
+<h3 data-number="2.2.1" class="anchored" data-anchor-id="the-lectures-circuit-example"><span class="header-section-number">2.2.1</span> The lecture’s circuit example</h3>
+<p>In the handwritten circuit, the inputs are the constants <span class="math inline">\(0,1\)</span> and the variables <span class="math inline">\(x,y,z\)</span>, assigned <span class="math display">\[
+x=1,\qquad y=0,\qquad z=1.
+\]</span> The nine gates evaluate as follows. This trace also makes clear which values are reused.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -927,14 +1012,14 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>The value of <span class="math inline">\(g_2\)</span>, which computes <span class="math inline">\((0\land1)\lor x\)</span>, is used three times: by <span class="math inline">\(g_3\)</span>, <span class="math inline">\(g_4\)</span>, and <span class="math inline">\(g_6\)</span>. The circuit stores that result once and sends it along three outgoing edges. The final output is <span class="math inline">\(1\)</span>.</p>
+<p>The value at <span class="math inline">\(g_2\)</span> is <span class="math inline">\((0\land1)\lor x=1\)</span>. It feeds <span class="math inline">\(g_3\)</span>, <span class="math inline">\(g_4\)</span>, and <span class="math inline">\(g_6\)</span>, so the circuit has three outgoing edges from that gate. In a formula representation, the subexpression <span class="math inline">\((0\land1)\lor x\)</span> would have to be written at each of those three uses. The circuit stores the shared result once. The final gate <span class="math inline">\(g_9\)</span> has value <span class="math inline">\(1\)</span>.</p>
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
 
-<pre class="mermaid mermaid-js" data-fig-alt="A directed acyclic Boolean circuit. The output of g2 feeds three gates, showing fan-out. The final gate evaluates to 1.">flowchart LR
+<pre class="mermaid mermaid-js" data-fig-alt="A directed acyclic Boolean circuit with gates g1 through g9. The output of g2 feeds g3, g4, and g6, showing fan-out. The final output g9 evaluates to 1.">flowchart LR
   c0["0 input"]
   c1["1 input"]
   x["x = 1"]
@@ -948,7 +1033,7 @@ window.Quarto = {
   g6["AND g6 = 1"]
   g7["AND g7 = 0"]
   g8["OR g8 = 1"]
-  g9(("output OR g9 = 1"))
+  g9(("output g9 = 1"))
   c0 --&gt; g1
   c1 --&gt; g1
   g1 --&gt; g2
@@ -967,154 +1052,449 @@ window.Quarto = {
   z --&gt; g9
 </pre>
 </div>
-<p></p><figcaption> The example circuit reuses the value of g2 three times; with x = 1, y = 0, and z = 1, the output is 1.</figcaption> </figure><p></p>
+<p></p><figcaption> The example circuit reuses the value of g2 three times; with x = 1, y = 0, and z = 1, its output is 1.</figcaption> </figure><p></p>
 </div>
 </div>
 </div>
 </section>
 </section>
-<section id="the-circuit-value-problem" class="level2" data-number="1.2">
-<h2 data-number="1.2" class="anchored" data-anchor-id="the-circuit-value-problem"><span class="header-section-number">1.2</span> The Circuit Value problem</h2>
-<p>The language <span class="math inline">\(\mathrm{Circuit\text{-}Value}\)</span> contains encodings of Boolean circuits with no variable nodes whose output value is <span class="math inline">\(1\)</span>:</p>
-<p><span class="math display">\[
+</section>
+<section id="circuit-value-and-its-p-completeness" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Circuit Value and its P-completeness</h1>
+<section id="the-decision-problem" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="the-decision-problem"><span class="header-section-number">3.1</span> The decision problem</h2>
+<p>In the previous example, the variable assignment was supplied and the circuit’s output followed from it. Circuit Value removes variable inputs altogether: the circuit description itself fixes every input value.</p>
+<div class="definition-box">
+<div class="definition-title">
+Definition — Circuit Value
+</div>
+<p><span class="math inline">\(\mathrm{Circuit\text{-}Value}\)</span> is the language of encodings of Boolean circuits that have no variable nodes and whose output has value <span class="math inline">\(1\)</span>: <span class="math display">\[
 \mathrm{Circuit\text{-}Value}
 =
 \{\langle C\rangle : C\text{ is a Boolean circuit without variable nodes and its output is }1\}.
 \]</span></p>
-<p>With no variable nodes, every input value is fixed by a constant node. A circuit can be evaluated in a topological order, computing each gate after its incoming gates. Every node and edge is processed a constant number of times, so the value can be computed in polynomial time. Hence <span class="math inline">\(\mathrm{Circuit\text{-}Value}\in\mathrm{P}\)</span>.</p>
-<p>The central result is stronger than membership.</p>
+</div>
+<p>To decide this language, evaluate each gate in a topological order. Each node and edge is considered only a constant number of times, so the value is computable in polynomial time. Hence <span class="math display">\[
+\mathrm{Circuit\text{-}Value}\in\mathrm{P}.
+\]</span> Membership alone does not establish completeness. The main task is to show that every polynomial-time computation can be represented by one of these variable-free circuits, and that the circuit description can itself be produced in logarithmic space.</p>
 <div class="theorem-box">
 <div class="theorem-title">
 Circuit Value is P-complete
 </div>
-<p><span class="math inline">\(\mathrm{Circuit\text{-}Value}\in\mathrm{P}\)</span>, and every language <span class="math inline">\(L\in\mathrm{P}\)</span> has a logspace many-one reduction to <span class="math inline">\(\mathrm{Circuit\text{-}Value}\)</span>. Thus <span class="math inline">\(\mathrm{Circuit\text{-}Value}\)</span> is <span class="math inline">\(\mathrm{P}\)</span>-complete under logspace reductions.</p>
+<p><span class="math inline">\(\mathrm{Circuit\text{-}Value}\in\mathrm{P}\)</span>, and for every language <span class="math inline">\(L\in\mathrm{P}\)</span> there is a logspace many-one reduction <span class="math inline">\(R_L\)</span> such that <span class="math display">\[
+x\in L\quad\Longleftrightarrow\quad R_L(x)\in\mathrm{Circuit\text{-}Value}.
+\]</span></p>
 </div>
-<section id="the-tableau-for-a-deterministic-computation" class="level3" data-number="1.2.1">
-<h3 data-number="1.2.1" class="anchored" data-anchor-id="the-tableau-for-a-deterministic-computation"><span class="header-section-number">1.2.1</span> The tableau for a deterministic computation</h3>
-<p>Let <span class="math inline">\(L\in\mathrm{P}\)</span>. There is a deterministic Turing machine <span class="math inline">\(M\)</span> deciding <span class="math inline">\(L\)</span> in time at most <span class="math inline">\(n^k\)</span> on inputs of length <span class="math inline">\(n\)</span>, for some fixed exponent <span class="math inline">\(k\)</span>. We can use a single-tape machine: the standard simulation of a polynomial-time multitape machine by a single-tape one increases the polynomial bound only by a polynomial factor. We may also arrange that <span class="math inline">\(M\)</span> runs for exactly its time bound, by making its accepting and rejecting states remain in place after halting.</p>
-<p>For an input <span class="math inline">\(x\)</span> of length <span class="math inline">\(n\)</span>, write down the successive configurations of <span class="math inline">\(M\)</span> on <span class="math inline">\(x\)</span> as rows of a table:</p>
+</section>
+<section id="the-computation-tableau" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="the-computation-tableau"><span class="header-section-number">3.2</span> The computation tableau</h2>
+<p>Fix a language <span class="math inline">\(L\in\mathrm{P}\)</span> and a deterministic Turing machine <span class="math inline">\(M\)</span> that decides it in polynomial time. Let <span class="math inline">\(x\)</span> be an input of length <span class="math inline">\(n\)</span>, and choose a polynomial time bound <span class="math inline">\(T=n^k\)</span> large enough for <span class="math inline">\(M\)</span> on inputs of this length. The tableau, or table method, writes the computation as a sequence of configurations:</p>
 <ul>
-<li>row <span class="math inline">\(0\)</span> is the initial configuration containing <span class="math inline">\(x\)</span>;</li>
-<li>each later row is the next configuration;</li>
-<li>the final row records whether the machine ended in its yes state or its no state.</li>
+<li>each row is one complete configuration of <span class="math inline">\(M\)</span> at one time;</li>
+<li>each column is one tape position;</li>
+<li>the initial row records <span class="math inline">\(x\)</span>, the starting state, and blank cells;</li>
+<li>every later row records the next configuration;</li>
+<li>the final row records an accepting or rejecting state.</li>
 </ul>
-<p>At most <span class="math inline">\(n^k\)</span> steps are needed, and a head that moves at most one tape cell per step can visit only <span class="math inline">\(O(n^k)\)</span> cells. Thus the tableau has <span class="math inline">\(O(n^k)\)</span> rows and <span class="math inline">\(O(n^k)\)</span> columns, for <span class="math inline">\(O(n^{2k})\)</span> cell positions. For a fixed machine, each cell can be encoded with a constant number of bits: it contains a tape symbol, and the unique cell under the head also records the machine state. Thus each row has exactly one symbol-state pair; all other cells encode only tape symbols.</p>
-<p>The table is not merely a record of the computation. Its next row can be computed locally. The contents of cell <span class="math inline">\(j\)</span> at time <span class="math inline">\(t+1\)</span> depend only on cells <span class="math inline">\(j-1\)</span>, <span class="math inline">\(j\)</span>, and <span class="math inline">\(j+1\)</span> at time <span class="math inline">\(t\)</span>. If none of those cells contains the head, the symbol at the middle cell remains unchanged. If, for example, the head is in the left cell and <span class="math display">\[
-\delta(\sigma,q)=(\sigma',q',\rightarrow),
-\]</span> then the machine writes <span class="math inline">\(\sigma'\)</span> where it was scanning and moves the state <span class="math inline">\(q'\)</span> onto the middle cell. If that middle cell held <span class="math inline">\(\gamma\)</span>, its new encoded content is <span class="math inline">\((\gamma,q')\)</span>.</p>
-<table class="tableau-window">
+<p>The machine can move its head by at most one cell per step. In <span class="math inline">\(T\)</span> steps it cannot visit more than <span class="math inline">\(T\)</span> cells beyond its starting region. We therefore use a polynomial-width table, with a final extra blank column as padding. The first row is known from <span class="math inline">\(x\)</span>, and the padded last column stays blank throughout the computation. Every row has exactly one symbol-state pair: the cell under the head contains both its tape symbol and the machine state; all other cells contain only tape symbols.</p>
+<p>The table below reconstructs the large grid from the lecture. The omitted stretches are the repeated rows and tape positions; the labels <span class="math inline">\(a,b,c,d\)</span> show the local example used to turn the grid into a circuit. No intermediate tape contents are assumed where the notes leave them schematic.</p>
+<div class="{=html}">
+<div class="tableau-scroll" role="region" aria-label="Scrollable computation tableau with time rows, tape-position columns, initial input, local transition example, and final state">
+<table class="tableau">
 <caption>
-A local update when the head moves right from the left-hand cell
+The computation tableau for M on x. Rows are configurations; columns are tape cells. The table has polynomially many rows and columns.
 </caption>
 <thead>
 <tr>
-<th scope="col">
-Time
+<th class="time-label" scope="col">
+Time / configuration
 </th>
 <th scope="col">
-Position <span class="math inline">\(j-1\)</span>
+0
 </th>
 <th scope="col">
-Position <span class="math inline">\(j\)</span>
+1
 </th>
 <th scope="col">
-Position <span class="math inline">\(j+1\)</span>
+2
+</th>
+<th scope="col">
+…
+</th>
+<th scope="col">
+n
+</th>
+<th scope="col">
+n + 1
+</th>
+<th scope="col">
+…
+</th>
+<th scope="col">
+j - 1
+</th>
+<th scope="col">
+j
+</th>
+<th scope="col">
+j + 1
+</th>
+<th scope="col">
+…
+</th>
+<th scope="col">
+r (final head)
+</th>
+<th scope="col">
+T + 1 (padding)
 </th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <th scope="row">
-<span class="math inline">\(t\)</span>
+0 (initial)
 </th>
 <td>
-<span class="math inline">\(a=(\sigma,q)\)</span>
+(▷, q₀)
 </td>
 <td>
-<span class="math inline">\(b=\gamma\)</span>
+x₁
 </td>
 <td>
-<span class="math inline">\(c\)</span>
+x₂
+</td>
+<td>
+…
+</td>
+<td>
+xₙ
+</td>
+<td>
+□
+</td>
+<td>
+…
+</td>
+<td>
+initial cell at j − 1
+</td>
+<td>
+initial cell at j
+</td>
+<td>
+initial cell at j + 1
+</td>
+<td>
+…
+</td>
+<td>
+initial cell at r
+</td>
+<td>
+□
 </td>
 </tr>
 <tr>
 <th scope="row">
-<span class="math inline">\(t+1\)</span>
+1
 </th>
 <td>
 …
 </td>
 <td>
-<span class="math inline">\(d=(\gamma,q')\)</span>
+…
 </td>
 <td>
 …
 </td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+□
+</td>
+</tr>
+<tr>
+<th scope="row">
+…
+</th>
+<td colspan="13">
+Further configurations of M on x (contents depend on the computation).
+</td>
+</tr>
+<tr>
+<th scope="row">
+i − 1
+</th>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td class="local-cell">
+a = (σ, q)
+</td>
+<td class="local-cell">
+b = γ
+</td>
+<td class="local-cell">
+c
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+□
+</td>
+</tr>
+<tr>
+<th scope="row">
+i
+</th>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+f
+</td>
+<td class="output-cell">
+d = (γ, q′)
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+□
+</td>
+</tr>
+<tr>
+<th scope="row">
+…
+</th>
+<td colspan="13">
+The same local update is repeated at other times and tape positions.
+</td>
+</tr>
+<tr>
+<th scope="row">
+T (final)
+</th>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td>
+…
+</td>
+<td class="output-cell">
+(σ, q_yes or q_no)
+</td>
+<td>
+□
+</td>
 </tr>
 </tbody>
 </table>
-<p>Since <span class="math inline">\(M\)</span> is fixed, this local rule is a fixed Boolean function. A constant-size Boolean circuit, denoted <span class="math inline">\(C_M\)</span>, can compute the new bits for a cell from the bits of the three cells above it. Repeat this same small circuit at every table position from one time row to the next. The outputs of one row feed the circuits for the next row. This forms a large acyclic circuit because information only flows forward in time.</p>
-<p>For <span class="math inline">\(\mathrm{Circuit\text{-}Value}\)</span>, the first row is fixed by <span class="math inline">\(x\)</span>, the initial state, and blank symbols. Consequently the entire constructed circuit has no variable nodes. Encode a yes-state pair with leading bit <span class="math inline">\(1\)</span> and a no-state pair with leading bit <span class="math inline">\(0\)</span>; the designated output is this bit. Therefore <span class="math display">\[
-C_{M,x}\text{ has value }1
+</div>
+</div>
+<p>Here <span class="math inline">\(T=n^k\)</span> is the time bound, and the table has <span class="math inline">\(T+1\)</span> configuration rows (from time <span class="math inline">\(0\)</span> through time <span class="math inline">\(T\)</span>) and tape positions through the extra padding cell <span class="math inline">\(T+1\)</span>. Thus it contains <span class="math inline">\(O(T^2)=O(n^{2k})\)</span> cell positions. This is the exact role of the two polynomial dimensions in the lecture’s “How many pictures?” and “How large should each picture be?” questions: there are polynomially many configurations, and each configuration needs polynomially many tape cells. The extra column is known to be blank because the head cannot reach it within the time bound. If a machine’s final state is reached earlier, it can remain in that state until row <span class="math inline">\(T\)</span>, so the last row always records yes or no.</p>
+<p>The grid is not a list of unrelated snapshots. A cell in the next row is determined locally by the three cells directly above it. Let the cell of interest be at position <span class="math inline">\(j\)</span> in row <span class="math inline">\(i\)</span>. Its possible sources are positions <span class="math inline">\(j-1\)</span>, <span class="math inline">\(j\)</span>, and <span class="math inline">\(j+1\)</span> in row <span class="math inline">\(i-1\)</span>, called <span class="math inline">\(a,b,c\)</span> in the notes. For example, suppose the head is in the left cell: <span class="math display">\[
+a=(\sigma,q),\qquad
+\delta(\sigma,q)=(\sigma',q',\rightarrow),\qquad
+b=\gamma.
+\]</span> The machine writes <span class="math inline">\(\sigma'\)</span> in the left cell and moves its state to the right. The middle cell keeps its tape symbol <span class="math inline">\(\gamma\)</span> and now carries state <span class="math inline">\(q'\)</span>, so <span class="math display">\[
+d=(\gamma,q').
+\]</span> If the head is not in this three-cell neighborhood, the middle cell remains unchanged. The other cases are governed by the same transition rule.</p>
+<p>The lecturer emphasizes that this update does not depend on the particular indices <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span>. Whenever the same encoded neighborhood <span class="math inline">\(a,b,c\)</span> appears elsewhere, the same local update produces the corresponding <span class="math inline">\(d\)</span>. This is why one fixed small circuit can be reused throughout the large tableau.</p>
+</section>
+<section id="from-local-updates-to-one-boolean-circuit" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="from-local-updates-to-one-boolean-circuit"><span class="header-section-number">3.3</span> From local updates to one Boolean circuit</h2>
+<p>The tape alphabet and state set of <span class="math inline">\(M\)</span> are fixed finite sets. Encode every tape symbol and every symbol-state pair using fixed-length binary strings. Pad the encodings to a common length, so one cell is represented by a fixed number of bits. The notes illustrate the local update with these example codes:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Cell code</th>
+<th>Binary representation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(a\)</span></td>
+<td><span class="math inline">\(010011\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(b\)</span></td>
+<td><span class="math inline">\(101100\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(c\)</span></td>
+<td><span class="math inline">\(000001\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(d\)</span></td>
+<td><span class="math inline">\(001101\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>These bit strings are labels for the encoded cell contents in the lecture’s example. The key point is their role: three fixed-length input strings determine the next cell’s fixed-length output string according to <span class="math inline">\(M\)</span>’s transition function. The bits are not being combined by a single bitwise operation; the local transition rule computes the output code.</p>
+<p>For a fixed machine <span class="math inline">\(M\)</span>, this local rule is a fixed Boolean function and can be implemented by a constant-size Boolean circuit, denoted <span class="math inline">\(C_M\)</span>. It receives the encodings of <span class="math inline">\(a,b,c\)</span> and produces the encoding of the next cell. It depends on <span class="math inline">\(M\)</span>’s transition function, but not on the input string <span class="math inline">\(x\)</span>, the time index, or the tape position.</p>
+<p>Place a copy of <span class="math inline">\(C_M\)</span> at every cell and every time step where an update is needed. The output bits for one row become inputs to the local circuits producing the next row. Neighboring copies overlap in their inputs: a cell’s bits can feed the update circuits for itself and its two neighbors. This sharing creates a directed acyclic graph, rather than a tree. The first row supplies constants determined by <span class="math inline">\(x\)</span>; the padded boundary cells supply fixed blank values. Therefore the whole circuit has no variable nodes.</p>
+<p>The circuit produced for <span class="math inline">\(M\)</span> and <span class="math inline">\(x\)</span> is denoted <span class="math inline">\(C_{M,x}\)</span>. It has <span class="math inline">\(O(T^2)=O(n^{2k})\)</span> local cell computations, each of constant size. Although its final row contains encodings for many cells, only one bit is needed: the bit distinguishing an accepting state from a rejecting state. Encode a yes-state pair with leading bit <span class="math inline">\(1\)</span> and a no-state pair with leading bit <span class="math inline">\(0\)</span>. The output of <span class="math inline">\(C_{M,x}\)</span> is this bit. Therefore <span class="math display">\[
+C_{M,x}\text{ has output }1
 \quad\Longleftrightarrow\quad
 M\text{ accepts }x
 \quad\Longleftrightarrow\quad
 x\in L.
 \]</span></p>
-<p>If the circuit encoding requires exactly one sink, the yes/no bit is designated as the output and any other final-row bits can be routed through harmless gates without changing it. The lecture treats the single-sink requirement as a representational convention.</p>
 </section>
-<section id="why-the-reduction-is-logspace-computable" class="level3" data-number="1.2.2">
-<h3 data-number="1.2.2" class="anchored" data-anchor-id="why-the-reduction-is-logspace-computable"><span class="header-section-number">1.2.2</span> Why the reduction is logspace-computable</h3>
-<p>Define the reduction by <span class="math display">\[
-R_M(x)=C_{M,x}.
-\]</span> The circuit can be much larger than the input, but it has polynomial size. A logspace transducer can output it without storing the tableau or the circuit. It enumerates the time index <span class="math inline">\(i\)</span>, the tape position <span class="math inline">\(j\)</span>, and the gate number within the fixed local circuit <span class="math inline">\(C_M\)</span>. Each index is at most polynomial in <span class="math inline">\(n\)</span>, so each uses <span class="math inline">\(O(\log n)\)</span> bits. The machine also scans the read-only input <span class="math inline">\(x\)</span> to write the constants in the first row.</p>
-<p>The local circuit <span class="math inline">\(C_M\)</span> is fixed; only its copies’ indices and their wiring vary. A constant number of logarithmic-size counters is enough to output each gate and edge of <span class="math inline">\(C_{M,x}\)</span>. Therefore <span class="math inline">\(R_M\)</span> is computable in logarithmic space, and <span class="math display">\[
-x\in L\quad\Longleftrightarrow\quad R_M(x)\in\mathrm{Circuit\text{-}Value}.
-\]</span> Since this works for every <span class="math inline">\(L\in\mathrm{P}\)</span>, Circuit Value is <span class="math inline">\(\mathrm{P}\)</span>-hard under logspace reductions. Along with membership, this proves P-completeness.</p>
-<p>This construction explains why the tableau becomes a circuit: each local transition is one copy of the same small Boolean circuit, repeated across a polynomial-size time-space table. The output circuit itself is generated by a logspace machine that only needs to remember which copy it is writing. The lecturer notes that presentations proving only polynomial-time constructibility give a weaker reduction bound; the table construction here gives a logspace reduction.</p>
-</section>
-</section>
-</section>
-<section id="circuit-sat-and-cooks-theorem" class="level1" data-number="2">
-<h1 data-number="2"><span class="header-section-number">2</span> Circuit-SAT and Cook’s theorem</h1>
-<p>Circuit Value and Circuit-SAT use similar graphs but ask different questions. Circuit Value has no variable nodes, so its output is determined by the encoded circuit. Circuit-SAT allows variable nodes and asks whether some assignment to them makes the output <span class="math inline">\(1\)</span>.</p>
+<section id="the-reduction-is-computable-in-logarithmic-space" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="the-reduction-is-computable-in-logarithmic-space"><span class="header-section-number">3.4</span> The reduction is computable in logarithmic space</h2>
 <p>Define <span class="math display">\[
-\mathrm{Circuit\text{-}SAT}
-=
-\{\langle C\rangle : C\text{ is a Boolean circuit and some assignment to its variables makes its output }1\}.
-\]</span></p>
-<p>A nondeterministic polynomial-time machine guesses values for the variable nodes and then evaluates the circuit in topological order. The evaluation takes polynomial time, so <span class="math inline">\(\mathrm{Circuit\text{-}SAT}\in\mathrm{NP}\)</span>.</p>
-<div class="theorem-box">
-<div class="theorem-title">
-Circuit-SAT is NP-complete
-</div>
-<p><span class="math inline">\(\mathrm{Circuit\text{-}SAT}\in\mathrm{NP}\)</span>, and every language <span class="math inline">\(L\in\mathrm{NP}\)</span> has a logspace many-one reduction to <span class="math inline">\(\mathrm{Circuit\text{-}SAT}\)</span>. Thus <span class="math inline">\(\mathrm{Circuit\text{-}SAT}\)</span> is <span class="math inline">\(\mathrm{NP}\)</span>-complete.</p>
-</div>
-<p>The notes group the P-completeness of Circuit Value and the NP-completeness of Circuit-SAT among the Levin-Cook results.</p>
-<section id="encoding-nondeterministic-choices-as-variables" class="level3" data-number="2.0.1">
-<h3 data-number="2.0.1" class="anchored" data-anchor-id="encoding-nondeterministic-choices-as-variables"><span class="header-section-number">2.0.1</span> Encoding nondeterministic choices as variables</h3>
-<p>Let <span class="math inline">\(L\in\mathrm{NP}\)</span>, and let <span class="math inline">\(N\)</span> be a nondeterministic Turing machine deciding <span class="math inline">\(L\)</span> in polynomial time, say at most <span class="math inline">\(n^k\)</span> steps. Construct the same kind of computation tableau for <span class="math inline">\(N\)</span> on input <span class="math inline">\(x\)</span>.</p>
-<p>The difference from the deterministic case is that a local transition may have more than one possible next value. If <span class="math inline">\(N\)</span> has two choices at each step, introduce a Boolean variable for the choice at that step. A fixed larger branching degree can be encoded with a fixed number of bits per step. Feed these choice variables into the local transition circuit. The circuit now describes the result of a computation after the choices are fixed.</p>
-<p>The input variables of the resulting circuit <span class="math inline">\(C_{N,x}\)</span> represent a sequence of nondeterministic choices. An assignment that makes its output <span class="math inline">\(1\)</span> is exactly a choice sequence that leads to acceptance. Therefore <span class="math display">\[
+R_L(x)=C_{M,x}.
+\]</span> This maps every input string to a Boolean circuit without variables, and it preserves the answer: <span class="math display">\[
 x\in L
 \quad\Longleftrightarrow\quad
-C_{N,x}\text{ is satisfiable}
+R_L(x)\in\mathrm{Circuit\text{-}Value}.
+\]</span> For a reduction, it is not enough that the output circuit exists; the mapping must be computable within the stated resource bound.</p>
+<p>A logspace transducer does not store the full tableau or the full output circuit. It writes the circuit description from left to right while keeping counters for the time index <span class="math inline">\(i\)</span>, tape position <span class="math inline">\(j\)</span>, and the gate number within the fixed circuit <span class="math inline">\(C_M\)</span>. Since these indices range over polynomially many values, each counter needs only <span class="math inline">\(O(\log n)\)</span> bits. The transducer can rescan the read-only input <span class="math inline">\(x\)</span> when it must output a constant from the initial row. It needs only a constant number of such logarithmic-size counters and a fixed description of <span class="math inline">\(C_M\)</span>.</p>
+<p>Consequently, <span class="math inline">\(R_L\)</span> is computable in logarithmic space. Since this construction works for every <span class="math inline">\(L\in\mathrm{P}\)</span>, Circuit Value is <span class="math inline">\(\mathrm{P}\)</span>-hard under logspace many-one reductions. Together with its polynomial-time membership, this proves its P-completeness. The construction is stronger than merely saying that a polynomial-time algorithm can print the circuit: the transducer uses logarithmic working space even though it writes a polynomial-size output.</p>
+</section>
+</section>
+<section id="circuit-sat-and-the-levincook-theorem" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Circuit-SAT and the Levin–Cook theorem</h1>
+<p>Circuit Value evaluates a variable-free circuit. Circuit-SAT asks whether some assignment to a circuit’s Boolean variables makes its output true.</p>
+<div class="definition-box">
+<div class="definition-title">
+Definition — Circuit-SAT
+</div>
+<p><span class="math inline">\(\mathrm{Circuit\text{-}SAT}\)</span> is the language of encodings of Boolean circuits for which there exists an assignment to the variable nodes that makes the output value <span class="math inline">\(1\)</span>: <span class="math display">\[
+\mathrm{Circuit\text{-}SAT}
+=
+\{\langle C\rangle : \exists \alpha\ \ C(\alpha)=1\}.
+\]</span> Here <span class="math inline">\(\alpha\)</span> ranges over assignments of <span class="math inline">\(0\)</span> or <span class="math inline">\(1\)</span> to the variables of <span class="math inline">\(C\)</span>.</p>
+</div>
+<p>A nondeterministic polynomial-time machine can guess an assignment <span class="math inline">\(\alpha\)</span> and evaluate the circuit in topological order. It accepts exactly when the output is <span class="math inline">\(1\)</span>. Thus <span class="math inline">\(\mathrm{Circuit\text{-}SAT}\in\mathrm{NP}\)</span>.</p>
+<p>The tableau construction for Circuit Value can now be reused for a nondeterministic machine. Fix <span class="math inline">\(L\in\mathrm{NP}\)</span> and a nondeterministic polynomial-time machine <span class="math inline">\(N\)</span> deciding <span class="math inline">\(L\)</span>. Once the nondeterministic choice at each step is fixed, the resulting computation follows a deterministic transition. The local update circuits therefore receive, in addition to the three cell encodings, the bits describing the choice made at that step.</p>
+<p>For a machine with two possible choices at each step, one Boolean variable per step records choice <span class="math inline">\(0\)</span> or choice <span class="math inline">\(1\)</span>. More generally, a fixed finite branching degree can be represented using a fixed number of bits per step. The circuit’s variables are precisely these choice bits; its output is <span class="math inline">\(1\)</span> exactly when the selected sequence of choices leads to an accepting state. Consequently, <span class="math display">\[
+x\in L
+\quad\Longleftrightarrow\quad
+\text{some choice assignment makes }C_{N,x}\text{ output }1
 \quad\Longleftrightarrow\quad
 C_{N,x}\in\mathrm{Circuit\text{-}SAT}.
-\]</span></p>
-<p>The tableau still has polynomial size because <span class="math inline">\(N\)</span> runs in polynomial time. The same indexing argument outputs <span class="math inline">\(C_{N,x}\)</span> in logarithmic space. Thus every <span class="math inline">\(L\in\mathrm{NP}\)</span> reduces to Circuit-SAT, proving NP-hardness; with membership, this proves NP-completeness.</p>
-<p>The tableau-to-circuit idea also applies to longer computations, but the size of the table follows the time bound. If a machine runs for exponentially many steps, its tableau and the circuit representing it can be exponential in the input length. That construction does not give a logspace reduction to an ordinary polynomial-size circuit. The polynomial time bounds for machines in <span class="math inline">\(\mathrm{P}\)</span> and <span class="math inline">\(\mathrm{NP}\)</span> are what make the reductions above feasible.</p>
-</section>
-</section>
-<section id="from-circuit-sat-to-further-np-complete-problems" class="level1" data-number="3">
-<h1 data-number="3"><span class="header-section-number">3</span> From Circuit-SAT to further NP-complete problems</h1>
-<p>The notes close by applying transitivity of reductions. Once Circuit-SAT is known to be NP-complete, it is enough to show that a new problem is in <span class="math inline">\(\mathrm{NP}\)</span> and that Circuit-SAT reduces to it.</p>
-<p>The lecture previews <strong>Independent Set</strong> as another NP-completeness proof. The two ingredients listed are</p>
+\]</span> The circuit is still polynomial in size because <span class="math inline">\(N\)</span> runs in polynomial time. The same index-enumeration method outputs its description in logarithmic space. Hence every language in <span class="math inline">\(\mathrm{NP}\)</span> reduces to Circuit-SAT.</p>
+<div class="theorem-box">
+<div class="theorem-title">
+Levin–Cook results from this lecture
+</div>
 <ul>
-<li><span class="math inline">\(\mathrm{IndependentSet}\in\mathrm{NP}\)</span>;</li>
-<li>a many-one reduction <span class="math inline">\(\mathrm{Circuit\text{-}SAT}\leq_m\mathrm{IndependentSet}\)</span>.</li>
+<li><span class="math inline">\(\mathrm{Circuit\text{-}Value}\)</span> is <span class="math inline">\(\mathrm{P}\)</span>-complete.</li>
+<li><span class="math inline">\(\mathrm{Circuit\text{-}SAT}\)</span> is <span class="math inline">\(\mathrm{NP}\)</span>-complete.</li>
 </ul>
-<p>Every language in <span class="math inline">\(\mathrm{NP}\)</span> reduces to Circuit-SAT, and Circuit-SAT reduces to Independent Set. By transitivity, every language in <span class="math inline">\(\mathrm{NP}\)</span> reduces to Independent Set. Together with membership in <span class="math inline">\(\mathrm{NP}\)</span>, these ingredients establish NP-completeness. The lecture names this route as the next application but does not expand the Circuit-SAT-to-Independent-Set construction.</p>
+</div>
+<p>The tableau-to-circuit idea can represent computations with longer time bounds as well. However, the circuit size follows the number of tableau cells. If the computation takes exponentially many steps, the resulting tableau and circuit can be exponentially large, so this construction no longer supplies a polynomial-size reduction. Polynomial running time is what keeps the constructions for <span class="math inline">\(\mathrm{P}\)</span> and <span class="math inline">\(\mathrm{NP}\)</span> polynomial in the input length.</p>
+<p>The lecture also remarks that some presentations describe the Cook construction using polynomial-time reductions. The tableau argument here makes the stronger point that the circuit description can be generated in logarithmic space.</p>
+</section>
+<section id="the-route-from-circuit-sat-to-independent-set" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> The route from Circuit-SAT to Independent Set</h1>
+<p>The final note previews the next application. To establish that Independent Set is NP-complete, the two items listed are <span class="math display">\[
+\mathrm{IndependentSet}\in\mathrm{NP}
+\qquad\text{and}\qquad
+\mathrm{Circuit\text{-}SAT}\leq_m\mathrm{IndependentSet}.
+\]</span> Circuit-SAT is already NP-complete, and reductions are transitive. Thus a reduction from Circuit-SAT, together with membership of Independent Set in NP, is the route to its NP-completeness. The construction of this reduction is not developed here.</p>
 
 
 </section>
