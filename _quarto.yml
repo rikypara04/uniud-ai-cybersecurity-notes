@@ -81,7 +81,7 @@ website:
           - href: 01-complexity-information-theory/notes/19-reachability-2-sat-and-nl-completeness.qmd
             text: "Reachability, 2-SAT, and NL-Completeness"
           - href: 01-complexity-information-theory/notes/20-circuit-value-and-cook-theorem.qmd
-            text: "Circuit Value, Cook's Theorem, and NP-Completeness"
+            text: "Circuit Value, Computation Tableaux, and Cook's Theorem"
 
       - section: "Automated Reasoning"
         contents:
