@@ -1,0 +1,293 @@
+---
+title: "Circuit Value, Cook's Theorem, and NP-Completeness"
+subtitle: "Lecture 20 - 15 December 2026"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+---
+
+```{=html}
+<style>
+.theorem-box {
+  border: 2px solid #b02a37;
+  border-left: 0.55rem solid #b02a37;
+  border-radius: 0.45rem;
+  padding: 1rem 1.15rem 0.85rem;
+  margin: 1.25rem 0;
+  background: rgba(176, 42, 55, 0.07);
+}
+.theorem-box > :first-child { margin-top: 0; }
+.theorem-box > :last-child { margin-bottom: 0; }
+.theorem-title {
+  color: #b02a37;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+.tableau-window {
+  border-collapse: collapse;
+  margin: 1rem auto;
+  width: min(100%, 48rem);
+  text-align: center;
+}
+.tableau-window caption {
+  caption-side: top;
+  padding: 0.5rem;
+  font-weight: 600;
+  color: inherit;
+}
+.tableau-window th,
+.tableau-window td {
+  border: 1px solid currentColor;
+  padding: 0.55rem 0.7rem;
+}
+@media (prefers-color-scheme: dark) {
+  .theorem-box {
+    background: rgba(255, 107, 122, 0.10);
+    border-color: #ff6b7a;
+  }
+  .theorem-title { color: #ff8a96; }
+}
+</style>
+```
+
+# From complexity classes to complete problems
+
+The previous lecture established the inclusions
+$$
+\mathrm{L}\subseteq\mathrm{NL}\subseteq\mathrm{P}\subseteq\mathrm{NP}\subseteq\mathrm{PSPACE}
+$$
+and discussed results such as $\mathrm{NL}=\mathrm{coNL}$ and $\mathrm{PSPACE}=\mathrm{NPSPACE}$. It also introduced complete problems for $\mathrm{L}$ and $\mathrm{NL}$, including 2-SAT and reachability. This lecture turns to two further classes: $\mathrm{P}$ and $\mathrm{NP}$.
+
+The opening recap also recalls that every nontrivial language $A\in\mathrm{L}$, with $A\neq\varnothing$ and $A\neq\Sigma^*$, is $\mathrm{L}$-complete.
+
+A complete problem is useful because a single reduction from it can transfer hardness to other problems. In particular, if a $\mathrm{P}$-complete problem under logspace reductions were also solvable in logspace, then every language in $\mathrm{P}$ would be solvable in logspace.
+
+## Boolean formulas and Boolean circuits
+
+A Boolean formula is built from variables $x_1,\ldots,x_m$, constants $0$ and $1$, and the operators negation $\neg$, disjunction $\lor$, and conjunction $\land$. The lecture first considers formulas containing only constants:
+
+Here $0$ denotes false and $1$ denotes true.
+
+$$
+(\neg 0\lor 1)\land(0\lor 1\lor\neg 1).
+$$
+
+Evaluate the two sides of the conjunction separately:
+
+- $\neg 0=1$, so $\neg 0\lor 1=1\lor1=1$;
+- $\neg 1=0$, so $0\lor1\lor\neg1=0\lor1\lor0=1$.
+
+The whole formula therefore has value $1\land1=1$. In general, a formula without variables can be evaluated by processing its operators from their inputs toward the root. This takes polynomial time (and linear time in a standard representation of the formula).
+
+A **Boolean circuit** is a directed acyclic graph (DAG). Its nodes have the following types:
+
+| Node type | Incoming edges |
+|---|---:|
+| Constant $0$ or $1$ | 0 |
+| Variable $x_i$ | 0 |
+| Negation $\neg$ | 1 |
+| Disjunction $\lor$ | 2 |
+| Conjunction $\land$ | 2 |
+
+Edges point from an operand to the gate that uses it. The lecture initially assumes that exactly one node has no outgoing edges; this sink is the output. The lecturer notes that this is a convenient convention that can be relaxed. A node may have several outgoing edges: its value can be used by multiple gates. This is the circuit's **fan-out**, and it lets a DAG share a subcomputation instead of copying it as a formula tree.
+
+### Evaluating the lecture circuit
+
+The handwritten example assigns $x=1$, $y=0$, and $z=1$. The gates evaluate as follows.
+
+| Gate | Operation | Value |
+|---|---|---:|
+| $g_1$ | $0\land1$ | 0 |
+| $g_2$ | $g_1\lor x$ | 1 |
+| $g_3$ | $0\lor g_2$ | 1 |
+| $g_4$ | $\neg g_2$ | 0 |
+| $g_5$ | $\neg y$ | 1 |
+| $g_6$ | $g_2\land g_5$ | 1 |
+| $g_7$ | $g_3\land g_4$ | 0 |
+| $g_8$ | $g_7\lor g_6$ | 1 |
+| $g_9$ | $g_8\lor z$ | 1 |
+
+The value of $g_2$, which computes $(0\land1)\lor x$, is used three times: by $g_3$, $g_4$, and $g_6$. The circuit stores that result once and sends it along three outgoing edges. The final output is $1$.
+
+```{mermaid}
+%%| fig-cap: "The example circuit reuses the value of g2 three times; with x = 1, y = 0, and z = 1, the output is 1."
+%%| fig-alt: "A directed acyclic Boolean circuit. The output of g2 feeds three gates, showing fan-out. The final gate evaluates to 1."
+flowchart LR
+  c0["0 input"]
+  c1["1 input"]
+  x["x = 1"]
+  y["y = 0"]
+  z["z = 1"]
+  g1["AND g1 = 0"]
+  g2["OR g2 = 1"]
+  g3["OR g3 = 1"]
+  g4["NOT g4 = 0"]
+  g5["NOT g5 = 1"]
+  g6["AND g6 = 1"]
+  g7["AND g7 = 0"]
+  g8["OR g8 = 1"]
+  g9(("output OR g9 = 1"))
+  c0 --> g1
+  c1 --> g1
+  g1 --> g2
+  x --> g2
+  c0 --> g3
+  g2 --> g3
+  g2 --> g4
+  y --> g5
+  g2 --> g6
+  g5 --> g6
+  g3 --> g7
+  g4 --> g7
+  g7 --> g8
+  g6 --> g8
+  g8 --> g9
+  z --> g9
+```
+
+## The Circuit Value problem
+
+The language $\mathrm{Circuit\text{-}Value}$ contains encodings of Boolean circuits with no variable nodes whose output value is $1$:
+
+$$
+\mathrm{Circuit\text{-}Value}
+=
+\{\langle C\rangle : C\text{ is a Boolean circuit without variable nodes and its output is }1\}.
+$$
+
+With no variable nodes, every input value is fixed by a constant node. A circuit can be evaluated in a topological order, computing each gate after its incoming gates. Every node and edge is processed a constant number of times, so the value can be computed in polynomial time. Hence $\mathrm{Circuit\text{-}Value}\in\mathrm{P}$.
+
+The central result is stronger than membership.
+
+::: {.theorem-box}
+<div class="theorem-title">Circuit Value is P-complete</div>
+
+$\mathrm{Circuit\text{-}Value}\in\mathrm{P}$, and every language $L\in\mathrm{P}$ has a logspace many-one reduction to $\mathrm{Circuit\text{-}Value}$. Thus $\mathrm{Circuit\text{-}Value}$ is $\mathrm{P}$-complete under logspace reductions.
+:::
+
+### The tableau for a deterministic computation
+
+Let $L\in\mathrm{P}$. There is a deterministic Turing machine $M$ deciding $L$ in time at most $n^k$ on inputs of length $n$, for some fixed exponent $k$. We can use a single-tape machine: the standard simulation of a polynomial-time multitape machine by a single-tape one increases the polynomial bound only by a polynomial factor. We may also arrange that $M$ runs for exactly its time bound, by making its accepting and rejecting states remain in place after halting.
+
+For an input $x$ of length $n$, write down the successive configurations of $M$ on $x$ as rows of a table:
+
+- row $0$ is the initial configuration containing $x$;
+- each later row is the next configuration;
+- the final row records whether the machine ended in its yes state or its no state.
+
+At most $n^k$ steps are needed, and a head that moves at most one tape cell per step can visit only $O(n^k)$ cells. Thus the tableau has $O(n^k)$ rows and $O(n^k)$ columns, for $O(n^{2k})$ cell positions. For a fixed machine, each cell can be encoded with a constant number of bits: it contains a tape symbol, and the unique cell under the head also records the machine state. Thus each row has exactly one symbol-state pair; all other cells encode only tape symbols.
+
+The table is not merely a record of the computation. Its next row can be computed locally. The contents of cell $j$ at time $t+1$ depend only on cells $j-1$, $j$, and $j+1$ at time $t$. If none of those cells contains the head, the symbol at the middle cell remains unchanged. If, for example, the head is in the left cell and
+$$
+\delta(\sigma,q)=(\sigma',q',\rightarrow),
+$$
+then the machine writes $\sigma'$ where it was scanning and moves the state $q'$ onto the middle cell. If that middle cell held $\gamma$, its new encoded content is $(\gamma,q')$.
+
+<table class="tableau-window">
+<caption>A local update when the head moves right from the left-hand cell</caption>
+<thead>
+<tr>
+  <th scope="col">Time</th>
+  <th scope="col">Position $j-1$</th>
+  <th scope="col">Position $j$</th>
+  <th scope="col">Position $j+1$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">$t$</th>
+  <td>$a=(\sigma,q)$</td>
+  <td>$b=\gamma$</td>
+  <td>$c$</td>
+</tr>
+<tr>
+  <th scope="row">$t+1$</th>
+  <td>...</td>
+  <td>$d=(\gamma,q')$</td>
+  <td>...</td>
+</tr>
+</tbody>
+</table>
+
+Since $M$ is fixed, this local rule is a fixed Boolean function. A constant-size Boolean circuit, denoted $C_M$, can compute the new bits for a cell from the bits of the three cells above it. Repeat this same small circuit at every table position from one time row to the next. The outputs of one row feed the circuits for the next row. This forms a large acyclic circuit because information only flows forward in time.
+
+For $\mathrm{Circuit\text{-}Value}$, the first row is fixed by $x$, the initial state, and blank symbols. Consequently the entire constructed circuit has no variable nodes. Encode a yes-state pair with leading bit $1$ and a no-state pair with leading bit $0$; the designated output is this bit. Therefore
+$$
+C_{M,x}\text{ has value }1
+\quad\Longleftrightarrow\quad
+M\text{ accepts }x
+\quad\Longleftrightarrow\quad
+x\in L.
+$$
+
+If the circuit encoding requires exactly one sink, the yes/no bit is designated as the output and any other final-row bits can be routed through harmless gates without changing it. The lecture treats the single-sink requirement as a representational convention.
+
+### Why the reduction is logspace-computable
+
+Define the reduction by
+$$
+R_M(x)=C_{M,x}.
+$$
+The circuit can be much larger than the input, but it has polynomial size. A logspace transducer can output it without storing the tableau or the circuit. It enumerates the time index $i$, the tape position $j$, and the gate number within the fixed local circuit $C_M$. Each index is at most polynomial in $n$, so each uses $O(\log n)$ bits. The machine also scans the read-only input $x$ to write the constants in the first row.
+
+The local circuit $C_M$ is fixed; only its copies' indices and their wiring vary. A constant number of logarithmic-size counters is enough to output each gate and edge of $C_{M,x}$. Therefore $R_M$ is computable in logarithmic space, and
+$$
+x\in L\quad\Longleftrightarrow\quad R_M(x)\in\mathrm{Circuit\text{-}Value}.
+$$
+Since this works for every $L\in\mathrm{P}$, Circuit Value is $\mathrm{P}$-hard under logspace reductions. Along with membership, this proves P-completeness.
+
+This construction explains why the tableau becomes a circuit: each local transition is one copy of the same small Boolean circuit, repeated across a polynomial-size time-space table. The output circuit itself is generated by a logspace machine that only needs to remember which copy it is writing. The lecturer notes that presentations proving only polynomial-time constructibility give a weaker reduction bound; the table construction here gives a logspace reduction.
+
+# Circuit-SAT and Cook's theorem
+
+Circuit Value and Circuit-SAT use similar graphs but ask different questions. Circuit Value has no variable nodes, so its output is determined by the encoded circuit. Circuit-SAT allows variable nodes and asks whether some assignment to them makes the output $1$.
+
+Define
+$$
+\mathrm{Circuit\text{-}SAT}
+=
+\{\langle C\rangle : C\text{ is a Boolean circuit and some assignment to its variables makes its output }1\}.
+$$
+
+A nondeterministic polynomial-time machine guesses values for the variable nodes and then evaluates the circuit in topological order. The evaluation takes polynomial time, so $\mathrm{Circuit\text{-}SAT}\in\mathrm{NP}$.
+
+::: {.theorem-box}
+<div class="theorem-title">Circuit-SAT is NP-complete</div>
+
+$\mathrm{Circuit\text{-}SAT}\in\mathrm{NP}$, and every language $L\in\mathrm{NP}$ has a logspace many-one reduction to $\mathrm{Circuit\text{-}SAT}$. Thus $\mathrm{Circuit\text{-}SAT}$ is $\mathrm{NP}$-complete.
+:::
+
+The notes group the P-completeness of Circuit Value and the NP-completeness of Circuit-SAT among the Levin-Cook results.
+
+### Encoding nondeterministic choices as variables
+
+Let $L\in\mathrm{NP}$, and let $N$ be a nondeterministic Turing machine deciding $L$ in polynomial time, say at most $n^k$ steps. Construct the same kind of computation tableau for $N$ on input $x$.
+
+The difference from the deterministic case is that a local transition may have more than one possible next value. If $N$ has two choices at each step, introduce a Boolean variable for the choice at that step. A fixed larger branching degree can be encoded with a fixed number of bits per step. Feed these choice variables into the local transition circuit. The circuit now describes the result of a computation after the choices are fixed.
+
+The input variables of the resulting circuit $C_{N,x}$ represent a sequence of nondeterministic choices. An assignment that makes its output $1$ is exactly a choice sequence that leads to acceptance. Therefore
+$$
+x\in L
+\quad\Longleftrightarrow\quad
+C_{N,x}\text{ is satisfiable}
+\quad\Longleftrightarrow\quad
+C_{N,x}\in\mathrm{Circuit\text{-}SAT}.
+$$
+
+The tableau still has polynomial size because $N$ runs in polynomial time. The same indexing argument outputs $C_{N,x}$ in logarithmic space. Thus every $L\in\mathrm{NP}$ reduces to Circuit-SAT, proving NP-hardness; with membership, this proves NP-completeness.
+
+The tableau-to-circuit idea also applies to longer computations, but the size of the table follows the time bound. If a machine runs for exponentially many steps, its tableau and the circuit representing it can be exponential in the input length. That construction does not give a logspace reduction to an ordinary polynomial-size circuit. The polynomial time bounds for machines in $\mathrm{P}$ and $\mathrm{NP}$ are what make the reductions above feasible.
+
+# From Circuit-SAT to further NP-complete problems
+
+The notes close by applying transitivity of reductions. Once Circuit-SAT is known to be NP-complete, it is enough to show that a new problem is in $\mathrm{NP}$ and that Circuit-SAT reduces to it.
+
+The lecture previews **Independent Set** as another NP-completeness proof. The two ingredients listed are
+
+- $\mathrm{IndependentSet}\in\mathrm{NP}$;
+- a many-one reduction $\mathrm{Circuit\text{-}SAT}\leq_m\mathrm{IndependentSet}$.
+
+Every language in $\mathrm{NP}$ reduces to Circuit-SAT, and Circuit-SAT reduces to Independent Set. By transitivity, every language in $\mathrm{NP}$ reduces to Independent Set. Together with membership in $\mathrm{NP}$, these ingredients establish NP-completeness. The lecture names this route as the next application but does not expand the Circuit-SAT-to-Independent-Set construction.
+
