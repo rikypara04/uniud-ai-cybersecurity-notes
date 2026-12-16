@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Convolutional Neural Networks for Visual Recognition – MSc Artificial Intelligence &amp; Cybersecurity</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-8b65b85e975d7f3f1568c6942320d45d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-fde9458ef0b1e16825af5fd4e348d8e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-8b65b85e975d7f3f1568c6942320d45d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">MSc Artificial Intelligence &amp; Cybersecurity</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../04-deep-learning/index.html">Deep Learning</a></li><li class="breadcrumb-item"><a href="../../04-deep-learning/notes/05-convolutional-neural-networks.html">Convolutional Neural Networks for Visual Recognition</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Complexity and Information Theory</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/01-introduction-to-information-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Information Theory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/02-information-probability-and-random-variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Information, Probability, and Random Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/03-properties-of-entropy-and-conditional-entropy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Properties of Entropy and Conditional Entropy</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/04-mutual-information-relative-entropy-and-source-coding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mutual Information, Relative Entropy, and Source Coding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/05-prefix-codes-and-kraft-mcmillan-inequality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefix Codes and the Kraft-McMillan Inequality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/06-shannon-codes-huffman-codes-and-asymptotic-optimality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Shannon Codes, Huffman Codes, and Asymptotic Optimality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/07-lz77-and-kolmogorov-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">LZ77 Compression and Kolmogorov Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/08-kolmogorov-complexity-and-entropy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kolmogorov Complexity and Its Relation to Entropy</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/09-computational-complexity-models-and-cost-criteria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Computational Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/10-operational-semantics-time-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Operational Semantics and Time Complexity of Turing Machines</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/11-multitape-simulation-time-speedup.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Multitape Simulation, Time Complexity, and Linear Speed-Up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/12-time-and-space-complexity-classes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Time and Space Complexity Classes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/13-random-access-machines-and-nondeterministic-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Random-Access Machines and Nondeterministic Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/14-reachability-proper-functions-and-complements.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reachability, Proper Complexity Bounds, and Complements</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/15-deterministic-time-hierarchy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Deterministic Time Hierarchy Theorem</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/16-gap-theorem-and-time-space-relationships.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Gap Theorem and Relationships Between Time and Space Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/17-reachability-and-space-complexity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reachability Methods and Space Complexity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/18-reductions-and-completeness.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Space Complementation, Reductions, and Completeness</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/19-reachability-2-sat-and-nl-completeness.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reachability, 2-SAT, and NL-Completeness</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/20-circuit-value-and-cook-theorem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Circuit Value, Computation Tableaux, and Cook’s Theorem</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Automated Reasoning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/01-introduction-to-automated-reasoning-and-constraint-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Automated Reasoning and Constraint Programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/02-sat-encodings-and-dpll.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SAT Encodings and DPLL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Constraint Propagation and Local Consistency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/04-bounds-hyper-arc-and-path-consistency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bounds, Hyper-Arc, and Path Consistency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/05-minizinc-search-annotations-and-modeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MiniZinc Search Annotations and Constraint Modelling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/06-minizinc-modeling-examples-and-exercises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MiniZinc Modelling through Classical Constraint Problems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/07-scheduling-hamming-codes-and-timetabling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Scheduling Models, Hamming Codes, and Timetabling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/08-constraint-optimization-local-search-and-bioinformatics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Constraint Optimization, Large Neighbourhood Search, and Bioinformatics Models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/09-global-constraints-matching-and-cumulative-scheduling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Global Constraints, Matching-Based Filtering, and Cumulative Scheduling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/10-syntax-and-definite-clause-programs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Syntax of Logic Programming and Definite-Clause Programs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/11-semantics-of-logic-programs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Semantics of Logic Programs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/12-unification-sld-resolution-and-computability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Unification, SLD Resolution, and the Limits of Computation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bottom-Up Semantics and Fixpoint Computation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/14-negation-program-completion-stable-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Negation, Program Completion, and Stable Models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/15-stable-models-and-answer-set-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stable Models and Answer Set Programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/16-asp-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ASP Programming: Syntactic Extensions and Modelling Examples</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ASP Modelling: Combinatorial Problems and Optimization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Knowledge Representation and Commonsense Reasoning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/19-asp-planning-and-puzzle-encodings.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ASP Planning and Puzzle Encodings</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/20-asp-laboratory-combinatorial-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ASP Laboratory: Combinatorial Models, Puzzles, and Planning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../02-automated-reasoning/notes/21-knowledge-representation-and-the-complexity-of-logic-programs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Knowledge Representation and the Complexity of Logic Programs</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Foundations of Cybersecurity and Ethics</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/01-introduction-to-formal-verification-and-logic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Formal Verification and Logic</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/02-classical-logics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Classical Logics: Propositional Logic, QBF, and First-Order Logic</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/03-games-in-logic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Games in Logic and First-Order Definability</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/04-learning-automata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Learning Automata and Sequential Transducers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/05-uppaal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Modelling and Verification in UPPAAL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-1/notes/06-symbolic-verification-with-tamarin.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Symbolic Verification of Security Protocols with Tamarin</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Module 2</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-2/notes/01-preliminaries-on-automata-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preliminaries on Automata Theory: Finite Words and Finite-State Automata</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-2/notes/02-nondeterministic-automata-epsilon-transitions-and-regular-expressions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Nondeterministic Automata, Epsilon Transitions, and Regular Expressions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../03-foundations-cybersecurity-ethics/module-2/notes/03-regular-languages-automata-and-closure-properties.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Regular Languages, Automata, and Closure Properties</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Deep Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/notes/01-introduction-to-deep-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Deep Learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/notes/02-neural-networks-fundamentals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Neural Network Fundamentals and Function Representation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/notes/03-neural-network-training-and-backpropagation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Training Neural Networks: Losses, Gradients, and Backpropagation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/notes/04-neural-network-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Optimising Neural Networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/notes/05-convolutional-neural-networks.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Convolutional Neural Networks for Visual Recognition</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/notes/06-improving-neural-networks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Improving Neural Networks</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#visual-recognition-and-why-images-need-structure-aware-models" id="toc-visual-recognition-and-why-images-need-structure-aware-models" class="nav-link active" data-scroll-target="#visual-recognition-and-why-images-need-structure-aware-models"><span class="header-section-number">1</span> Visual recognition and why images need structure-aware models</a></li>
+  <li><a href="#convolutional-layers" id="toc-convolutional-layers" class="nav-link" data-scroll-target="#convolutional-layers"><span class="header-section-number">2</span> Convolutional layers</a>
+  <ul class="collapse">
+  <li><a href="#output-size-padding-and-stride" id="toc-output-size-padding-and-stride" class="nav-link" data-scroll-target="#output-size-padding-and-stride"><span class="header-section-number">2.1</span> Output size, padding, and stride</a></li>
+  <li><a href="#rgb-inputs-and-filter-depth" id="toc-rgb-inputs-and-filter-depth" class="nav-link" data-scroll-target="#rgb-inputs-and-filter-depth"><span class="header-section-number">2.2</span> RGB inputs and filter depth</a></li>
+  </ul></li>
+  <li><a href="#pooling-and-feature-hierarchies" id="toc-pooling-and-feature-hierarchies" class="nav-link" data-scroll-target="#pooling-and-feature-hierarchies"><span class="header-section-number">3</span> Pooling and feature hierarchies</a></li>
+  <li><a href="#alexnet-a-landmark-convolutional-network" id="toc-alexnet-a-landmark-convolutional-network" class="nav-link" data-scroll-target="#alexnet-a-landmark-convolutional-network"><span class="header-section-number">4</span> AlexNet: a landmark convolutional network</a></li>
+  <li><a href="#transfer-learning" id="toc-transfer-learning" class="nav-link" data-scroll-target="#transfer-learning"><span class="header-section-number">5</span> Transfer learning</a></li>
+  <li><a href="#vgg-depth-from-small-filters" id="toc-vgg-depth-from-small-filters" class="nav-link" data-scroll-target="#vgg-depth-from-small-filters"><span class="header-section-number">6</span> VGG: depth from small filters</a></li>
+  <li><a href="#residual-networks" id="toc-residual-networks" class="nav-link" data-scroll-target="#residual-networks"><span class="header-section-number">7</span> Residual networks</a></li>
+  <li><a href="#the-1times1-convolution-as-a-channel-transformation" id="toc-the-1times1-convolution-as-a-channel-transformation" class="nav-link" data-scroll-target="#the-1times1-convolution-as-a-channel-transformation"><span class="header-section-number">8</span> The <span class="math inline">\(1\times1\)</span> convolution as a channel transformation</a></li>
+  <li><a href="#inception-modules" id="toc-inception-modules" class="nav-link" data-scroll-target="#inception-modules"><span class="header-section-number">9</span> Inception modules</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../04-deep-learning/index.html">Deep Learning</a></li><li class="breadcrumb-item"><a href="../../04-deep-learning/notes/05-convolutional-neural-networks.html">Convolutional Neural Networks for Visual Recognition</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Convolutional Neural Networks for Visual Recognition</h1>
+<p class="subtitle lead">Lectures 12–15 - 20 November 2026</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="visual-recognition-and-why-images-need-structure-aware-models" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Visual recognition and why images need structure-aware models</h1>
+<p>Computer-vision tasks can ask increasingly specific questions about an image:</p>
+<ul>
+<li><strong>Image classification:</strong> which class describes the image?</li>
+<li><strong>Classification with localization:</strong> which class is present, and where is one object?</li>
+<li><strong>Detection:</strong> where are multiple objects, and which class belongs to each?</li>
+</ul>
+<p>A grayscale image stores one intensity per pixel, conventionally represented by values from 0 to 255 in the lecture’s illustration. A colour image has red, green, and blue channels, so each spatial location has three values. An image of size <span class="math inline">\(64\times64\)</span> with three channels has <span class="math inline">\(64\cdot64\cdot3=12{,}288\)</span> input values. A fully connected layer connecting every value to 1,000 output classes needs</p>
+<p><span class="math display">\[
+12{,}288\cdot1{,}000=12{,}288{,}000
+\]</span></p>
+<p>weights, plus 1,000 biases. In general, a dense layer with <span class="math inline">\(N_{\mathrm{in}}\)</span> inputs and <span class="math inline">\(N_{\mathrm{out}}\)</span> units has <span class="math inline">\(N_{\mathrm{in}}N_{\mathrm{out}}\)</span> weights and <span class="math inline">\(N_{\mathrm{out}}\)</span> biases. That is about 12.3 million learned parameters in this example. The count grows with image area and output width. A dense layer also treats nearby pixels as separate coordinates and does not encode directly that the same edge or texture can appear in many locations.</p>
+<div id="fig-cnn-dense-cost" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="Flattening the image creates 12,288 inputs; connecting them all to 1,000 classes requires over 12 million weights.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-dense-cost-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/05-convolutional-neural-networks/cnn-dense-layer-cost.png" class="img-fluid figure-img" data-fig-cap="Flattening the image creates 12,288 inputs; connecting them all to 1,000 classes requires over 12 million weights.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-dense-cost-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: A dense layer connects each of the 12,288 values in a 64 by 64 RGB image to each of 1,000 class outputs.
+</figcaption>
+</figure>
+</div>
+<p>The lecture lists variations that make image recognition difficult: viewpoint changes, background clutter, illumination changes, occlusion, deformation, and large variation among examples of the same class. Earlier vision pipelines used hand-designed filters such as Canny and Sobel edge filters, Gaussian smoothing, morphological operations, and Gabor filters. A convolutional neural network (CNN) instead learns filter weights from examples and the task’s loss. The filters can respond to patterns useful for prediction, while preserving the spatial arrangement of the image.</p>
+</section>
+<section id="convolutional-layers" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Convolutional layers</h1>
+<p>A convolutional layer applies a small filter at many spatial positions. At one position it multiplies filter values by the corresponding input values, sums the products, adds a bias, and applies an activation such as ReLU. Deep-learning libraries commonly call the operation convolution; the usual implementation is technically <strong>cross-correlation</strong>, because it applies the filter without reversing its spatial order.</p>
+<p>Let input <span class="math inline">\(X\)</span> have height <span class="math inline">\(H\)</span>, width <span class="math inline">\(W\)</span>, and <span class="math inline">\(C\)</span> channels. A filter has height <span class="math inline">\(F_h\)</span>, width <span class="math inline">\(F_w\)</span>, and depth <span class="math inline">\(C\)</span>; it spans every input channel. Let <span class="math inline">\(m\)</span> index the output filter, <span class="math inline">\(S\)</span> be stride, and <span class="math inline">\(P\)</span> be zero-padding size. With zero-based output indices,</p>
+<p><span class="math display">\[
+Z_{i,j,m}
+=
+b_m+
+\sum_{u=0}^{F_h-1}
+\sum_{v=0}^{F_w-1}
+\sum_{c=0}^{C-1}
+K_{u,v,c,m}\,
+X_{iS+u-P,\ jS+v-P,\ c},
+\]</span></p>
+<p>where input values outside the image are zero. The output is <span class="math inline">\(Y_{i,j,m}=g(Z_{i,j,m})\)</span>, often with <span class="math inline">\(g\)</span> equal to ReLU.</p>
+<p>The computation at each location is a dot product between a flattened local patch and a flattened filter. Each output depends only on a local neighbourhood, which is the layer’s sparse local connectivity. The same filter weights are reused at every location: this is <strong>weight sharing</strong>. The lecturer connects this repeated dot-product computation to efficient GPU matrix operations; implementations arrange many local products so that parallel hardware can process them together. Each filter detects the same local pattern wherever it appears. Sharing reduces parameters compared with learning separate weights for every location and matches the idea that an edge or texture remains meaningful when shifted.</p>
+<p>Each filter produces one feature map. With <span class="math inline">\(M\)</span> filters, there are <span class="math inline">\(M\)</span> output maps, so output depth is <span class="math inline">\(M\)</span>. A layer has</p>
+<p><span class="math display">\[
+M(F_hF_wC+1)
+\]</span></p>
+<p>trainable weights and biases: each filter has <span class="math inline">\(F_hF_wC\)</span> weights and one bias. The number of spatial positions does not add parameters because the filter is shared. ReLU changes values but not dimensions.</p>
+<p>During training, a shared filter parameter receives gradient contributions from every spatial location at which that parameter was used. Backpropagation therefore accumulates those contributions across the feature map; sharing a parameter does not mean that only one location affects its update.</p>
+<p>The number of multiply-and-accumulate operations in the convolution is approximately</p>
+<p><span class="math display">\[
+H_{\mathrm{out}}W_{\mathrm{out}}M F_hF_wC.
+\]</span></p>
+<p>This counts one filter dot product at every output location. It explains why spatial resolution, number of filters, filter area, and channel depth all affect computation even though spatial positions do not add trainable parameters.</p>
+<div id="fig-cnn-vertical-edge" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The filter compares the left and right sides of each 3 by 3 patch and responds to the vertical transition.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-vertical-edge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/05-convolutional-neural-networks/cnn-vertical-edge-example.png" class="img-fluid figure-img" data-fig-cap="The filter compares the left and right sides of each 3 by 3 patch and responds to the vertical transition.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-vertical-edge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: A hand-checkable example applies a vertical-edge filter to a 6 by 6 intensity grid.
+</figcaption>
+</figure>
+</div>
+<p>The image has three columns of intensity 10 followed by three columns of intensity 0. The filter is</p>
+<p><span class="math display">\[
+K=
+\begin{bmatrix}
+1&amp;0&amp;-1\\
+1&amp;0&amp;-1\\
+1&amp;0&amp;-1
+\end{bmatrix}.
+\]</span></p>
+<p>With stride 1 and no padding, a <span class="math inline">\(3\times3\)</span> filter on a <span class="math inline">\(6\times6\)</span> input has a <span class="math inline">\(4\times4\)</span> output. For the first patch, each row is <span class="math inline">\((10,10,10)\)</span>, so left minus right is <span class="math inline">\(10-10=0\)</span>. For the second patch, each row is <span class="math inline">\((10,10,0)\)</span> and contributes <span class="math inline">\(10-0=10\)</span>; three rows give 30. The third patch contributes another 30, and the final all-zero patch contributes 0. Every output row is therefore</p>
+<p><span class="math display">\[
+(0,\ 30,\ 30,\ 0).
+\]</span></p>
+<p>The result is high in the two columns whose receptive fields overlap the intensity transition. The filter is not identifying an object by itself; it responds to a local pattern that later layers can combine with other features.</p>
+<section id="output-size-padding-and-stride" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="output-size-padding-and-stride"><span class="header-section-number">2.1</span> Output size, padding, and stride</h2>
+<p>For input height <span class="math inline">\(H\)</span>, filter height <span class="math inline">\(F\)</span>, padding <span class="math inline">\(P\)</span> on each side, and stride <span class="math inline">\(S\)</span>, the output height is</p>
+<p><span class="math display">\[
+H_{\mathrm{out}}
+=
+\left\lfloor
+\frac{H+2P-F}{S}
+\right\rfloor+1.
+\]</span></p>
+<p>There is an analogous expression for width. The filter must fit inside the padded input at each location. The floor accounts for whole stride steps: if another step would extend beyond the input, that partial step is not included.</p>
+<p>With a <span class="math inline">\(6\times6\)</span> input, <span class="math inline">\(3\times3\)</span> filter, stride 1, and no padding, <span class="math inline">\(H_{\mathrm{out}}=\lfloor(6-3)/1\rfloor+1=4\)</span>, so the output is <span class="math inline">\(4\times4\)</span>. <strong>Valid</strong> convolution means no padding, so the output shrinks.</p>
+<p><strong>Padding</strong> adds a border, usually zeros. Padding a <span class="math inline">\(6\times6\)</span> input by one cell on all sides gives an <span class="math inline">\(8\times8\)</span> padded input. A <span class="math inline">\(3\times3\)</span> filter at stride 1 then gives <span class="math inline">\(\lfloor(8-3)/1\rfloor+1=6\)</span>, preserving the original spatial dimensions. For an odd square filter of size <span class="math inline">\(F\)</span>, setting <span class="math inline">\(P=(F-1)/2\)</span> preserves dimensions at stride 1; this is commonly called <strong>same padding</strong>.</p>
+<p><strong>Stride</strong> is how many cells the filter moves between positions. For a <span class="math inline">\(7\times7\)</span> input, <span class="math inline">\(3\times3\)</span> filter, no padding, and stride 2, the output is <span class="math inline">\(\lfloor(7-3)/2\rfloor+1=3\)</span>, or <span class="math inline">\(3\times3\)</span>. Larger stride samples fewer locations and downsamples the feature map.</p>
+</section>
+<section id="rgb-inputs-and-filter-depth" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="rgb-inputs-and-filter-depth"><span class="header-section-number">2.2</span> RGB inputs and filter depth</h2>
+<p>An RGB filter spans all three colour channels. For a <span class="math inline">\(6\times6\times3\)</span> input and a <span class="math inline">\(3\times3\times3\)</span> filter at stride 1 without padding, one filter produces <span class="math inline">\(4\times4\times1\)</span>. Two filters produce <span class="math inline">\(4\times4\times2\)</span>. Filter depth equals input depth; number of filters determines output depth.</p>
+<div id="fig-cnn-rgb-filter" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="A 3 by 3 by 3 filter spans the full RGB depth and produces one output at each valid location.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-rgb-filter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/05-convolutional-neural-networks/cnn-rgb-filter.png" class="img-fluid figure-img" data-fig-cap="A 3 by 3 by 3 filter spans the full RGB depth and produces one output at each valid location.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-rgb-filter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: A three-channel filter combines red, green, and blue values at each spatial location to produce one feature-map value.
+</figcaption>
+</figure>
+</div>
+<p>The convolution sums across spatial coordinates and channels. One output value is not a separate response for red, green, and blue; it combines all channels according to the learned weights. Several filters learn several different combinations.</p>
+</section>
+</section>
+<section id="pooling-and-feature-hierarchies" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Pooling and feature hierarchies</h1>
+<p>A pooling layer reduces spatial dimensions by summarising each local region. In the lecture’s <strong>max pooling</strong> example, a <span class="math inline">\(2\times2\)</span> window with stride 2 takes the maximum of each non-overlapping block:</p>
+<p><span class="math display">\[
+\begin{bmatrix}
+1&amp;3&amp;2&amp;1\\
+2&amp;9&amp;1&amp;1\\
+1&amp;3&amp;2&amp;3\\
+5&amp;6&amp;1&amp;2
+\end{bmatrix}
+\longmapsto
+\begin{bmatrix}
+9&amp;2\\
+6&amp;3
+\end{bmatrix}.
+\]</span></p>
+<p>For the upper-left block, the maximum of <span class="math inline">\(1,3,2,9\)</span> is 9; the other blocks give 2, 6, and 3. The output retains strong activations while halving height and width in this example.</p>
+<div id="fig-cnn-max-pooling" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The four coloured input blocks map to the four maxima in the smaller output.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-max-pooling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/05-convolutional-neural-networks/cnn-max-pooling.png" class="img-fluid figure-img" data-fig-cap="The four coloured input blocks map to the four maxima in the smaller output.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-max-pooling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Max pooling keeps the maximum in each 2 by 2 block with stride 2.
+</figcaption>
+</figure>
+</div>
+<p>Pooling has no learned weights or biases. With several channels, it is applied independently to each channel, reducing height and width but keeping depth. Max pooling can make the representation less sensitive to small shifts: a strong response can move within a pooling window while the maximum remains the same. The trade-off is reduced exact location information.</p>
+<p>CNNs commonly alternate convolutions and non-linearities with pooling or strided downsampling. Spatial width and height tend to shrink, while the number of feature channels can increase. Early layers can respond to edges or textures; later layers combine those responses into more complex patterns. This is a hierarchy of learned representations <span class="citation" data-cites="Aggarwal2023">(<a href="#ref-Aggarwal2023" role="doc-biblioref">Aggarwal 2023, 305–56</a>)</span>.</p>
+</section>
+<section id="alexnet-a-landmark-convolutional-network" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> AlexNet: a landmark convolutional network</h1>
+<p>The lecture presents AlexNet as a landmark model for the 2012 ILSVRC result. It receives a <span class="math inline">\(227\times227\)</span> image and uses five convolutional layers: early filters include <span class="math inline">\(11\times11\)</span> and <span class="math inline">\(5\times5\)</span> filters, followed by three <span class="math inline">\(3\times3\)</span> convolutional layers. ReLU activations and max-pooling reduce and transform spatial maps. The final representation feeds two 4,096-unit fully connected layers with dropout, then an output layer with one score per class and softmax.</p>
+<div id="fig-cnn-alexnet" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="AlexNet turns spatial feature maps into a high-level representation and then class scores.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-alexnet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/05-convolutional-neural-networks/cnn-alexnet-architecture.png" class="img-fluid figure-img" data-fig-cap="AlexNet turns spatial feature maps into a high-level representation and then class scores.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-alexnet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: AlexNet applies convolution and pooling stages before fully connected layers and class probabilities.
+</figcaption>
+</figure>
+</div>
+<p>The architecture illustrates local shared filters, decreasing spatial resolution, repeated non-linear transformations, dense classification layers, and dropout in the large fully connected part. The lecture reports ablations in which removing the seventh fully connected layer reduces parameters by about 16 million and decreases accuracy by about 1.1%; removing both fully connected layers 6 and 7 reduces parameters by about 50 million and decreases accuracy by about 5.7%; removing convolutional layers 3 and 4 reduces parameters by about one million and decreases accuracy by about 3.0%. Parameter count and predictive contribution are not distributed uniformly: convolutional layers have relatively few parameters but can still be important.</p>
+<p>The learned-filter and activation examples show what individual units respond to. Such visualisations help interpret a trained model but should not be confused with a complete human-readable explanation of a network’s decision.</p>
+</section>
+<section id="transfer-learning" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Transfer learning</h1>
+<p>A network trained on a large image collection has already learned filters and intermediate representations that may be useful for another image task. <strong>Transfer learning</strong> starts from those learned parameters instead of training every weight from random initialisation.</p>
+<div id="fig-cnn-transfer" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The two strategies differ in whether pretrained feature layers are allowed to change.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-transfer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/05-convolutional-neural-networks/cnn-transfer-learning-finetune.png" class="img-fluid figure-img" data-fig-cap="The two strategies differ in whether pretrained feature layers are allowed to change.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-transfer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Fine-tuning updates pretrained layers, while feature extraction keeps them fixed and trains a new classifier.
+</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>Fine-tuning:</strong> initialise from the pretrained network and continue updating some or all of its weights using examples from the target task. The new data can adapt both output layers and the representation.</li>
+<li><strong>Feature extraction:</strong> keep pretrained layers fixed, compute their representations for new examples, and train a new classifier on top. This uses fewer trainable parameters and can help when the target dataset is small.</li>
+</ul>
+<p>The choice depends on the relation between the source and target tasks and the amount of labelled target data. If tasks are related, early visual features may transfer well. If the domain is quite different and enough examples are available, updating deeper layers can make the representation more suitable. The key distinction is whether pretrained layers are allowed to change.</p>
+</section>
+<section id="vgg-depth-from-small-filters" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> VGG: depth from small filters</h1>
+<p>VGG-16 uses repeated <span class="math inline">\(3\times3\)</span> convolutions, with max-pooling between groups. The lecture reports a 7.3% ImageNet error rate, compared with 18.2% for AlexNet. The diagram shows groups of small-filter convolutions with channel counts increasing from 64 to 128, then 256 and 512; fully connected layers follow the convolutional feature extractor.</p>
+<div id="fig-cnn-vgg" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="VGG obtains a broad receptive field by stacking small convolutions and periodically pooling.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-vgg-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/05-convolutional-neural-networks/cnn-vgg-receptive-field.png" class="img-fluid figure-img" data-fig-cap="VGG obtains a broad receptive field by stacking small convolutions and periodically pooling.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-vgg-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: VGG16 uses repeated 3 by 3 convolutions and pooling stages before its classifier.
+</figcaption>
+</figure>
+</div>
+<p>Three consecutive <span class="math inline">\(3\times3\)</span> convolutions with stride 1 let an output depend on a <span class="math inline">\(7\times7\)</span> region of the original input. The receptive field grows from 3 to 5 to 7 cells because each layer adds two cells of context. Ignoring channels, one <span class="math inline">\(7\times7\)</span> filter has 49 spatial weights per input-output channel pair; three <span class="math inline">\(3\times3\)</span> layers have <span class="math inline">\(3\cdot9=27\)</span>. The stack also applies three non-linear transformations instead of one. Small filters therefore increase non-linear steps while using fewer spatial weights in this comparison.</p>
+<p>VGG-16 has 13 convolutional layers arranged as five blocks, followed by two 4,096-unit fully connected layers and a class-output layer:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 28%">
+<col style="width: 28%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Convolutional block</th>
+<th style="text-align: right;">Number of <span class="math inline">\(3\times3\)</span> convolutions</th>
+<th style="text-align: right;">Filters per convolution</th>
+<th>Followed by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">64</td>
+<td><span class="math inline">\(2\times2\)</span> max pooling, stride 2</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">128</td>
+<td><span class="math inline">\(2\times2\)</span> max pooling, stride 2</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">256</td>
+<td><span class="math inline">\(2\times2\)</span> max pooling, stride 2</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">512</td>
+<td><span class="math inline">\(2\times2\)</span> max pooling, stride 2</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">512</td>
+<td><span class="math inline">\(2\times2\)</span> max pooling, stride 2</td>
+</tr>
+</tbody>
+</table>
+<p>VGG uses padding 1 and stride 1 to preserve spatial size within a block. Pooling halves dimensions between blocks. The number of filters increases after pooling, trading spatial resolution for richer channel representations. The 13 convolutional layers plus three classifier layers give the name VGG-16.</p>
+<p>The lecture lists training settings: batch size 256; weight decay <span class="math inline">\(\lambda=5\cdot10^{-4}\)</span>; dropout on the first two fully connected layers; initial learning rate <span class="math inline">\(\eta_0=10^{-2}\)</span>; and reductions by a factor of 10 when validation accuracy stops improving, repeated three times.</p>
+<div id="fig-cnn-vgg-training" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The momentum entry is printed as 0.9−4 and is ambiguous; other displayed training settings are listed in the text.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-vgg-training-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/05-convolutional-neural-networks/cnn-vgg-training-settings.png" class="img-fluid figure-img" data-fig-cap="The momentum entry is printed as 0.9−4 and is ambiguous; other displayed training settings are listed in the text.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-vgg-training-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: The VGG16 training slide lists its batch size, momentum, weight decay, dropout, and learning-rate schedule.
+</figcaption>
+</figure>
+</div>
+<p>The same slide prints the momentum entry as “0.9−4.” Its intended mathematical notation is ambiguous, so this chapter preserves the displayed value rather than treating it as a definite momentum setting.</p>
+</section>
+<section id="residual-networks" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Residual networks</h1>
+<p>A very deep ordinary network composes many transformations. The lecture introduces <strong>residual networks (ResNets)</strong>, which add a shortcut or skip connection around a block. If the main path maps activation <span class="math inline">\(a^{[l]}\)</span> through two layers to <span class="math inline">\(z^{[l+2]}\)</span>, the residual block adds the original activation before the final non-linearity:</p>
+<p><span class="math display">\[
+a^{[l+2]}=g\left(z^{[l+2]}+a^{[l]}\right).
+\]</span></p>
+<p>Writing <span class="math inline">\(F\)</span> for the two-layer transformation on the main path gives</p>
+<p><span class="math display">\[
+a^{[l+2]}=g\left(F(a^{[l]})+a^{[l]}\right).
+\]</span></p>
+<div id="fig-cnn-residual" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The skip connection lets the block combine its learned transformation with the incoming activation.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-residual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/05-convolutional-neural-networks/cnn-residual-block.png" class="img-fluid figure-img" data-fig-cap="The skip connection lets the block combine its learned transformation with the incoming activation.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-residual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: A residual block adds the input activation along a shortcut to the main-path output.
+</figcaption>
+</figure>
+</div>
+<p>The shortcut addition requires equal dimensions. When the main path changes channels or spatial dimensions, the slide introduces a projection matrix <span class="math inline">\(W_s\)</span> on the skip path:</p>
+<p><span class="math display">\[
+a^{[l+2]}=g\left(z^{[l+2]}+W_s a^{[l]}\right).
+\]</span></p>
+<p>The projection adjusts the skip activation so it can be added. If dimensions already match, an identity shortcut can be used.</p>
+<p>The residual form lets a block preserve its input while learning an adjustment. It also provides gradients a shorter route through the network, which can make very deep models easier to train. The lecture uses an ensemble metaphor: because blocks can be bypassed along shortcut paths, a deep residual network can be viewed informally as combining paths of different effective depths. This is an intuition, not a claim that training produces separate independent networks. The lecture names Inception-ResNet v2 as an architecture combining these ideas but does not develop its details.</p>
+</section>
+<section id="the-1times1-convolution-as-a-channel-transformation" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> The <span class="math inline">\(1\times1\)</span> convolution as a channel transformation</h1>
+<p>A <span class="math inline">\(1\times1\)</span> convolution has no spatial extent beyond one pixel, but spans every input channel. At each location it forms a learned linear combination of that pixel’s channel values. With 192 input channels and 32 filters, it maps a 192-dimensional channel vector to a 32-dimensional vector independently at each spatial position. It changes depth and mixes channels without directly using neighbouring pixels.</p>
+<p>For example, a <span class="math inline">\(1\times1\times32\)</span> filter applied at every position of a <span class="math inline">\(6\times6\times32\)</span> input produces a <span class="math inline">\(6\times6\)</span> feature map; two such filters produce <span class="math inline">\(6\times6\times2\)</span>. The filter spans all 32 input channels even though its spatial footprint is one pixel. Similarly, 32 filters can map a <span class="math inline">\(28\times28\times192\)</span> activation tensor to <span class="math inline">\(28\times28\times32\)</span>.</p>
+<p>A <span class="math inline">\(1\times1\)</span> layer is also a <strong>bottleneck</strong> before an expensive spatial convolution. The lecture compares processing a <span class="math inline">\(28\times28\times192\)</span> input with 32 filters of size <span class="math inline">\(5\times5\)</span> against first reducing its depth to 16:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Operation</th>
+<th style="text-align: right;">Multiplications</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Direct <span class="math inline">\(5\times5\)</span>, 192 input channels, 32 output filters</td>
+<td style="text-align: right;"><span class="math inline">\(28\cdot28\cdot192\cdot25\cdot32=120{,}422{,}400\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(1\times1\)</span> reduction from 192 to 16 channels</td>
+<td style="text-align: right;"><span class="math inline">\(28\cdot28\cdot192\cdot16=2{,}408{,}448\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(5\times5\)</span> convolution from 16 to 32 channels</td>
+<td style="text-align: right;"><span class="math inline">\(28\cdot28\cdot16\cdot25\cdot32=10{,}035{,}200\)</span></td>
+</tr>
+<tr class="even">
+<td>Total with bottleneck</td>
+<td style="text-align: right;"><span class="math inline">\(12{,}443{,}648\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The direct layer needs about 120.4 million multiplications. The bottleneck version needs about 12.4 million, roughly 9.7 times fewer. The <span class="math inline">\(1\times1\)</span> layer adds computation but substantially reduces the channel depth seen by the expensive <span class="math inline">\(5\times5\)</span> operation. ReLU between convolutions adds non-linearity.</p>
+</section>
+<section id="inception-modules" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> Inception modules</h1>
+<p>An Inception module computes several transformations of the same input in parallel, then concatenates their outputs along the channel dimension. The lecture’s example starts with <span class="math inline">\(28\times28\times192\)</span> and uses four branches:</p>
+<ol type="1">
+<li>a direct <span class="math inline">\(1\times1\)</span> convolution with 64 filters, producing <span class="math inline">\(28\times28\times64\)</span>;</li>
+<li>a <span class="math inline">\(1\times1\)</span> bottleneck followed by a <span class="math inline">\(3\times3\)</span> convolution with 128 filters, producing <span class="math inline">\(28\times28\times128\)</span>;</li>
+<li>a <span class="math inline">\(1\times1\)</span> bottleneck followed by a <span class="math inline">\(5\times5\)</span> convolution with 32 filters, producing <span class="math inline">\(28\times28\times32\)</span>; and</li>
+<li>a <span class="math inline">\(3\times3\)</span> pooling branch followed by a <span class="math inline">\(1\times1\)</span> convolution with 32 filters, producing <span class="math inline">\(28\times28\times32\)</span>.</li>
+</ol>
+<p>Padding and stride are chosen so branch spatial dimensions match. Concatenation preserves height and width and adds depths:</p>
+<p><span class="math display">\[
+28\times28\times(64+128+32+32)
+=
+28\times28\times256.
+\]</span></p>
+<div id="fig-cnn-inception" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The example concatenates branch depths 64, 128, 32, and 32 to produce 256 output channels.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cnn-inception-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../assets/05-convolutional-neural-networks/cnn-inception-module.png" class="img-fluid figure-img" data-fig-cap="The example concatenates branch depths 64, 128, 32, and 32 to produce 256 output channels.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cnn-inception-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10: Parallel Inception branches use 1 by 1, 3 by 3, 5 by 5, and pooling operations before concatenation.
+</figcaption>
+</figure>
+</div>
+<p>The parallel branches combine information from different receptive-field sizes. The <span class="math inline">\(1\times1\)</span> reductions control the cost of the <span class="math inline">\(3\times3\)</span> and <span class="math inline">\(5\times5\)</span> branches, while concatenation keeps different responses available to later layers. The module combines multiple scales without requiring every branch to operate at the full input depth.</p>
+<p>The lecture names GoogLeNet/Inception and Inception-ResNet v2 as examples built around these ideas. This chapter stays with the mechanisms covered in the lecture: local filters, weight sharing, pooling, residual addition, channel transformation, and parallel multi-scale branches. The textbook gives additional explanation of these same operations and architectures <span class="citation" data-cites="Aggarwal2023">(<a href="#ref-Aggarwal2023" role="doc-biblioref">Aggarwal 2023, 305–56</a>)</span>.</p>
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-Aggarwal2023" class="csl-entry" role="listitem">
+Aggarwal, Charu C. 2023. <em>Neural Networks and Deep Learning: A Textbook</em>. 2nd ed. Springer Nature Switzerland. <a href="https://doi.org/10.1007/978-3-031-29642-0">https://doi.org/10.1007/978-3-031-29642-0</a>.
+</div>
+</div></section></div></main> <!-- /main -->
+<script>
+(() => {
+  if (!("serviceWorker" in navigator)) return;
+
+  const bar = document.createElement("div");
+  bar.id = "offline-download-status";
+  bar.style.cssText = "position:fixed;z-index:99999;left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:10px;background:#202124;color:white;font:14px system-ui,sans-serif;box-shadow:0 2px 12px #0004;display:none";
+  const attachBar = () => {
+    if (!bar.isConnected && document.body) document.body.appendChild(bar);
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachBar, { once: true });
+  } else {
+    attachBar();
+  }
+
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    const d = event.data;
+    if (!d || d.type !== "OFFLINE_PROGRESS" ||
+        ["already-complete", "up-to-date"].includes(d.status)) return;
+    attachBar();
+    bar.style.display = "block";
+
+    if (d.status === "complete") {
+      bar.textContent = "Download offline completato: " + d.done + " risorse salvate.";
+      setTimeout(() => { bar.style.display = "none"; }, 8000);
+    } else if (d.status === "updated") {
+      bar.textContent = "Aggiornamento offline completato: " + d.done + " nuove risorse salvate.";
+      setTimeout(() => { bar.style.display = "none"; }, 8000);
+    } else if (d.status === "partial-update" || d.status === "partial") {
+      bar.textContent = "Aggiornamento terminato: " + d.done +
+        " risorse elaborate. Alcuni file non sono disponibili." +
+        (d.detail ? " Dettagli: " + d.detail : "");
+    } else if (d.status === "error" || d.status === "update-error") {
+      bar.textContent = "Errore nell'aggiornamento offline: " + (d.detail || "errore sconosciuto");
+    } else {
+      bar.textContent = "Aggiornamento offline in corso: " + d.done + " risorse elaborate.";
+    }
+  });
+
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register(
+        "/uniud-ai-cybersecurity-notes/service-worker.js",
+        { scope: "/uniud-ai-cybersecurity-notes/" }
+      );
+      const askForUpdate = () => {
+        if (!navigator.onLine) return;
+        const worker = navigator.serviceWorker.controller || registration.active;
+        if (worker) worker.postMessage({ type: "CHECK_FOR_UPDATES" });
+      };
+      if (navigator.serviceWorker.controller || registration.active) askForUpdate();
+      else navigator.serviceWorker.ready.then(askForUpdate);
+    } catch (error) {
+      console.error("Offline support:", error);
+      attachBar();
+      bar.style.display = "block";
+      bar.textContent = "Errore nell'attivazione della modalità offline: " + error.message;
+    }
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rikypara04\.github\.io\/uniud-ai-cybersecurity-notes");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

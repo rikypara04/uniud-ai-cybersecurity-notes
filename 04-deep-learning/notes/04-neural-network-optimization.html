@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Neural Networks, Training, and Optimization – MSc Artificial Intelligence &amp; Cybersecurity</title>
+<title>Optimising Neural Networks – MSc Artificial Intelligence &amp; Cybersecurity</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -335,7 +335,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../04-deep-learning/index.html">Deep Learning</a></li><li class="breadcrumb-item"><a href="../../04-deep-learning/notes/02-neural-networks-training-and-optimization.html">Neural Networks, Training, and Optimization</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../04-deep-learning/index.html">Deep Learning</a></li><li class="breadcrumb-item"><a href="../../04-deep-learning/notes/04-neural-network-optimization.html">Optimising Neural Networks</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -725,14 +725,32 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../04-deep-learning/notes/02-neural-networks-training-and-optimization.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Neural Networks, Training, and Optimization</span></a>
+  <a href="../../04-deep-learning/notes/02-neural-networks-fundamentals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Neural Network Fundamentals and Function Representation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../04-deep-learning/notes/03-convolutional-neural-networks.html" class="sidebar-item-text sidebar-link">
+  <a href="../../04-deep-learning/notes/03-neural-network-training-and-backpropagation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Training Neural Networks: Losses, Gradients, and Backpropagation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/notes/04-neural-network-optimization.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Optimising Neural Networks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/notes/05-convolutional-neural-networks.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Convolutional Neural Networks for Visual Recognition</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../04-deep-learning/notes/06-improving-neural-networks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Improving Neural Networks</span></a>
   </div>
 </li>
       </ul>
@@ -747,28 +765,10 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#from-a-perceptron-to-a-neural-network" id="toc-from-a-perceptron-to-a-neural-network" class="nav-link active" data-scroll-target="#from-a-perceptron-to-a-neural-network"><span class="header-section-number">1</span> From a perceptron to a neural network</a>
-  <ul class="collapse">
-  <li><a href="#a-unit-that-behaves-like-an-and-gate" id="toc-a-unit-that-behaves-like-an-and-gate" class="nav-link" data-scroll-target="#a-unit-that-behaves-like-an-and-gate"><span class="header-section-number">1.1</span> A unit that behaves like an AND gate</a></li>
-  </ul></li>
-  <li><a href="#layers-and-forward-propagation" id="toc-layers-and-forward-propagation" class="nav-link" data-scroll-target="#layers-and-forward-propagation"><span class="header-section-number">2</span> Layers and forward propagation</a></li>
-  <li><a href="#activations-and-the-need-for-non-linearity" id="toc-activations-and-the-need-for-non-linearity" class="nav-link" data-scroll-target="#activations-and-the-need-for-non-linearity"><span class="header-section-number">3</span> Activations and the need for non-linearity</a></li>
-  <li><a href="#shallow-and-deep-networks-as-function-families" id="toc-shallow-and-deep-networks-as-function-families" class="nav-link" data-scroll-target="#shallow-and-deep-networks-as-function-families"><span class="header-section-number">4</span> Shallow and deep networks as function families</a></li>
-  <li><a href="#training-objective-losses-and-empirical-risk" id="toc-training-objective-losses-and-empirical-risk" class="nav-link" data-scroll-target="#training-objective-losses-and-empirical-risk"><span class="header-section-number">5</span> Training objective: losses and empirical risk</a>
-  <ul class="collapse">
-  <li><a href="#why-sigmoid-plus-bce-gives-a-simple-gradient" id="toc-why-sigmoid-plus-bce-gives-a-simple-gradient" class="nav-link" data-scroll-target="#why-sigmoid-plus-bce-gives-a-simple-gradient"><span class="header-section-number">5.1</span> Why sigmoid plus BCE gives a simple gradient</a></li>
-  </ul></li>
-  <li><a href="#gradient-descent-and-the-chain-rule" id="toc-gradient-descent-and-the-chain-rule" class="nav-link" data-scroll-target="#gradient-descent-and-the-chain-rule"><span class="header-section-number">6</span> Gradient descent and the chain rule</a>
-  <ul class="collapse">
-  <li><a href="#backpropagation-computing-gradients-efficiently" id="toc-backpropagation-computing-gradients-efficiently" class="nav-link" data-scroll-target="#backpropagation-computing-gradients-efficiently"><span class="header-section-number">6.1</span> Backpropagation: computing gradients efficiently</a></li>
-  </ul></li>
-  <li><a href="#parameters-hyperparameters-and-initialisation" id="toc-parameters-hyperparameters-and-initialisation" class="nav-link" data-scroll-target="#parameters-hyperparameters-and-initialisation"><span class="header-section-number">7</span> Parameters, hyperparameters, and initialisation</a></li>
-  <li><a href="#multiclass-classification-softmax-and-cross-entropy" id="toc-multiclass-classification-softmax-and-cross-entropy" class="nav-link" data-scroll-target="#multiclass-classification-softmax-and-cross-entropy"><span class="header-section-number">8</span> Multiclass classification, softmax, and cross-entropy</a></li>
-  <li><a href="#pairwise-ranking-loss" id="toc-pairwise-ranking-loss" class="nav-link" data-scroll-target="#pairwise-ranking-loss"><span class="header-section-number">9</span> Pairwise ranking loss</a></li>
-  <li><a href="#fitting-a-model-loss-surfaces-and-optimisation" id="toc-fitting-a-model-loss-surfaces-and-optimisation" class="nav-link" data-scroll-target="#fitting-a-model-loss-surfaces-and-optimisation"><span class="header-section-number">10</span> Fitting a model: loss surfaces and optimisation</a></li>
-  <li><a href="#mini-batches-epochs-and-learning-rate-schedules" id="toc-mini-batches-epochs-and-learning-rate-schedules" class="nav-link" data-scroll-target="#mini-batches-epochs-and-learning-rate-schedules"><span class="header-section-number">11</span> Mini-batches, epochs, and learning-rate schedules</a></li>
-  <li><a href="#exponential-moving-averages-and-momentum" id="toc-exponential-moving-averages-and-momentum" class="nav-link" data-scroll-target="#exponential-moving-averages-and-momentum"><span class="header-section-number">12</span> Exponential moving averages and momentum</a></li>
-  <li><a href="#rmsprop-and-adam" id="toc-rmsprop-and-adam" class="nav-link" data-scroll-target="#rmsprop-and-adam"><span class="header-section-number">13</span> RMSProp and Adam</a></li>
+  <li><a href="#fitting-a-model-loss-surfaces-and-optimisation" id="toc-fitting-a-model-loss-surfaces-and-optimisation" class="nav-link active" data-scroll-target="#fitting-a-model-loss-surfaces-and-optimisation"><span class="header-section-number">1</span> Fitting a model: loss surfaces and optimisation</a></li>
+  <li><a href="#mini-batches-epochs-and-learning-rate-schedules" id="toc-mini-batches-epochs-and-learning-rate-schedules" class="nav-link" data-scroll-target="#mini-batches-epochs-and-learning-rate-schedules"><span class="header-section-number">2</span> Mini-batches, epochs, and learning-rate schedules</a></li>
+  <li><a href="#exponential-moving-averages-and-momentum" id="toc-exponential-moving-averages-and-momentum" class="nav-link" data-scroll-target="#exponential-moving-averages-and-momentum"><span class="header-section-number">3</span> Exponential moving averages and momentum</a></li>
+  <li><a href="#rmsprop-and-adam" id="toc-rmsprop-and-adam" class="nav-link" data-scroll-target="#rmsprop-and-adam"><span class="header-section-number">4</span> RMSProp and Adam</a></li>
   </ul>
 </nav>
     </div>
@@ -776,10 +776,10 @@ window.Quarto = {
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../04-deep-learning/index.html">Deep Learning</a></li><li class="breadcrumb-item"><a href="../../04-deep-learning/notes/02-neural-networks-training-and-optimization.html">Neural Networks, Training, and Optimization</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../04-deep-learning/index.html">Deep Learning</a></li><li class="breadcrumb-item"><a href="../../04-deep-learning/notes/04-neural-network-optimization.html">Optimising Neural Networks</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">Neural Networks, Training, and Optimization</h1>
-<p class="subtitle lead">Lecture 2</p>
+<h1 class="title">Optimising Neural Networks</h1>
+<p class="subtitle lead">Lectures 10–11 - 13 November 2026</p>
 </div>
 
 
@@ -820,470 +820,8 @@ window.Quarto = {
   .theorem-title { color: #ff8a96; }
 }
 </style>
-<section id="from-a-perceptron-to-a-neural-network" class="level1" data-number="1">
-<h1 data-number="1"><span class="header-section-number">1</span> From a perceptron to a neural network</h1>
-<p>A neural unit first combines its inputs linearly and then applies a non-linear activation. For an input vector <span class="math inline">\(x\in\mathbb{R}^{D}\)</span>, weights <span class="math inline">\(w\in\mathbb{R}^{D}\)</span>, bias <span class="math inline">\(b\in\mathbb{R}\)</span>, and activation <span class="math inline">\(g\)</span>, its pre-activation <span class="math inline">\(z\)</span> and output <span class="math inline">\(h\)</span> are</p>
-<p><span class="math display">\[
-z=w^\top x+b,
-\qquad
-h_{w,b}(x)=g(z).
-\]</span></p>
-<p>The dot product <span class="math inline">\(w^\top x=\sum_{j=1}^{D}w_jx_j\)</span> gives each coordinate of <span class="math inline">\(x\)</span> a learned influence. The bias shifts the score independently of the input. The activation transforms that score into the unit’s output. Together, weights, bias, and activation determine what pattern the unit responds to.</p>
-<p>For binary classification, the lecture uses the logistic sigmoid</p>
-<p><span class="math display">\[
-\sigma(z)=\frac{1}{1+e^{-z}},
-\]</span></p>
-<p>which maps any real score to a value strictly between 0 and 1. A value near 1 can be interpreted as strong support for class 1; a value near 0 as strong support for class 0. A threshold then converts the probability-like output into a class decision.</p>
-<section id="a-unit-that-behaves-like-an-and-gate" class="level2" data-number="1.1">
-<h2 data-number="1.1" class="anchored" data-anchor-id="a-unit-that-behaves-like-an-and-gate"><span class="header-section-number">1.1</span> A unit that behaves like an AND gate</h2>
-<p>Set <span class="math inline">\(w_1=w_2=20\)</span> and <span class="math inline">\(b=-30\)</span>. The pre-activation and sigmoid output are:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: right;"><span class="math inline">\(x_1\)</span></th>
-<th style="text-align: right;"><span class="math inline">\(x_2\)</span></th>
-<th style="text-align: right;"><span class="math inline">\(z=-30+20x_1+20x_2\)</span></th>
-<th style="text-align: right;"><span class="math inline">\(\sigma(z)\)</span>, approximately</th>
-<th style="text-align: right;">Thresholded output</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;"><span class="math inline">\(-30\)</span></td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;"><span class="math inline">\(-10\)</span></td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;"><span class="math inline">\(-10\)</span></td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;"><span class="math inline">\(10\)</span></td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-</tr>
-</tbody>
-</table>
-<p>The sigmoid values are not exactly 0 or 1. In particular, <span class="math inline">\(\sigma(-10)\approx0.0000454\)</span> and <span class="math inline">\(\sigma(10)\approx0.99995\)</span>. With a decision threshold of <span class="math inline">\(0.5\)</span>, the unit implements the Boolean AND truth table. Both inputs must be 1 before the score becomes positive enough to switch the output. This shows how a weighted sum and a non-linear activation can implement a simple logical rule.</p>
-</section>
-</section>
-<section id="layers-and-forward-propagation" class="level1" data-number="2">
-<h1 data-number="2"><span class="header-section-number">2</span> Layers and forward propagation</h1>
-<p>A layer applies a matrix of weights, adds biases, and then applies an activation function componentwise. The lecture’s notation uses square-bracketed layer indices. For layer <span class="math inline">\(j\)</span>,</p>
-<p><span class="math display">\[
-z^{[j]}=W^{[j]}a^{[j-1]}+b^{[j]},
-\qquad
-a^{[j]}=g^{[j]}(z^{[j]}),
-\]</span></p>
-<p>where <span class="math inline">\(a^{[0]}=x\)</span> is the input, <span class="math inline">\(z^{[j]}\)</span> is the vector of pre-activations, and <span class="math inline">\(a^{[j]}\)</span> is the vector of activations (outputs) of layer <span class="math inline">\(j\)</span>. <span class="math inline">\(W^{[j]}\)</span> and <span class="math inline">\(b^{[j]}\)</span> are trainable parameters. For sigmoid, the activation is applied to every coordinate of <span class="math inline">\(z^{[j]}\)</span>.</p>
-<p>The order of computation is important. The network first computes all of <span class="math inline">\(z^{[1]}\)</span> from the input, then <span class="math inline">\(a^{[1]}\)</span>; these activations become the input to layer 2, and so on. The final activation is the prediction. This ordered calculation is the <strong>forward pass</strong>.</p>
-<div id="fig-nn-forward" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The illustrated network has three input values, four hidden units, and one output unit.">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-nn-forward-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="../assets/nn-single-hidden-layer.png" class="img-fluid figure-img" data-fig-cap="The illustrated network has three input values, four hidden units, and one output unit.">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nn-forward-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: A feed-forward network with one hidden layer transforms its input through hidden activations to a prediction.
-</figcaption>
-</figure>
-</div>
-<p>For the illustrated network, the input has three coordinates, the hidden layer has four units, and the output has one unit. Treat vectors as columns:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 30%">
-<col style="width: 40%">
-<col style="width: 30%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Quantity</th>
-<th style="text-align: right;">Shape</th>
-<th>Why</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><span class="math inline">\(x=a^{[0]}\)</span></td>
-<td style="text-align: right;"><span class="math inline">\(3\times1\)</span></td>
-<td>Three input features.</td>
-</tr>
-<tr class="even">
-<td><span class="math inline">\(W^{[1]}\)</span></td>
-<td style="text-align: right;"><span class="math inline">\(4\times3\)</span></td>
-<td>Four rows, one for each hidden unit; three columns, one per input.</td>
-</tr>
-<tr class="odd">
-<td><span class="math inline">\(b^{[1]},z^{[1]},a^{[1]}\)</span></td>
-<td style="text-align: right;"><span class="math inline">\(4\times1\)</span></td>
-<td>One bias, pre-activation, and activation per hidden unit.</td>
-</tr>
-<tr class="even">
-<td><span class="math inline">\(W^{[2]}\)</span></td>
-<td style="text-align: right;"><span class="math inline">\(1\times4\)</span></td>
-<td>One output unit receives all four hidden activations.</td>
-</tr>
-<tr class="odd">
-<td><span class="math inline">\(b^{[2]},z^{[2]},a^{[2]}\)</span></td>
-<td style="text-align: right;"><span class="math inline">\(1\times1\)</span></td>
-<td>The output layer has one unit.</td>
-</tr>
-</tbody>
-</table>
-<p>For example, <span class="math inline">\(W^{[1]}a^{[0]}\)</span> has shape <span class="math inline">\((4\times3)(3\times1)=4\times1\)</span>, which can be added to <span class="math inline">\(b^{[1]}\)</span>. Checking such products catches transposed matrices and mismatches between the number of units and vector dimensions.</p>
-<p>A <strong>feed-forward</strong> network sends values from input through successive layers to output, with no cycle that sends a later activation back to an earlier one. A <strong>fully connected</strong> or <strong>dense</strong> layer connects every unit to every value in the preceding layer. Units between input and output are hidden units. A network with one hidden layer is shallow in the lecture; one with multiple hidden layers is deep.</p>
-<p>For a binary classifier, let the final sigmoid activation be <span class="math inline">\(\hat y=a^{[L]}\)</span>, interpreted as an estimate of <span class="math inline">\(P(y=1\mid x)\)</span>. The lecture’s threshold rule predicts class 1 if <span class="math inline">\(\hat y\geq0.5\)</span> and class 0 otherwise. The probability-like score and the thresholded label are different objects: training can use the score, while a final classification decision uses the threshold.</p>
-</section>
-<section id="activations-and-the-need-for-non-linearity" class="level1" data-number="3">
-<h1 data-number="3"><span class="header-section-number">3</span> Activations and the need for non-linearity</h1>
-<p>The activation function controls how a unit responds to its pre-activation.</p>
-<div id="fig-nn-activations" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The curves differ in output range, saturation, and the gradients they pass backward.">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-nn-activations-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="../assets/nn-activation-functions.png" class="img-fluid figure-img" data-fig-cap="The curves differ in output range, saturation, and the gradients they pass backward.">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nn-activations-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: The activation curves compared in the lecture: sigmoid, tanh, ReLU, and Leaky ReLU.
-</figcaption>
-</figure>
-</div>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Function</th>
-<th>Definition</th>
-<th>Derivative or slope</th>
-<th>Interpretation</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Sigmoid</td>
-<td><span class="math inline">\(\sigma(z)=1/(1+e^{-z})\)</span></td>
-<td><span class="math inline">\(\sigma(z)(1-\sigma(z))\)</span></td>
-<td>Smooth output in <span class="math inline">\((0,1)\)</span>, useful for a binary probability output.</td>
-</tr>
-<tr class="even">
-<td>Hyperbolic tangent</td>
-<td><span class="math inline">\(\tanh(z)\)</span></td>
-<td><span class="math inline">\(1-\tanh^2(z)\)</span></td>
-<td>Output in <span class="math inline">\((-1,1)\)</span> and centred around zero.</td>
-</tr>
-<tr class="odd">
-<td>ReLU</td>
-<td><span class="math inline">\(\max(0,z)\)</span></td>
-<td><span class="math inline">\(0\)</span> for <span class="math inline">\(z&lt;0\)</span>, <span class="math inline">\(1\)</span> for <span class="math inline">\(z&gt;0\)</span></td>
-<td>Keeps positive inputs and sets negative inputs to zero.</td>
-</tr>
-<tr class="even">
-<td>Leaky ReLU</td>
-<td><span class="math inline">\(z\)</span> if <span class="math inline">\(z\geq0\)</span>, <span class="math inline">\(az\)</span> if <span class="math inline">\(z&lt;0\)</span></td>
-<td><span class="math inline">\(1\)</span> for <span class="math inline">\(z&gt;0\)</span>, <span class="math inline">\(a\)</span> for <span class="math inline">\(z&lt;0\)</span></td>
-<td>Retains a small slope <span class="math inline">\(a&gt;0\)</span> on the negative side.</td>
-</tr>
-</tbody>
-</table>
-<p>At <span class="math inline">\(z=0\)</span>, ReLU is not differentiable. Implementations choose a derivative convention there; this does not change the broad geometric interpretation.</p>
-<p>For sigmoid, the derivative is largest around <span class="math inline">\(z=0\)</span> and becomes small when <span class="math inline">\(z\)</span> is very positive or very negative. In those regions the sigmoid is saturated: a change in <span class="math inline">\(z\)</span> barely changes its output. During backpropagation a small derivative can reduce the gradient passed to earlier layers. Repeated multiplication by small derivatives across many layers can make early-layer updates very small. Tanh also saturates at large magnitudes, whereas ReLU has a constant positive-side slope. Ordinary ReLU can itself stop passing gradients through units that remain negative; Leaky ReLU gives those units a small negative-side gradient.</p>
-<p>The attendance example uses <span class="math inline">\(x_1\)</span> for lectures attended and <span class="math inline">\(x_2\)</span> for laboratory hours. A straight line can represent a simple pass/fail boundary, but some patterns require a curved or piecewise-linear boundary. Hidden units can detect different parts of the input plane, and their outputs can be combined into a more flexible decision rule.</p>
-<p>Why is a non-linear activation essential? If every layer applied only an affine map, stacking layers would still give an affine map. For two layers,</p>
-<p><span class="math display">\[
-W^{[2]}(W^{[1]}x+b^{[1]})+b^{[2]}
-=
-(W^{[2]}W^{[1]})x+
-\left(W^{[2]}b^{[1]}+b^{[2]}\right).
-\]</span></p>
-<p>The composition can be rewritten as a single matrix and bias. More linear layers would change the parameterization but not produce a more expressive function family. A non-linear hidden activation breaks this collapse and lets the network represent non-linear relationships. A linear output activation can still be sensible for regression when the output is an unrestricted numerical value.</p>
-</section>
-<section id="shallow-and-deep-networks-as-function-families" class="level1" data-number="4">
-<h1 data-number="4"><span class="header-section-number">4</span> Shallow and deep networks as function families</h1>
-<p>A shallow network with one scalar input, one scalar output, and three ReLU hidden units can be written as</p>
-<p><span class="math display">\[
-f(x)=c+\sum_{r=1}^{3}v_r\max(0,u_rx+b_r),
-\]</span></p>
-<p>where <span class="math inline">\(u_r\)</span> and <span class="math inline">\(b_r\)</span> define hidden unit <span class="math inline">\(r\)</span>, <span class="math inline">\(v_r\)</span> connects it to the output, and <span class="math inline">\(c\)</span> is the output bias. There are ten parameters: three input weights, three hidden biases, three output weights, and one output bias. Fixing those numbers gives one function. Letting them vary gives a family of functions. Inference evaluates the chosen function; training changes its parameters to fit examples.</p>
-<div id="fig-nn-relu-parameters" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="Each hidden unit introduces a hinge point; output weights and bias determine how the pieces combine.">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-nn-relu-parameters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="../assets/nn-three-relu-parameters.png" class="img-fluid figure-img" data-fig-cap="Each hidden unit introduces a hinge point; output weights and bias determine how the pieces combine.">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nn-relu-parameters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: Three ReLU units create a piecewise-linear function whose shape changes with their ten parameters.
-</figcaption>
-</figure>
-</div>
-<p>Each term <span class="math inline">\(\max(0,u_rx+b_r)\)</span> changes slope where <span class="math inline">\(u_rx+b_r=0\)</span>. On a one-dimensional input, the three hinge points divide the real line into intervals. Within an interval the activation state of each unit is fixed, so the sum is linear there. The function is piecewise linear. Adjusting the ten parameters moves hinge points and changes slopes and offsets.</p>
-<p>A one-hidden-layer network can approximate a large range of functions if it has enough units. The lecture invokes the universal approximation theorem:</p>
-<div class="theorem-box">
-<div class="theorem-title">
-Universal approximation theorem (informal lecture statement)
-</div>
-<p>For a continuous target function on a compact subset of <span class="math inline">\(\mathbb{R}^{D}\)</span>, a feed-forward network with one sufficiently wide hidden layer and a suitable non-linear activation can approximate the target to arbitrary accuracy. The lecture’s examples of suitable activations include sigmoid and ReLU.</p>
-</div>
-<p>The theorem is about what can be represented in principle. “Can approximate” does not say how many units are needed, how to find the required parameters, how long training will take, or whether the approximation generalises to unseen examples. It does not imply one hidden layer is always most efficient. Depth can express some compositions compactly, while a shallow model may require far more units <span class="citation" data-cites="Aggarwal2023">(<a href="#ref-Aggarwal2023" role="doc-biblioref">Aggarwal 2023, 1–23</a>)</span>.</p>
-<p>The lecture compares shallow and deep ReLU networks through the number of linear regions they can form. A shallow function with <span class="math inline">\(D\)</span> hidden units can make at most <span class="math inline">\(D+1\)</span> regions on a one-dimensional input. A composition of layers can divide existing non-flat regions again.</p>
-<div id="fig-nn-region-count" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The lecture contrasts a deep construction with 20 parameters and at least 9 regions against a shallow one with 19 parameters and at most 7 regions.">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-nn-region-count-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="../assets/nn-linear-region-composition.png" class="img-fluid figure-img" data-fig-cap="The lecture contrasts a deep construction with 20 parameters and at least 9 regions against a shallow one with 19 parameters and at most 7 regions.">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nn-region-count-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: Two composed networks create more one-dimensional linear regions than a shallow network with a similar parameter budget.
-</figcaption>
-</figure>
-</div>
-<p>The two-dimensional construction makes the subdivision mechanism visible. One network creates seven regions, one of them flat. A second creates two regions. When their functions are composed, each of the six non-flat regions from the first network is divided into two; the flat region remains one. Thus the composition has <span class="math inline">\(6\cdot2+1=13\)</span> regions.</p>
-<div id="fig-nn-2d-regions" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The first network gives seven regions, one flat; composing the two-region function splits the six non-flat regions and yields thirteen.">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-nn-2d-regions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="../assets/nn-two-dimensional-composition.png" class="img-fluid figure-img" data-fig-cap="The first network gives seven regions, one flat; composing the two-region function splits the six non-flat regions and yields thirteen.">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nn-2d-regions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5: A two-dimensional example shows how the second network subdivides non-flat regions of the first.
-</figcaption>
-</figure>
-</div>
-<p>For the lecture’s one-input, one-output construction, let <span class="math inline">\(D&gt;2\)</span> be the number of hidden units in every hidden layer and <span class="math inline">\(K\)</span> the number of hidden layers. The stated upper bound on the number of regions is <span class="math inline">\((D+1)^K\)</span>. The parameter count is</p>
-<p><span class="math display">\[
-3D+1+(K-1)D(D+1).
-\]</span></p>
-<p>The count can be read layer by layer. The first hidden layer has <span class="math inline">\(D\)</span> input weights and <span class="math inline">\(D\)</span> biases, for <span class="math inline">\(2D\)</span> parameters. Each of the next <span class="math inline">\(K-1\)</span> hidden layers has <span class="math inline">\(D^2\)</span> weights and <span class="math inline">\(D\)</span> biases. The scalar output has <span class="math inline">\(D\)</span> weights and one bias. Adding these gives</p>
-<p><span class="math display">\[
-2D+(K-1)(D^2+D)+(D+1)
-=3D+1+(K-1)D(D+1).
-\]</span></p>
-<p>A one-hidden-layer network has at most <span class="math inline">\(D+1\)</span> regions and <span class="math inline">\(3D+1\)</span> parameters. For <span class="math inline">\(D=10\)</span>, this shallow model has 31 parameters and at most 11 regions. For <span class="math inline">\(D=10\)</span> and <span class="math inline">\(K=5\)</span>,</p>
-<p><span class="math display">\[
-3(10)+1+(5-1)10(11)=31+440=471
-\]</span></p>
-<p>parameters, and</p>
-<p><span class="math display">\[
-(10+1)^5=11^5=161{,}051
-\]</span></p>
-<p>regions. The lecture slide prints <span class="math inline">\(161{,}501\)</span>; evaluating its displayed formula gives <span class="math inline">\(161{,}051\)</span>, so the printed value appears to transpose digits. A separate slide comparison for 50 units per layer reports 10,801 parameters and more than <span class="math inline">\(10^{40}\)</span> regions in its higher-dimensional illustration; that is not obtained by substituting <span class="math inline">\(D=50\)</span> into the one-dimensional formula above.</p>
-<p>The lecture also contrasts fitting MNIST digits with fitting simple one-dimensional patterns. Region counts illustrate representational capacity, not accuracy. More regions can make a function family expressive, but training data and optimization determine which function is actually learned.</p>
-</section>
-<section id="training-objective-losses-and-empirical-risk" class="level1" data-number="5">
-<h1 data-number="5"><span class="header-section-number">5</span> Training objective: losses and empirical risk</h1>
-<p>A training set is</p>
-<p><span class="math display">\[
-\mathcal{D}=\left\{(x^{(i)},y^{(i)})\right\}_{i=1}^{m}.
-\]</span></p>
-<p>For each input, the network computes prediction <span class="math inline">\(\hat y^{(i)}\)</span>. A loss <span class="math inline">\(\mathcal{L}(\hat y^{(i)},y^{(i)})\)</span> measures how poorly it matches the target. The empirical risk or average training objective is</p>
-<p><span class="math display">\[
-J(\theta)=\frac{1}{m}\sum_{i=1}^{m}
-\mathcal{L}\left(\hat y^{(i)},y^{(i)}\right),
-\]</span></p>
-<p>where <span class="math inline">\(\theta\)</span> denotes all weights and biases. Minimising <span class="math inline">\(J\)</span> chooses parameter values that reduce average loss on the training examples.</p>
-<p>For binary classification, the lecture uses binary cross-entropy (BCE). With <span class="math inline">\(y\in\{0,1\}\)</span> and sigmoid prediction <span class="math inline">\(a\in(0,1)\)</span>,</p>
-<p><span class="math display">\[
-\mathcal{L}_{\mathrm{BCE}}(a,y)
-=
--y\log(a)-(1-y)\log(1-a).
-\]</span></p>
-<p>When <span class="math inline">\(y=1\)</span>, this is <span class="math inline">\(-\log(a)\)</span>: it is near zero if the model assigns high probability to class 1 and grows without bound as <span class="math inline">\(a\)</span> approaches zero. When <span class="math inline">\(y=0\)</span>, it is <span class="math inline">\(-\log(1-a)\)</span> and penalises predictions close to one. BCE rewards confident correct predictions and strongly penalises confident errors.</p>
-<p>Mean-squared error instead measures a squared numerical difference, such as <span class="math inline">\((a-y)^2\)</span>. It is natural for numerical targets; BCE aligns directly with the likelihood of binary outcomes. For logistic regression with affine logits, BCE is differentiable and convex in its parameters. A neural network with hidden non-linear layers generally has a non-convex objective; convexity in logistic regression should not be carried over to a multilayer network.</p>
-<section id="why-sigmoid-plus-bce-gives-a-simple-gradient" class="level2" data-number="5.1">
-<h2 data-number="5.1" class="anchored" data-anchor-id="why-sigmoid-plus-bce-gives-a-simple-gradient"><span class="header-section-number">5.1</span> Why sigmoid plus BCE gives a simple gradient</h2>
-<p>With <span class="math inline">\(a=\sigma(z)\)</span>,</p>
-<p><span class="math display">\[
-\mathcal{L}(a,y)=-y\log a-(1-y)\log(1-a).
-\]</span></p>
-<p>The chain rule gives</p>
-<p><span class="math display">\[
-\frac{\partial\mathcal{L}}{\partial a}
-=
--\frac{y}{a}+\frac{1-y}{1-a}
-=
-\frac{a-y}{a(1-a)},
-\qquad
-\frac{\partial a}{\partial z}=a(1-a).
-\]</span></p>
-<p>Multiplying cancels the denominator:</p>
-<p><span class="math display">\[
-\frac{\partial\mathcal{L}}{\partial z}
-=
-\frac{\partial\mathcal{L}}{\partial a}
-\frac{\partial a}{\partial z}
-=a-y.
-\]</span></p>
-<p>If <span class="math inline">\(z=w^\top x+b\)</span>, then</p>
-<p><span class="math display">\[
-\frac{\partial\mathcal{L}}{\partial w_j}=(a-y)x_j,
-\qquad
-\frac{\partial\mathcal{L}}{\partial b}=a-y.
-\]</span></p>
-<p>For <span class="math inline">\(m\)</span> examples, the gradient of the average objective is the average of these per-example gradients. This derivation explains why sigmoid and BCE are often paired: the loss and activation derivatives simplify, while <span class="math inline">\(a-y\)</span> still gives the direction and size of the prediction error.</p>
-</section>
-</section>
-<section id="gradient-descent-and-the-chain-rule" class="level1" data-number="6">
-<h1 data-number="6"><span class="header-section-number">6</span> Gradient descent and the chain rule</h1>
-<p>Gradient descent changes parameters in the direction that locally decreases the objective. For parameter vector <span class="math inline">\(\theta=(\theta_1,\ldots,\theta_p)\)</span> and learning rate <span class="math inline">\(\alpha&gt;0\)</span>,</p>
-<p><span class="math display">\[
-\theta_j^{(t+1)}
-=
-\theta_j^{(t)}
--
-\alpha
-\frac{\partial J}{\partial \theta_j}
-\bigg|_{\theta=\theta^{(t)}}.
-\]</span></p>
-<p>All coordinates are updated from the gradient at the current parameter vector. In one dimension, a positive slope means decreasing the parameter slightly decreases the function; a negative slope means increasing it does. In several dimensions, the gradient collects the slopes in every coordinate, and its negative points in the steepest local decrease direction under ordinary Euclidean distance.</p>
-<p>For <span class="math inline">\(f(x)=x^2\)</span> at <span class="math inline">\(x=5\)</span>, <span class="math inline">\(f'(5)=10\)</span> and <span class="math inline">\(f(5)=25\)</span>. A small step to <span class="math inline">\(5.001\)</span> gives <span class="math inline">\(f(5.001)=25.010001\approx25.010\)</span>, consistent with the estimated increase <span class="math inline">\(f'(5)\cdot0.001=0.010\)</span>.</p>
-<p>The learning rate controls step size. If too small, many updates are needed. If too large, an update can jump past a minimum, oscillate, or increase the loss. The lecture compares values such as <span class="math inline">\(0.001\)</span>, <span class="math inline">\(0.003\)</span>, <span class="math inline">\(0.01\)</span>, <span class="math inline">\(0.03\)</span>, <span class="math inline">\(0.1\)</span>, <span class="math inline">\(0.3\)</span>, and <span class="math inline">\(1\)</span>: a useful value depends on the scale and curvature of the objective.</p>
-<section id="backpropagation-computing-gradients-efficiently" class="level2" data-number="6.1">
-<h2 data-number="6.1" class="anchored" data-anchor-id="backpropagation-computing-gradients-efficiently"><span class="header-section-number">6.1</span> Backpropagation: computing gradients efficiently</h2>
-<p>A multilayer network is a composition of functions. Backpropagation applies the chain rule from the output layer backward, reusing intermediate quantities from the forward pass rather than repeatedly expanding the nested expression.</p>
-<div id="fig-nn-backprop" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="The lecture derives output-layer and hidden-layer gradients by applying the chain rule backward from the loss.">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-nn-backprop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="../assets/nn-backpropagation.png" class="img-fluid figure-img" data-fig-cap="The lecture derives output-layer and hidden-layer gradients by applying the chain rule backward from the loss.">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nn-backprop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6: Forward activations feed the loss; backpropagation carries the loss derivatives back through the network.
-</figcaption>
-</figure>
-</div>
-<p>For one hidden and one output layer,</p>
-<p><span class="math display">\[
-z^{[1]}=W^{[1]}x+b^{[1]},
-\quad a^{[1]}=g^{[1]}(z^{[1]}),
-\qquad
-z^{[2]}=W^{[2]}a^{[1]}+b^{[2]},
-\quad a^{[2]}=g^{[2]}(z^{[2]}).
-\]</span></p>
-<p>With loss <span class="math inline">\(\mathcal{L}(a^{[2]},y)\)</span>, define the output error signal</p>
-<p><span class="math display">\[
-\delta^{[2]}=
-\frac{\partial\mathcal{L}}{\partial z^{[2]}}
-=
-\frac{\partial\mathcal{L}}{\partial a^{[2]}}
-\odot g^{[2]\prime}(z^{[2]}),
-\]</span></p>
-<p>where <span class="math inline">\(\odot\)</span> is elementwise multiplication. For a sigmoid output and BCE, <span class="math inline">\(\delta^{[2]}=a^{[2]}-y\)</span>. The output gradients are</p>
-<p><span class="math display">\[
-\frac{\partial\mathcal{L}}{\partial W^{[2]}}
-=\delta^{[2]}(a^{[1]})^\top,
-\qquad
-\frac{\partial\mathcal{L}}{\partial b^{[2]}}=\delta^{[2]}.
-\]</span></p>
-<p>The outer product has the same shape as <span class="math inline">\(W^{[2]}\)</span>. For the hidden layer,</p>
-<p><span class="math display">\[
-\delta^{[1]}
-=
-\frac{\partial\mathcal{L}}{\partial z^{[1]}}
-=
-\left((W^{[2]})^\top\delta^{[2]}\right)
-\odot g^{[1]\prime}(z^{[1]}),
-\]</span></p>
-<p><span class="math display">\[
-\frac{\partial\mathcal{L}}{\partial W^{[1]}}
-=\delta^{[1]}x^\top,
-\qquad
-\frac{\partial\mathcal{L}}{\partial b^{[1]}}=\delta^{[1]}.
-\]</span></p>
-<p>The output error first measures the effect of output pre-activation on loss; multiplying by the transpose of the next-layer weights sends that effect back to hidden activations; multiplying by the hidden activation derivative converts it into an effect on hidden pre-activation. For a deeper network, repeat:</p>
-<p><span class="math display">\[
-\delta^{[j]}
-=
-\left((W^{[j+1]})^\top\delta^{[j+1]}\right)
-\odot g^{[j]\prime}(z^{[j]}),
-\]</span></p>
-<p><span class="math display">\[
-\frac{\partial\mathcal{L}}{\partial W^{[j]}}
-=
-\delta^{[j]}(a^{[j-1]})^\top,
-\qquad
-\frac{\partial\mathcal{L}}{\partial b^{[j]}}
-=
-\delta^{[j]}.
-\]</span></p>
-<p>For a mini-batch, combine the corresponding per-example gradients, usually by averaging. The computation graph view caches forward values, then reuses local derivatives while moving backward <span class="citation" data-cites="Aggarwal2023">(<a href="#ref-Aggarwal2023" role="doc-biblioref">Aggarwal 2023, 29–67</a>)</span>.</p>
-</section>
-</section>
-<section id="parameters-hyperparameters-and-initialisation" class="level1" data-number="7">
-<h1 data-number="7"><span class="header-section-number">7</span> Parameters, hyperparameters, and initialisation</h1>
-<p>A <strong>parameter</strong> is learned from data: weights and biases are parameters. A <strong>hyperparameter</strong> is a design or training choice specified outside that ordinary learning step. The lecture names network depth <span class="math inline">\(K\)</span>, hidden width <span class="math inline">\(D_k\)</span> in layer <span class="math inline">\(k\)</span>, activation functions, learning rate, number of epochs, batch size, and optimizer settings. Depth counts successive transformations; width counts how many units operate at a layer. Increasing either can enlarge the model family, but also changes parameter count, computation, and fitting difficulty.</p>
-<p>All weights should not start at the same value. If units in one layer begin with identical weights and biases, they receive identical inputs, produce identical activations, and receive identical gradients. They remain identical after updates and cannot learn distinct features. Random weight values break this symmetry. Biases may start at zero because different random weights already distinguish units. The lecture’s <span class="math inline">\(\gamma=0.01\)</span> is illustrative, not universal. Very large sigmoid-layer weights can put units in saturated regions and make gradients small <span class="citation" data-cites="Aggarwal2023">(<a href="#ref-Aggarwal2023" role="doc-biblioref">Aggarwal 2023, 119–42</a>)</span>.</p>
-</section>
-<section id="multiclass-classification-softmax-and-cross-entropy" class="level1" data-number="8">
-<h1 data-number="8"><span class="header-section-number">8</span> Multiclass classification, softmax, and cross-entropy</h1>
-<p>For <span class="math inline">\(C\)</span> mutually exclusive classes, the output layer can produce logits <span class="math inline">\(z_1,\ldots,z_C\)</span>. <strong>Softmax</strong> converts them into positive values that sum to one:</p>
-<p><span class="math display">\[
-a_j=\frac{e^{z_j}}{\sum_{k=1}^{C}e^{z_k}},
-\qquad j=1,\ldots,C.
-\]</span></p>
-<p>A one-hot target has a 1 at the correct class and 0 elsewhere. The largest softmax output determines the predicted class. Adding the same constant to every logit leaves probabilities unchanged, because the common exponential factor cancels.</p>
-<p>For the lecture’s logits <span class="math inline">\((5,2,-1,3)\)</span>, softmax is approximately</p>
-<p><span class="math display">\[
-(0.842,\ 0.042,\ 0.002,\ 0.114).
-\]</span></p>
-<p>The values sum to one up to rounding, and class 1 has highest probability.</p>
-<p>For one-hot target <span class="math inline">\(y\)</span> and predicted probabilities <span class="math inline">\(a\)</span>, categorical cross-entropy is</p>
-<p><span class="math display">\[
-\mathcal{L}_{\mathrm{CE}}(a,y)
-=
--\sum_{j=1}^{C}y_j\log(a_j).
-\]</span></p>
-<p>Only the correct-class term remains. In the lecture’s three-class example, <span class="math inline">\(y=(0,1,0)\)</span> and <span class="math inline">\(a=(0.228,0.619,0.153)\)</span>, so</p>
-<p><span class="math display">\[
-\mathcal{L}_{\mathrm{CE}}
-=
--\log(0.619)
-\approx0.479.
-\]</span></p>
-<p>If the correct-class probability is 1, the loss is <span class="math inline">\(-\log 1=0\)</span>. If it is <span class="math inline">\(0.5\)</span>, the loss is about <span class="math inline">\(0.693\)</span>; for <span class="math inline">\(0.25\)</span>, about <span class="math inline">\(1.386\)</span>; as it tends to zero, the loss tends to infinity. Thus confident wrong predictions are penalised strongly.</p>
-</section>
-<section id="pairwise-ranking-loss" class="level1" data-number="9">
-<h1 data-number="9"><span class="header-section-number">9</span> Pairwise ranking loss</h1>
-<p>Some tasks supervise relationships between pairs rather than assigning one class label to each input. A network maps each input into a representation. For an anchor <span class="math inline">\(r_a\)</span>, a positive representation <span class="math inline">\(r_p\)</span> from the same class or identity should be close, while a negative representation <span class="math inline">\(r_n\)</span> from a different class should be separated by margin <span class="math inline">\(m&gt;0\)</span>.</p>
-<p>Let <span class="math inline">\(d\)</span> be Euclidean distance. The lecture’s positive-pair loss is</p>
-<p><span class="math display">\[
-\mathcal{L}_{+}=d(r_a,r_p),
-\]</span></p>
-<p>and its negative-pair loss is</p>
-<p><span class="math display">\[
-\mathcal{L}_{-}
-=
-\max\left(0,m-d(r_a,r_n)\right).
-\]</span></p>
-<p>If the negative is closer than margin <span class="math inline">\(m\)</span>, the loss encourages more separation. Once the distance is at least <span class="math inline">\(m\)</span>, this term is zero: the pair already satisfies the required separation. The combined pairwise form is</p>
-<p><span class="math display">\[
-\mathcal{L}
-=
-d(r_a,r_p)+
-\max\left(0,m-d(r_a,r_n)\right).
-\]</span></p>
-<p>This objective illustrates how “good prediction” depends on the task. The supervision is pair relationships expressing similarity and dissimilarity, rather than one target category per representation.</p>
-</section>
-<section id="fitting-a-model-loss-surfaces-and-optimisation" class="level1" data-number="10">
-<h1 data-number="10"><span class="header-section-number">10</span> Fitting a model: loss surfaces and optimisation</h1>
+<section id="fitting-a-model-loss-surfaces-and-optimisation" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Fitting a model: loss surfaces and optimisation</h1>
 <p>The lecture uses a small Gabor-shaped function to make an optimisation surface visible. It has parameters <span class="math inline">\(\phi_0\)</span> and <span class="math inline">\(\phi_1\)</span>:</p>
 <p><span class="math display">\[
 f[x,\phi]
@@ -1303,18 +841,18 @@ J(\phi_0,\phi_1)
 <div id="fig-optim-loss-surface" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="Different parameter choices produce different losses, and the optimisation path matters.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-optim-loss-surface-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="../assets/optimization-loss-surface.png" class="img-fluid figure-img" data-fig-cap="Different parameter choices produce different losses, and the optimisation path matters.">
+<img src="../assets/04-neural-network-optimization/optimization-loss-surface.png" class="img-fluid figure-img" data-fig-cap="Different parameter choices produce different losses, and the optimisation path matters.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-optim-loss-surface-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7: The loss surface for the two-parameter Gabor model contains low valleys and higher regions.
+Figure&nbsp;1: The loss surface for the two-parameter Gabor model contains low valleys and higher regions.
 </figcaption>
 </figure>
 </div>
 <p>The slides show parameter locations including <span class="math inline">\((-5,25)\)</span>, <span class="math inline">\((20,40)\)</span>, and <span class="math inline">\((3,15)\)</span>, and loss values <span class="math inline">\(3.67\)</span>, <span class="math inline">\(0.64\)</span>, <span class="math inline">\(5.51\)</span>, <span class="math inline">\(10.18\)</span>, and <span class="math inline">\(9.96\)</span>. These are values at the illustrated parameter locations and data, not general properties of the function.</p>
 <p>A <strong>global minimum</strong> is the lowest objective over the whole parameter domain. A <strong>local minimum</strong> is lower than nearby points, even if a distant region is lower. A <strong>saddle point</strong> has directions in which the function rises and directions in which it falls; the gradient may be small there despite the point not being a minimum. A flat plateau also has small gradients, so an update can be slow. In high-dimensional neural-network objectives these shapes are harder to visualise, but the same local-gradient issues motivate the optimisation methods in the lecture.</p>
 </section>
-<section id="mini-batches-epochs-and-learning-rate-schedules" class="level1" data-number="11">
-<h1 data-number="11"><span class="header-section-number">11</span> Mini-batches, epochs, and learning-rate schedules</h1>
+<section id="mini-batches-epochs-and-learning-rate-schedules" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Mini-batches, epochs, and learning-rate schedules</h1>
 <p>Full-batch gradient descent computes each update from all <span class="math inline">\(m\)</span> training examples. For about 2,000 examples, a full pass may be practical; much larger datasets make it costly. Stochastic gradient descent (SGD) here uses a <strong>mini-batch</strong>, a subset. A training pass processes examples without replacement, and an <strong>epoch</strong> is complete once every example has been used once.</p>
 <p>For mini-batch <span class="math inline">\(\mathcal{B}\)</span>, the gradient estimate is</p>
 <p><span class="math display">\[
@@ -1359,8 +897,8 @@ g_{\mathcal{B}}(\theta)
 </table>
 <p>A decreasing rate allows larger steps early and smaller adjustments later. The lecture also gives exponential decay <span class="math inline">\(\alpha_t=\alpha_0\beta^t\)</span> and reciprocal-square-root decay <span class="math inline">\(\alpha_t=\alpha_0/\sqrt{t}\)</span>. A rate that decays too quickly can stall progress while loss is still high.</p>
 </section>
-<section id="exponential-moving-averages-and-momentum" class="level1" data-number="12">
-<h1 data-number="12"><span class="header-section-number">12</span> Exponential moving averages and momentum</h1>
+<section id="exponential-moving-averages-and-momentum" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Exponential moving averages and momentum</h1>
 <p>An <strong>exponential moving average (EMA)</strong> smooths observations:</p>
 <p><span class="math display">\[
 V_t=\beta V_{t-1}+(1-\beta)\theta_t,
@@ -1381,10 +919,10 @@ V_t=(1-\beta)\theta_t
 <div id="fig-optim-bias-correction" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="Bias correction divides by the total weight assigned to observations so far.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-optim-bias-correction-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="../assets/optimization-bias-correction.png" class="img-fluid figure-img" data-fig-cap="Bias correction divides by the total weight assigned to observations so far.">
+<img src="../assets/04-neural-network-optimization/optimization-bias-correction.png" class="img-fluid figure-img" data-fig-cap="Bias correction divides by the total weight assigned to observations so far.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-optim-bias-correction-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8: The slide illustrates initial bias in a moving average and its correction.
+Figure&nbsp;2: The slide illustrates initial bias in a moving average and its correction.
 </figcaption>
 </figure>
 </div>
@@ -1399,17 +937,17 @@ V_t=\beta V_{t-1}+(1-\beta)g_t,
 <div id="fig-optim-momentum" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-cap="Averaging reduces alternating sideways motion and retains progress along the valley.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-optim-momentum-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="../assets/optimization-momentum-paths.png" class="img-fluid figure-img" data-fig-cap="Averaging reduces alternating sideways motion and retains progress along the valley.">
+<img src="../assets/04-neural-network-optimization/optimization-momentum-paths.png" class="img-fluid figure-img" data-fig-cap="Averaging reduces alternating sideways motion and retains progress along the valley.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-optim-momentum-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;9: Momentum smooths an oscillating path through a narrow valley compared with plain gradient descent.
+Figure&nbsp;3: Momentum smooths an oscillating path through a narrow valley compared with plain gradient descent.
 </figcaption>
 </figure>
 </div>
 <p>Momentum changes the path and often improves practical optimization, but it does not guarantee a global optimum. Its moving average can also lag if the gradient direction changes quickly.</p>
 </section>
-<section id="rmsprop-and-adam" class="level1" data-number="13">
-<h1 data-number="13"><span class="header-section-number">13</span> RMSProp and Adam</h1>
+<section id="rmsprop-and-adam" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> RMSProp and Adam</h1>
 <p>Gradient magnitudes can differ across parameter coordinates. RMSProp tracks an EMA of squared gradients element by element:</p>
 <p><span class="math display">\[
 S_t=\beta S_{t-1}+(1-\beta)g_t^2,
