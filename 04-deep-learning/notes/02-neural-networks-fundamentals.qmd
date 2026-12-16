@@ -1,0 +1,204 @@
+---
+title: "Neural Network Fundamentals and Function Representation"
+subtitle: "Lectures 4–6 - 13 October 2026"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+bibliography: ../references/references.bib
+---
+
+```{=html}
+<style>
+.theorem-box {
+  border: 2px solid #b02a37;
+  border-left: 0.55rem solid #b02a37;
+  border-radius: 0.45rem;
+  padding: 1rem 1.15rem 0.85rem;
+  margin: 1.25rem 0;
+  background: rgba(176, 42, 55, 0.07);
+}
+.theorem-box > :first-child { margin-top: 0; }
+.theorem-box > :last-child { margin-bottom: 0; }
+.theorem-title {
+  color: #b02a37;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+@media (prefers-color-scheme: dark) {
+  .theorem-box {
+    background: rgba(255, 107, 122, 0.10);
+    border-color: #ff6b7a;
+  }
+  .theorem-title { color: #ff8a96; }
+}
+</style>
+```
+
+# From a perceptron to a neural network
+
+A neural unit first combines its inputs linearly and then applies a non-linear activation. For an input vector $x\in\mathbb{R}^{D}$, weights $w\in\mathbb{R}^{D}$, bias $b\in\mathbb{R}$, and activation $g$, its pre-activation $z$ and output $h$ are
+
+$$
+z=w^\top x+b,
+\qquad
+h_{w,b}(x)=g(z).
+$$
+
+The dot product $w^\top x=\sum_{j=1}^{D}w_jx_j$ gives each coordinate of $x$ a learned influence. The bias shifts the score independently of the input. The activation transforms that score into the unit's output. Together, weights, bias, and activation determine what pattern the unit responds to.
+
+For binary classification, the lecture uses the logistic sigmoid
+
+$$
+\sigma(z)=\frac{1}{1+e^{-z}},
+$$
+
+which maps any real score to a value strictly between 0 and 1. A value near 1 can be interpreted as strong support for class 1; a value near 0 as strong support for class 0. A threshold then converts the probability-like output into a class decision.
+
+## A unit that behaves like an AND gate
+
+Set $w_1=w_2=20$ and $b=-30$. The pre-activation and sigmoid output are:
+
+| $x_1$ | $x_2$ | $z=-30+20x_1+20x_2$ | $\sigma(z)$, approximately | Thresholded output |
+|---:|---:|---:|---:|---:|
+| 0 | 0 | $-30$ | 0 | 0 |
+| 0 | 1 | $-10$ | 0 | 0 |
+| 1 | 0 | $-10$ | 0 | 0 |
+| 1 | 1 | $10$ | 1 | 1 |
+
+The sigmoid values are not exactly 0 or 1. In particular, $\sigma(-10)\approx0.0000454$ and $\sigma(10)\approx0.99995$. With a decision threshold of $0.5$, the unit implements the Boolean AND truth table. Both inputs must be 1 before the score becomes positive enough to switch the output. This shows how a weighted sum and a non-linear activation can implement a simple logical rule.
+
+# Layers and forward propagation
+
+A layer applies a matrix of weights, adds biases, and then applies an activation function componentwise. The lecture's notation uses square-bracketed layer indices. For layer $j$,
+
+$$
+z^{[j]}=W^{[j]}a^{[j-1]}+b^{[j]},
+\qquad
+a^{[j]}=g^{[j]}(z^{[j]}),
+$$
+
+where $a^{[0]}=x$ is the input, $z^{[j]}$ is the vector of pre-activations, and $a^{[j]}$ is the vector of activations (outputs) of layer $j$. $W^{[j]}$ and $b^{[j]}$ are trainable parameters. For sigmoid, the activation is applied to every coordinate of $z^{[j]}$.
+
+The order of computation is important. The network first computes all of $z^{[1]}$ from the input, then $a^{[1]}$; these activations become the input to layer 2, and so on. The final activation is the prediction. This ordered calculation is the **forward pass**.
+
+![A feed-forward network with one hidden layer transforms its input through hidden activations to a prediction.](../assets/02-neural-networks-fundamentals/nn-single-hidden-layer.png){#fig-nn-forward fig-cap="The illustrated network has three input values, four hidden units, and one output unit."}
+
+For the illustrated network, the input has three coordinates, the hidden layer has four units, and the output has one unit. Treat vectors as columns:
+
+| Quantity | Shape | Why |
+|---|---:|---|
+| $x=a^{[0]}$ | $3\times1$ | Three input features. |
+| $W^{[1]}$ | $4\times3$ | Four rows, one for each hidden unit; three columns, one per input. |
+| $b^{[1]},z^{[1]},a^{[1]}$ | $4\times1$ | One bias, pre-activation, and activation per hidden unit. |
+| $W^{[2]}$ | $1\times4$ | One output unit receives all four hidden activations. |
+| $b^{[2]},z^{[2]},a^{[2]}$ | $1\times1$ | The output layer has one unit. |
+
+For example, $W^{[1]}a^{[0]}$ has shape $(4\times3)(3\times1)=4\times1$, which can be added to $b^{[1]}$. Checking such products catches transposed matrices and mismatches between the number of units and vector dimensions.
+
+A **feed-forward** network sends values from input through successive layers to output, with no cycle that sends a later activation back to an earlier one. A **fully connected** or **dense** layer connects every unit to every value in the preceding layer. Units between input and output are hidden units. A network with one hidden layer is shallow in the lecture; one with multiple hidden layers is deep.
+
+For a binary classifier, let the final sigmoid activation be $\hat y=a^{[L]}$, interpreted as an estimate of $P(y=1\mid x)$. The lecture's threshold rule predicts class 1 if $\hat y\geq0.5$ and class 0 otherwise. The probability-like score and the thresholded label are different objects: training can use the score, while a final classification decision uses the threshold.
+
+# Activations and the need for non-linearity
+
+The activation function controls how a unit responds to its pre-activation.
+
+![The activation curves compared in the lecture: sigmoid, tanh, ReLU, and Leaky ReLU.](../assets/02-neural-networks-fundamentals/nn-activation-functions.png){#fig-nn-activations fig-cap="The curves differ in output range, saturation, and the gradients they pass backward."}
+
+| Function | Definition | Derivative or slope | Interpretation |
+|---|---|---|---|
+| Sigmoid | $\sigma(z)=1/(1+e^{-z})$ | $\sigma(z)(1-\sigma(z))$ | Smooth output in $(0,1)$, useful for a binary probability output. |
+| Hyperbolic tangent | $\tanh(z)$ | $1-\tanh^2(z)$ | Output in $(-1,1)$ and centred around zero. |
+| ReLU | $\max(0,z)$ | $0$ for $z<0$, $1$ for $z>0$ | Keeps positive inputs and sets negative inputs to zero. |
+| Leaky ReLU | $z$ if $z\geq0$, $az$ if $z<0$ | $1$ for $z>0$, $a$ for $z<0$ | Retains a small slope $a>0$ on the negative side. |
+
+At $z=0$, ReLU is not differentiable. Implementations choose a derivative convention there; this does not change the broad geometric interpretation.
+
+For sigmoid, the derivative is largest around $z=0$ and becomes small when $z$ is very positive or very negative. In those regions the sigmoid is saturated: a change in $z$ barely changes its output. During backpropagation a small derivative can reduce the gradient passed to earlier layers. Repeated multiplication by small derivatives across many layers can make early-layer updates very small. Tanh also saturates at large magnitudes, whereas ReLU has a constant positive-side slope. Ordinary ReLU can itself stop passing gradients through units that remain negative; Leaky ReLU gives those units a small negative-side gradient.
+
+The attendance example uses $x_1$ for lectures attended and $x_2$ for laboratory hours. A straight line can represent a simple pass/fail boundary, but some patterns require a curved or piecewise-linear boundary. Hidden units can detect different parts of the input plane, and their outputs can be combined into a more flexible decision rule.
+
+![The lecture plots pass and fail examples using lectures attended and laboratory hours.](../assets/02-neural-networks-fundamentals/pass-fail-decision-boundary.png){#fig-pass-fail-boundary fig-cap="The two input features locate a student in the plane; the classifier's boundary separates predicted pass and fail regions."}
+
+The circles in the slide denote pass examples and the crosses denote fail examples. The progressive frames introduce a candidate boundary and label the two sides as positive and negative. The boundary is a decision rule over the two features, not a claim that attendance and laboratory time are the only determinants of the real course outcome.
+
+Why is a non-linear activation essential? If every layer applied only an affine map, stacking layers would still give an affine map. For two layers,
+
+$$
+W^{[2]}(W^{[1]}x+b^{[1]})+b^{[2]}
+=
+(W^{[2]}W^{[1]})x+
+\left(W^{[2]}b^{[1]}+b^{[2]}\right).
+$$
+
+The composition can be rewritten as a single matrix and bias. More linear layers would change the parameterization but not produce a more expressive function family. A non-linear hidden activation breaks this collapse and lets the network represent non-linear relationships. A linear output activation can still be sensible for regression when the output is an unrestricted numerical value.
+
+# Shallow and deep networks as function families
+
+A shallow network with one scalar input, one scalar output, and three ReLU hidden units can be written as
+
+$$
+f(x)=c+\sum_{r=1}^{3}v_r\max(0,u_rx+b_r),
+$$
+
+where $u_r$ and $b_r$ define hidden unit $r$, $v_r$ connects it to the output, and $c$ is the output bias. There are ten parameters: three input weights, three hidden biases, three output weights, and one output bias. Fixing those numbers gives one function. Letting them vary gives a family of functions. Inference evaluates the chosen function; training changes its parameters to fit examples.
+
+![Three ReLU units create a piecewise-linear function whose shape changes with their ten parameters.](../assets/02-neural-networks-fundamentals/nn-three-relu-parameters.png){#fig-nn-relu-parameters fig-cap="Each hidden unit introduces a hinge point; output weights and bias determine how the pieces combine."}
+
+Each term $\max(0,u_rx+b_r)$ changes slope where $u_rx+b_r=0$. On a one-dimensional input, the three hinge points divide the real line into intervals. Within an interval the activation state of each unit is fixed, so the sum is linear there. The function is piecewise linear. Adjusting the ten parameters moves hinge points and changes slopes and offsets.
+
+A one-hidden-layer network can approximate a large range of functions if it has enough units. The lecture invokes the universal approximation theorem:
+
+::: {.theorem-box}
+<div class="theorem-title">Universal approximation theorem (informal lecture statement)</div>
+
+For a continuous target function on a compact subset of $\mathbb{R}^{D}$, a feed-forward network with one sufficiently wide hidden layer and a suitable non-linear activation can approximate the target to arbitrary accuracy. The lecture's examples of suitable activations include sigmoid and ReLU.
+:::
+
+The theorem is about what can be represented in principle. “Can approximate” does not say how many units are needed, how to find the required parameters, how long training will take, or whether the approximation generalises to unseen examples. It does not imply one hidden layer is always most efficient. Depth can express some compositions compactly, while a shallow model may require far more units [@Aggarwal2023, pp. 1--23].
+
+The lecture compares shallow and deep ReLU networks through the number of linear regions they can form. A shallow function with $D$ hidden units can make at most $D+1$ regions on a one-dimensional input. A composition of layers can divide existing non-flat regions again.
+
+![Two composed networks create more one-dimensional linear regions than a shallow network with a similar parameter budget.](../assets/02-neural-networks-fundamentals/nn-linear-region-composition.png){#fig-nn-region-count fig-cap="The lecture contrasts a deep construction with 20 parameters and at least 9 regions against a shallow one with 19 parameters and at most 7 regions."}
+
+The two-dimensional construction makes the subdivision mechanism visible. One network creates seven regions, one of them flat. A second creates two regions. When their functions are composed, each of the six non-flat regions from the first network is divided into two; the flat region remains one. Thus the composition has $6\cdot2+1=13$ regions.
+
+![A two-dimensional example shows how the second network subdivides non-flat regions of the first.](../assets/02-neural-networks-fundamentals/nn-two-dimensional-composition.png){#fig-nn-2d-regions fig-cap="The first network gives seven regions, one flat; composing the two-region function splits the six non-flat regions and yields thirteen."}
+
+For the lecture's one-input, one-output construction, let $D>2$ be the number of hidden units in every hidden layer and $K$ the number of hidden layers. The stated upper bound on the number of regions is $(D+1)^K$. The parameter count is
+
+$$
+3D+1+(K-1)D(D+1).
+$$
+
+The count can be read layer by layer. The first hidden layer has $D$ input weights and $D$ biases, for $2D$ parameters. Each of the next $K-1$ hidden layers has $D^2$ weights and $D$ biases. The scalar output has $D$ weights and one bias. Adding these gives
+
+$$
+2D+(K-1)(D^2+D)+(D+1)
+=3D+1+(K-1)D(D+1).
+$$
+
+A one-hidden-layer network has at most $D+1$ regions and $3D+1$ parameters. For $D=10$, this shallow model has 31 parameters and at most 11 regions. For $D=10$ and $K=5$,
+
+$$
+3(10)+1+(5-1)10(11)=31+440=471
+$$
+
+parameters, and
+
+$$
+(10+1)^5=11^5=161{,}051
+$$
+
+regions. The lecture slide prints $161{,}501$; evaluating its displayed formula gives $161{,}051$, so the printed value appears to transpose digits. A separate slide comparison for 50 units per layer reports 10,801 parameters and more than $10^{40}$ regions in its higher-dimensional illustration; that is not obtained by substituting $D=50$ into the one-dimensional formula above.
+
+The lecture also contrasts fitting MNIST digits with fitting simple one-dimensional patterns. Region counts illustrate representational capacity, not accuracy. More regions can make a function family expressive, but training data and optimization determine which function is actually learned.
+
+
+# Architecture choices are hyperparameters
+
+The lecture distinguishes learned **parameters** from **hyperparameters**. Weights and biases are parameters: training estimates their numerical values from examples. Network depth $K$, hidden width $D_k$ in layer $k$, activation functions, learning rate, number of epochs, batch size, and optimizer settings are hyperparameters chosen outside the ordinary weight update.
+
+Depth counts successive transformations; width counts units within a layer. These choices determine which functions the network can represent and how much computation training requires. A larger network can represent a broader family of functions, but increased capacity alone does not ensure that training will find a useful function or that it will generalize.

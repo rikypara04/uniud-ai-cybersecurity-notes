@@ -8,14 +8,17 @@ page-layout: full
 <div class="course-landing course-orange">
 <p class="course-kicker">MSc Artificial Intelligence &amp; Cybersecurity</p>
 
-<p>This course folder contains notes for the introductory deep-learning sequence, the neural-network and optimisation material, and convolutional neural networks for visual recognition. The lecture notes expand the supplied slides with explanations from the course textbook.</p>
+<p>This course folder contains six expanded chapters following the six supplied lecture decks. They cover the introductory learning paradigms, neural-network representations, training and optimisation, convolutional models, and methods for improving generalisation.</p>
 
 <details class="lecture-list" open>
-<summary>Lectures <span aria-hidden="true">(3)</span></summary>
+<summary>Lectures <span aria-hidden="true">(6)</span></summary>
 <ul>
   <li><a href="notes/01-introduction-to-deep-learning.qmd">Introduction to Deep Learning</a></li>
-  <li><a href="notes/02-neural-networks-training-and-optimization.qmd">Neural Networks, Training, and Optimization</a></li>
-  <li><a href="notes/03-convolutional-neural-networks.qmd">Convolutional Neural Networks for Visual Recognition</a></li>
+  <li><a href="notes/02-neural-networks-fundamentals.qmd">Neural Network Fundamentals and Function Representation</a></li>
+  <li><a href="notes/03-neural-network-training-and-backpropagation.qmd">Training Neural Networks: Losses, Gradients, and Backpropagation</a></li>
+  <li><a href="notes/04-neural-network-optimization.qmd">Optimising Neural Networks</a></li>
+  <li><a href="notes/05-convolutional-neural-networks.qmd">Convolutional Neural Networks for Visual Recognition</a></li>
+  <li><a href="notes/06-improving-neural-networks.qmd">Improving Neural Networks</a></li>
 </ul>
 </details>
 

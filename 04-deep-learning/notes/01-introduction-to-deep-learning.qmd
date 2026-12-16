@@ -1,6 +1,6 @@
 ---
 title: "Introduction to Deep Learning"
-subtitle: "Lecture 1"
+subtitle: "Lectures 1–3 - 2 October 2026"
 format:
   html:
     toc: true
@@ -65,8 +65,6 @@ Each row is one labelled observation. A simple model could represent the trend w
 
 For a house of 750 square feet, the illustrated trend gives an estimated price around $150,000. Since the table expresses price in thousands of dollars, that estimate corresponds to a target near $150 in the table's units. It is an estimate based on nearby observed examples and the fitted relationship, not an exact known answer for that house. It also illustrates that a regression model can return a value between observed targets.
 
-![The lecture's classification example shows a curved decision boundary separating tumour classes using age and tumour size.](../assets/intro-classification-boundary.png){#fig-intro-boundary fig-cap="A classification model uses the two measured features to place an example on one side or the other of a learned boundary."}
-
 Predictive maintenance is another example where the target may be a quantity, such as a failure measure or remaining operating time. The same task family can be used in different application domains: what makes it regression is that the desired output is numerical and can vary continuously.
 
 ## Classification: predicting a category
@@ -74,6 +72,8 @@ Predictive maintenance is another example where the target may be a quantity, su
 **Classification** predicts one label from a finite set. For binary classification, the two categories are often encoded as $0$ and $1$, or described as negative and positive. In the tumour illustration, age and tumour size are input features and the class indicates whether the tumour is malignant or benign. The model's prediction is a category; the drawn line or curve separates regions of the feature space assigned to different classes.
 
 A **decision boundary** is the set of input points at which the model changes its predicted class. It is useful to think geometrically: every point in the feature space is assigned a label, and the boundary separates neighbouring regions with different predictions. A straight boundary is appropriate only when a straight separation is adequate. The illustrated curved boundary shows that a classification rule can be more complex. Later neural-network material explains one way to learn such non-linear boundaries; here the point is to understand what the classification problem asks.
+
+![The lecture's classification example shows a curved decision boundary separating tumour classes using age and tumour size.](../assets/01-introduction-to-deep-learning/intro-classification-boundary.png){#fig-intro-boundary fig-cap="A classification model uses the two measured features to place an example on one side or the other of a learned boundary."}
 
 Examples from the lecture include:
 
@@ -98,13 +98,18 @@ The main distinction between regression and classification is therefore the targ
 
 In **unsupervised learning**, examples are provided without the class labels that would tell the algorithm which answer is correct. The learner instead looks for structure within the inputs. A common illustration is **clustering**: examples that are similar according to the chosen representation or distance are grouped together.
 
-![Unlabelled customer examples are grouped into clusters in the lecture's market-segmentation illustration.](../assets/intro-unsupervised-clusters.png){#fig-intro-clusters fig-cap="The cluster groups are inferred from the input patterns; they are not supplied as target labels."}
+![Unlabelled customer examples are grouped into clusters in the lecture's market-segmentation illustration.](../assets/01-introduction-to-deep-learning/intro-unsupervised-clusters.png){#fig-intro-clusters fig-cap="The cluster groups are inferred from the input patterns; they are not supplied as target labels."}
 
 For market segmentation, each customer might be represented by age, income, number of children, and purchase counts. A clustering method can group customers whose feature patterns are similar. The algorithm is not checking its result against a preassigned “correct segment” for every customer; the group structure is inferred from the data. Such groups can help a person inspect or organise a large collection, but their meaning still depends on the features and interpretation. The lecture names **DeepCluster** as an example connected with this idea.
 
 The cluster picture is two-dimensional for ease of explanation, but the same conceptual task can involve more coordinates. It also does not mean that every unsupervised method must produce clusters. Clustering is the example used to make the absence of target labels concrete.
 
-The lecture briefly adds **generative learning**. A generative system produces new examples, such as images or videos, using patterns learned from data. The cited examples include Midjourney and DALL·E for image generation and systems that produce video. This distinguishes generation from the prediction tasks just introduced: a model is used to create an example rather than only to assign a label or numerical target. The lecture introduces this role at an overview level; the internal mechanisms of generative models are outside its scope.
+The lecture's DeepCluster slide shows image examples and the visual patterns that emerge as they are grouped. Its role here is illustrative: images are organised into groups without a supplied class label for each image. The slide does not specify enough detail to derive the internal DeepCluster algorithm, so the example is used only to illustrate unsupervised grouping.
+
+![The DeepCluster slide shows examples grouped by recurring visual patterns.](../assets/01-introduction-to-deep-learning/deepcluster-image-groups.png){#fig-deepcluster fig-cap="Image examples are grouped by learned visual similarity; the lecture uses this as an illustration of clustering."}
+
+
+The lecture briefly adds **generative learning**. A generative system produces new examples, such as images or videos, using patterns learned from data. The slide's prompt asks for “modern outfits inspired by Van Gogh/Basquiat/Monet, fashion photoshoot” and names Midjourney and DALL·E as image-generation examples. This distinguishes generation from the prediction tasks just introduced: a model creates an example rather than only assigning a label or numerical target. The lecturer notes that video generation is harder because frames must remain temporally coherent. The lecture also quotes a Gartner expectation that by 2030 a major blockbuster could be 90% AI-generated, compared with 0% in 2022; this is presented as a forecast, not an observed result. The internal mechanisms of generative models are outside this lecture's scope.
 
 # Reinforcement learning
 
@@ -114,9 +119,9 @@ The lecture briefly adds **generative learning**. A generative system produces n
 - an **action**, one of the choices available in that state; and
 - a **reward**, a numerical signal indicating whether an outcome is useful or undesirable.
 
-![The agent observes the game state, chooses an action, and receives feedback from the environment.](../assets/intro-reinforcement-loop.png){#fig-intro-rl fig-cap="The agent's actions affect the environment, which supplies a new state and a reward."}
+![The agent observes the game state, chooses an action, and receives feedback from the environment.](../assets/01-introduction-to-deep-learning/intro-reinforcement-loop.png){#fig-intro-rl fig-cap="The agent's actions affect the environment, which supplies a new state and a reward."}
 
-In chess, a state can be a legal board configuration and an action can be a legal move. A reward might be positive for a favourable outcome and negative for an unfavourable one. Unlike supervised learning, the agent is not given the correct action for every board position. It must use interaction and reward feedback to learn which actions tend to produce good outcomes.
+In chess, a state can be a legal board configuration and an action can be a legal move. The lecturer's illustration assigns positive reward to taking an opponent's piece and negative reward to losing one's own piece. Unlike supervised learning, the agent is not given a pre-labelled dataset containing the correct action for every board position. It explores the environment and gathers experience through interaction and reward feedback.
 
 Several features make this learning problem difficult:
 
@@ -156,14 +161,50 @@ The **AI winter** refers to a period when expectations for AI exceeded what avai
 
 ## ImageNet and the modern deep-learning period
 
-The ImageNet effort began in 2009 and organised images using concepts associated with WordNet. The lecture gives its scale as about 100,000 concepts and 16 million images. The ImageNet Large Scale Visual Recognition Challenge (ILSVRC) used about one million images in 1,000 classes. This large, labelled dataset made it possible to train and compare systems on a demanding common task.
+The ImageNet effort began in 2009 and organised images using the WordNet hierarchy. The lecture gives its scale as about 100,000 concepts and 16 million images. The ImageNet Large Scale Visual Recognition Challenge (ILSVRC) used about one million images in 1,000 classes. The lecturer's curation diagram starts from candidate images found on the Internet, then filters and labels them using human judgements. The explanation names Amazon Mechanical Turk: five annotators judged a candidate, and the label was accepted when all five agreed. Training data were released in January; participants submitted predictions for a hidden test set in May. This process supplied a common, large labelled benchmark while keeping the final test labels private.
+
+![The lecture separates Internet image collection from human checking and label acceptance.](../assets/01-introduction-to-deep-learning/imagenet-human-curation.png){#fig-imagenet-curation fig-cap="Candidate images are collected, reviewed by human annotators, and retained when the annotation is accepted."}
+
 
 Two error measures used in the challenge are:
+
 
 - **Top-1 error:** the model's highest-scoring class is not the correct class.
 - **Top-5 error:** the correct class does not appear among the model's five highest-scoring predictions.
 
-Top-5 error allows credit when the correct class is among the plausible alternatives the model ranks highest, even if it is not first. AlexNet's 2012 win became a landmark demonstration that a deep convolutional neural network could perform strongly on large-scale image recognition. It linked several ingredients: many labelled images, greater computational resources, and a network architecture that learned image features.
+Top-5 error allows credit when the correct class is among the plausible alternatives the model ranks highest, even if it is not first. AlexNet's 2012 win became a landmark demonstration that a deep convolutional neural network could perform strongly on large-scale image recognition. It linked several ingredients: many labelled images, greater computational resources, and a network architecture that learned image features. The architecture slide also highlights a practical limitation of the period: AlexNet's computation was split across two GPUs, which communicated only at selected layers. Its diagram reports layer sizes of 150,528 at input, then 253,440, 186,624, 64,896, 64,896, 43,264, 4,096, 4,096, and 1,000. These counts belong to the slide's depicted architecture; the detailed CNN analysis is developed later in the course.
+
+
+The slide's year-by-year table compares the leading ILSVRC image-classification entries. The category column preserves the slide's colour distinction between CNN-based entries and the other methods.
+
+| Year | Team or entry as shown | Error (%) | Slide category |
+|---:|---|---:|---|
+| 2012 | Supervision (Toronto) | 15.3 | CNN |
+| 2012 | ISI Tokyo | 26.1 | Other |
+| 2012 | VGG Oxford | 26.9 | Other |
+| 2012 | XRCE/INRIA | 27.0 | Other |
+| 2012 | UvA Amsterdam | 29.6 | Other |
+| 2012 | INRIA/LEAR | 33.4 | Other |
+| 2013 | Clarifai (NYU spinoff) | 11.7 | CNN |
+| 2013 | NUS Singapore | 12.9 | CNN |
+| 2013 | Zeiler-Fergus NYU | 13.5 | CNN |
+| 2013 | A. Howard | 13.5 | CNN |
+| 2013 | OverFeat NYU | 14.1 | CNN |
+| 2013 | UvA Amsterdam | 14.2 | CNN |
+| 2013 | Adobe | 15.2 | CNN |
+| 2013 | VGG Oxford | 15.2 | Other |
+| 2013 | VGG Oxford | 23.0 | Other |
+| 2014 | GoogLeNet | 6.6 | CNN |
+| 2014 | VGG Oxford | 7.3 | CNN |
+| 2014 | MSRA | 8.0 | CNN |
+| 2014 | A. Howard | 8.1 | CNN |
+| 2014 | DeeperVision | 9.5 | CNN |
+| 2014 | NUS-BST | 9.7 | CNN |
+| 2014 | TTIC-ECP | 10.2 | CNN |
+| 2014 | XYZ | 11.2 | CNN |
+| 2014 | UvA | 12.1 | CNN |
+
+The slide annotates 2012 as the beginning of the deep-learning era. The immediate pattern is the sharp reduction in classification error, alongside the rise of CNN-based entries. These are challenge results on the benchmark, not a guarantee of performance on every image distribution.
 
 The lecture places the following milestones on a broader timeline:
 
@@ -177,13 +218,13 @@ The lecture places the following milestones on a broader timeline:
 | 2023 | GPT-4 with multimodal capability. |
 | 2024 | Nobel Prizes awarded to John Hopfield and Geoffrey Hinton for work connected with neural networks. |
 
-The lecture also points to image and video generation as visible developments. These milestones illustrate the widening impact of learned models; the chapter does not develop their internal architectures.
+The lecturer describes a generative adversarial network as two networks trained in competition: an improvement for one side makes the other side's task harder. The timeline is introductory and does not derive the GAN objective. The 2018 Turing Award row refers to Yoshua Bengio, Geoffrey Hinton, and Yann LeCun. The lecture also points to image and video generation as visible developments. These milestones illustrate the widening impact of learned models; the chapter does not develop their internal architectures.
 
 # Why data, computation, and algorithms matter
 
 The last lecture theme is the relationship between scale and performance. A classical machine-learning method can be very effective when only a limited number of examples are available. As more data become available, a sufficiently capable deep model may learn richer representations and continue to improve where a fixed feature representation has reached a limit. This is a trend illustrated by the lecture, not a guarantee that every larger model will outperform every smaller one.
 
-![The slide contrasts performance trends for classical methods and neural networks as training-set size increases.](../assets/intro-scale-chart.png){#fig-intro-scaling fig-cap="The lecture's scaling sketch motivates why neural-network performance can keep improving as data become more plentiful."}
+![The slide contrasts performance trends for classical methods and neural networks as training-set size increases.](../assets/01-introduction-to-deep-learning/intro-scale-chart.png){#fig-intro-scaling fig-cap="The lecture's scaling sketch motivates why neural-network performance can keep improving as data become more plentiful."}
 
 Three factors support modern deep learning:
 

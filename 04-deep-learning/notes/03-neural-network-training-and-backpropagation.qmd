@@ -1,0 +1,301 @@
+---
+title: "Training Neural Networks: Losses, Gradients, and Backpropagation"
+subtitle: "Lectures 7–9 - 30 October 2026"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+bibliography: ../references/references.bib
+---
+
+```{=html}
+<style>
+.theorem-box {
+  border: 2px solid #b02a37;
+  border-left: 0.55rem solid #b02a37;
+  border-radius: 0.45rem;
+  padding: 1rem 1.15rem 0.85rem;
+  margin: 1.25rem 0;
+  background: rgba(176, 42, 55, 0.07);
+}
+.theorem-box > :first-child { margin-top: 0; }
+.theorem-box > :last-child { margin-bottom: 0; }
+.theorem-title {
+  color: #b02a37;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+@media (prefers-color-scheme: dark) {
+  .theorem-box {
+    background: rgba(255, 107, 122, 0.10);
+    border-color: #ff6b7a;
+  }
+  .theorem-title { color: #ff8a96; }
+}
+</style>
+```
+
+# Training objective: losses and empirical risk
+
+A training set is
+
+$$
+\mathcal{D}=\left\{(x^{(i)},y^{(i)})\right\}_{i=1}^{m}.
+$$
+
+For each input, the network computes prediction $\hat y^{(i)}$. A loss $\mathcal{L}(\hat y^{(i)},y^{(i)})$ measures how poorly it matches the target. The empirical risk or average training objective is
+
+$$
+J(\theta)=\frac{1}{m}\sum_{i=1}^{m}
+\mathcal{L}\left(\hat y^{(i)},y^{(i)}\right),
+$$
+
+where $\theta$ denotes all weights and biases. Minimising $J$ chooses parameter values that reduce average loss on the training examples.
+
+For binary classification, the lecture uses binary cross-entropy (BCE). With $y\in\{0,1\}$ and sigmoid prediction $a\in(0,1)$,
+
+$$
+\mathcal{L}_{\mathrm{BCE}}(a,y)
+=
+-y\log(a)-(1-y)\log(1-a).
+$$
+
+When $y=1$, this is $-\log(a)$: it is near zero if the model assigns high probability to class 1 and grows without bound as $a$ approaches zero. When $y=0$, it is $-\log(1-a)$ and penalises predictions close to one. BCE rewards confident correct predictions and strongly penalises confident errors.
+
+Mean-squared error instead measures a squared numerical difference, such as $(a-y)^2$. It is natural for numerical targets; BCE aligns directly with the likelihood of binary outcomes. For logistic regression with affine logits, BCE is differentiable and convex in its parameters. A neural network with hidden non-linear layers generally has a non-convex objective; convexity in logistic regression should not be carried over to a multilayer network.
+
+## Why sigmoid plus BCE gives a simple gradient
+
+With $a=\sigma(z)$,
+
+$$
+\mathcal{L}(a,y)=-y\log a-(1-y)\log(1-a).
+$$
+
+The chain rule gives
+
+$$
+\frac{\partial\mathcal{L}}{\partial a}
+=
+-\frac{y}{a}+\frac{1-y}{1-a}
+=
+\frac{a-y}{a(1-a)},
+\qquad
+\frac{\partial a}{\partial z}=a(1-a).
+$$
+
+Multiplying cancels the denominator:
+
+$$
+\frac{\partial\mathcal{L}}{\partial z}
+=
+\frac{\partial\mathcal{L}}{\partial a}
+\frac{\partial a}{\partial z}
+=a-y.
+$$
+
+If $z=w^\top x+b$, then
+
+$$
+\frac{\partial\mathcal{L}}{\partial w_j}=(a-y)x_j,
+\qquad
+\frac{\partial\mathcal{L}}{\partial b}=a-y.
+$$
+
+For $m$ examples, the gradient of the average objective is the average of these per-example gradients. This derivation explains why sigmoid and BCE are often paired: the loss and activation derivatives simplify, while $a-y$ still gives the direction and size of the prediction error.
+
+# Gradient descent and the chain rule
+
+Gradient descent changes parameters in the direction that locally decreases the objective. For parameter vector $\theta=(\theta_1,\ldots,\theta_p)$ and learning rate $\alpha>0$,
+
+$$
+\theta_j^{(t+1)}
+=
+\theta_j^{(t)}
+-
+\alpha
+\frac{\partial J}{\partial \theta_j}
+\bigg|_{\theta=\theta^{(t)}}.
+$$
+
+All coordinates are updated from the gradient at the current parameter vector. In one dimension, a positive slope means decreasing the parameter slightly decreases the function; a negative slope means increasing it does. In several dimensions, the gradient collects the slopes in every coordinate, and its negative points in the steepest local decrease direction under ordinary Euclidean distance.
+
+For $f(x)=x^2$ at $x=5$, $f'(5)=10$ and $f(5)=25$. A small step to $5.001$ gives $f(5.001)=25.010001\approx25.010$, consistent with the estimated increase $f'(5)\cdot0.001=0.010$.
+
+The learning rate controls step size. If too small, many updates are needed. If too large, an update can jump past a minimum, oscillate, or increase the loss. The lecture compares values such as $0.001$, $0.003$, $0.01$, $0.03$, $0.1$, $0.3$, and $1$: a useful value depends on the scale and curvature of the objective.
+
+## Backpropagation: computing gradients efficiently
+
+A multilayer network is a composition of functions. Backpropagation applies the chain rule from the output layer backward, reusing intermediate quantities from the forward pass rather than repeatedly expanding the nested expression.
+
+For a vector-valued function $f:\mathbb{R}^{n}\to\mathbb{R}^{m}$, its **Jacobian** is the $m\times n$ matrix
+
+$$
+J_f(x)_{ij}=\frac{\partial f_i}{\partial x_j}.
+$$
+
+Each row describes how one output changes with every input coordinate. The Jacobian form of the chain rule explains the matrix products in backpropagation; for elementwise activations, the local derivative is represented by a diagonal Jacobian, which is why the formulas can be written with elementwise products.
+
+![Forward activations feed the loss; backpropagation carries the loss derivatives back through the network.](../assets/03-neural-network-training-and-backpropagation/nn-backpropagation.png){#fig-nn-backprop fig-cap="The lecture derives output-layer and hidden-layer gradients by applying the chain rule backward from the loss."}
+
+For one hidden and one output layer,
+
+$$
+z^{[1]}=W^{[1]}x+b^{[1]},
+\quad a^{[1]}=g^{[1]}(z^{[1]}),
+\qquad
+z^{[2]}=W^{[2]}a^{[1]}+b^{[2]},
+\quad a^{[2]}=g^{[2]}(z^{[2]}).
+$$
+
+With loss $\mathcal{L}(a^{[2]},y)$, define the output error signal
+
+$$
+\delta^{[2]}=
+\frac{\partial\mathcal{L}}{\partial z^{[2]}}
+=
+\frac{\partial\mathcal{L}}{\partial a^{[2]}}
+\odot g^{[2]\prime}(z^{[2]}),
+$$
+
+where $\odot$ is elementwise multiplication. For a sigmoid output and BCE, $\delta^{[2]}=a^{[2]}-y$. The output gradients are
+
+$$
+\frac{\partial\mathcal{L}}{\partial W^{[2]}}
+=\delta^{[2]}(a^{[1]})^\top,
+\qquad
+\frac{\partial\mathcal{L}}{\partial b^{[2]}}=\delta^{[2]}.
+$$
+
+The outer product has the same shape as $W^{[2]}$. For the hidden layer,
+
+$$
+\delta^{[1]}
+=
+\frac{\partial\mathcal{L}}{\partial z^{[1]}}
+=
+\left((W^{[2]})^\top\delta^{[2]}\right)
+\odot g^{[1]\prime}(z^{[1]}),
+$$
+
+$$
+\frac{\partial\mathcal{L}}{\partial W^{[1]}}
+=\delta^{[1]}x^\top,
+\qquad
+\frac{\partial\mathcal{L}}{\partial b^{[1]}}=\delta^{[1]}.
+$$
+
+The output error first measures the effect of output pre-activation on loss; multiplying by the transpose of the next-layer weights sends that effect back to hidden activations; multiplying by the hidden activation derivative converts it into an effect on hidden pre-activation. For a deeper network, repeat:
+
+$$
+\delta^{[j]}
+=
+\left((W^{[j+1]})^\top\delta^{[j+1]}\right)
+\odot g^{[j]\prime}(z^{[j]}),
+$$
+
+$$
+\frac{\partial\mathcal{L}}{\partial W^{[j]}}
+=
+\delta^{[j]}(a^{[j-1]})^\top,
+\qquad
+\frac{\partial\mathcal{L}}{\partial b^{[j]}}
+=
+\delta^{[j]}.
+$$
+
+For a mini-batch, combine the corresponding per-example gradients, usually by averaging. The computation graph view caches forward values, then reuses local derivatives while moving backward [@Aggarwal2023, pp. 29--67].
+
+### A numerical forward pass from the lecture
+
+The spoken example uses input $(2,5,3)$. The first layer is described as producing pre-activations approximately $(-1,8)$, and therefore sigmoid activations
+
+$$
+\sigma(-1)\approx0.2689,
+\qquad
+\sigma(8)\approx0.9997.
+$$
+
+The output unit is described with weights $(2,1)$ and bias $1$. Using the rounded hidden activations gives
+
+$$
+z^{[2]}\approx 2(0.2689)+1(0.9997)+1=2.5375,
+\qquad
+\sigma(z^{[2]})\approx0.9267.
+$$
+
+At a classification threshold of $0.5$, this is a positive prediction. The spoken transcript also records the output logit as approximately $2.53375$, which does not agree exactly with the rounded operands above. The first-layer coefficient matrix is not recoverable from the supplied material, so the example is retained as an approximate illustration and its exact internal arithmetic cannot be reconstructed.
+
+# Parameter initialisation and symmetry
+
+Before training, weights need initial values. If every unit in one layer starts with exactly the same weights and biases, then identical inputs produce identical pre-activations and activations. During backpropagation, those units receive identical gradients, so every update preserves the symmetry. The units cannot specialise into different features.
+
+Randomly initialising weights breaks this symmetry. Biases may start at zero because the distinct random weights already give the units different responses. The lecture's scale parameter $\gamma=0.01$ is an illustrative small initialisation. Keeping initial weights modest can help prevent sigmoid units from starting in saturated regions, where their derivatives are small and learning is slow. The value is not a universal setting.
+
+# Multiclass classification, softmax, and cross-entropy
+
+For $C$ mutually exclusive classes, the output layer can produce logits $z_1,\ldots,z_C$. **Softmax** converts them into positive values that sum to one:
+
+$$
+a_j=\frac{e^{z_j}}{\sum_{k=1}^{C}e^{z_k}},
+\qquad j=1,\ldots,C.
+$$
+
+A one-hot target has a 1 at the correct class and 0 elsewhere. The largest softmax output determines the predicted class. Adding the same constant to every logit leaves probabilities unchanged, because the common exponential factor cancels.
+
+For the lecture's logits $(5,2,-1,3)$, softmax is approximately
+
+$$
+(0.842,\ 0.042,\ 0.002,\ 0.114).
+$$
+
+The values sum to one up to rounding, and class 1 has highest probability.
+
+For one-hot target $y$ and predicted probabilities $a$, categorical cross-entropy is
+
+$$
+\mathcal{L}_{\mathrm{CE}}(a,y)
+=
+-\sum_{j=1}^{C}y_j\log(a_j).
+$$
+
+Only the correct-class term remains. In the lecture's three-class example, $y=(0,1,0)$ and $a=(0.228,0.619,0.153)$, so
+
+$$
+\mathcal{L}_{\mathrm{CE}}
+=
+-\log(0.619)
+\approx0.479.
+$$
+
+If the correct-class probability is 1, the loss is $-\log 1=0$. If it is $0.5$, the loss is about $0.693$; for $0.25$, about $1.386$; as it tends to zero, the loss tends to infinity. Thus confident wrong predictions are penalised strongly.
+
+# Pairwise ranking loss
+
+Some tasks supervise relationships between pairs rather than assigning one class label to each input. A network maps each input into a representation. For an anchor $r_a$, a positive representation $r_p$ from the same class or identity should be close, while a negative representation $r_n$ from a different class should be separated by margin $m>0$.
+
+Let $d$ be Euclidean distance. The lecture's positive-pair loss is
+
+$$
+\mathcal{L}_{+}=d(r_a,r_p),
+$$
+
+and its negative-pair loss is
+
+$$
+\mathcal{L}_{-}
+=
+\max\left(0,m-d(r_a,r_n)\right).
+$$
+
+If the negative is closer than margin $m$, the loss encourages more separation. Once the distance is at least $m$, this term is zero: the pair already satisfies the required separation. The combined pairwise form is
+
+$$
+\mathcal{L}
+=
+d(r_a,r_p)+
+\max\left(0,m-d(r_a,r_n)\right).
+$$
+
+This objective illustrates how “good prediction” depends on the task. The supervision is pair relationships expressing similarity and dissimilarity, rather than one target category per representation.

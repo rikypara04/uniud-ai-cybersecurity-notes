@@ -1,0 +1,180 @@
+---
+title: "Improving Neural Networks"
+subtitle: "Lecture 16 - 15 December 2026"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+bibliography: ../references/references.bib
+---
+
+# Model development is iterative
+
+A neural network is trained by repeatedly adjusting its parameters. The result also depends on choices that are fixed outside the ordinary weight-update step. The lecture lists these **hyperparameters**:
+
+- the learning rate, denoted by $\alpha$ in the slides;
+- the number of training iterations or epochs;
+- the number of hidden layers;
+- the number of hidden units in each layer; and
+- the activation functions.
+
+The weights and biases are learned from the training examples. Hyperparameters specify how the model is built or trained. In practice, one tries several plausible settings and compares their performance on data not used to fit the weights.
+
+An **epoch** is one pass through the training set. The lecture uses the epoch count as a training choice: too few epochs may leave the model unable to fit the training patterns, while continuing for too long can let it fit accidental details of the training sample.
+
+## Training, development, and test sets
+
+The lecture first divides an original dataset into a training set and a test set. Training examples are used to estimate weights and biases. The test set is held aside so that the final model can be evaluated on examples it did not use for fitting.
+
+Model development usually needs a third set:
+
+- The **training set** fits model parameters.
+- The **development set**, also called the validation set, helps choose hyperparameters and compare candidate models.
+- The **test set** estimates the performance of the final selected model.
+
+For example, one can compare networks with three and four hidden layers on the development set, or compare different epoch counts. After selecting a configuration, the test set gives a final performance estimate. Using the test set repeatedly to choose between models would turn it into another development set and make the final estimate less independent.
+
+![The lecture's train, development, and test workflow separates parameter fitting, model selection, and final evaluation.](../assets/06-improving-neural-networks/train-dev-test-flow.png){#fig-dl16-split fig-cap="The training and development data guide model construction; the held-out test set supplies the final performance estimate."}
+
+The development and test sets should represent the same distribution as the data on which the model will be used. The lecture's example is cat recognition from smartphone photographs. General cat photographs may add useful variety to training, but validation and test images should resemble the smartphone images expected in use. Otherwise, a measured score may describe performance on the wrong kind of input.
+
+# Underfitting and overfitting
+
+The first set of sketches shows two failure modes and a suitable fit. In **underfitting**, the model is too restricted to capture the pattern in the data. In **overfitting**, it follows the training examples too closely, including irregularities that do not generalize. A useful fit captures the recurring pattern without tracing every training point.
+
+![The lecture compares a too-simple boundary, a useful boundary, and an unnecessarily irregular boundary.](../assets/06-improving-neural-networks/underfit-ideal-overfit.png){#fig-dl16-fit-comparison fig-cap="A boundary that is too simple misses the data pattern; a highly irregular boundary can fit training examples but generalize poorly."}
+
+For a more complex task such as cat classification, the lecture compares training error with development error:
+
+| Training error | Development error | Interpretation in the lecture |
+|---:|---:|---|
+| 1% | 11% | Overfitting: training performance is much better than development performance. |
+| 15% | 16% | Underfitting: both errors are high and similar. |
+| 0.5% | 1% | Good fit, assuming the task is easy for a human. |
+
+The gap matters, but it is not the only evidence. A small gap with high error on both sets suggests that the model has not captured the task. A low training error paired with a much higher development error suggests that the model has learned details specific to the training set. Low errors on both sets are encouraging when the task itself is expected to be easy.
+
+The professor illustrates overfitting as a model with many degrees of freedom: a flexible decision boundary can curve around individual training points. It may classify those examples correctly while placing the boundary poorly for new examples. This explains why training accuracy alone cannot establish that the learned rule will work on unseen data.
+
+## The first response depends on the diagnosis
+
+The lecture's basic recipe distinguishes the two cases:
+
+- To address **underfitting**, try a larger network or train for more epochs.
+- To address **overfitting**, obtain more data or add regularization.
+
+The oral explanation also mentions reducing the model size as a possible response to overfitting, although choosing an effective smaller architecture can be difficult. Regularization adds a direct preference for simpler parameter settings. These remedies are not interchangeable: a more complex network can help an underfit model, but can make overfitting worse.
+
+# L2 regularization
+
+Regularization modifies the objective so that fitting the examples is not the only goal. The lecture starts with logistic regression. Let $m$ be the number of training examples, $n$ the number of input features, $w_j$ the weight of feature $j$, $b$ the bias, and $h_{w,b}(x^{(i)})$ the prediction for example $i$. The regularized objective shown in the lecture is
+
+$$
+J(w,b)
+=
+\frac{1}{m}
+\left[
+\sum_{i=1}^{m}
+\operatorname{Cost}\!\left(h_{w,b}(x^{(i)}),y^{(i)}\right)
++
+\frac{\lambda}{2}\sum_{j=1}^{n}w_j^2
+\right],
+$$
+
+where $\lambda\geq 0$ is the **regularization parameter**. The first term measures prediction error; the second penalizes large weights. The bias $b$ is usually excluded from this penalty.
+
+When $\lambda=0$, the objective reduces to the unregularized training cost. Increasing $\lambda$ makes large weights more expensive, so the model balances matching the training examples against keeping its weights small. This is the L2 penalty: it uses the sum of squared weights.
+
+## Extending the penalty to a network
+
+For a network with $L$ layers, let $W^{[\ell]}$ be the weight matrix in layer $\ell$, and let $\mathcal{L}(\hat y^{(i)},y^{(i)})$ be the loss on example $i$. The slide sums the squared entries in every weight matrix using its Frobenius norm:
+
+$$
+\left\|W^{[\ell]}\right\|_F^2
+=
+\sum_{r}\sum_{c}
+\left(W_{rc}^{[\ell]}\right)^2.
+$$
+
+The regularized network objective is
+
+$$
+J\left(W^{[1]},b^{[1]},\ldots,W^{[L]},b^{[L]}\right)
+=
+\frac{1}{m}
+\left[
+\sum_{i=1}^{m}
+\mathcal{L}\!\left(\hat y^{(i)},y^{(i)}\right)
++
+\frac{\lambda}{2}\sum_{\ell=1}^{L}
+\left\|W^{[\ell]}\right\|_F^2
+\right].
+$$
+
+The bias vectors are not included in the sum. The regularizer applies to weights across the network, not just to the last layer.
+
+For the first layer of the lecture's two-layer example, the data-loss gradient is augmented by a term proportional to the current weights:
+
+$$
+\nabla_{W^{[1]}}J
+=
+\nabla_{W^{[1]}}J_{\mathrm{data}}
++
+\frac{\lambda}{m}W^{[1]}.
+$$
+
+With learning rate $\alpha$, the update can be written
+
+$$
+W^{[1]}
+\leftarrow
+W^{[1]}-\alpha\nabla_{W^{[1]}}J_{\mathrm{data}}
+-\alpha\frac{\lambda}{m}W^{[1]}
+=
+\left(1-\frac{\alpha\lambda}{m}\right)W^{[1]}
+-\alpha\nabla_{W^{[1]}}J_{\mathrm{data}}.
+$$
+
+The first term scales the current weights down on each update, in addition to the data-driven gradient step. This is why the lecture calls L2 regularization **weight decay**. It does not mean that every weight must shrink monotonically: the data gradient can push a weight in either direction, while the penalty consistently pulls it toward zero.
+
+![The lecture shows an L2 penalty across all layer weight matrices and its effect on a small network.](../assets/06-improving-neural-networks/regularization-network.png){#fig-dl16-l2-network fig-cap="The penalty is applied to weight matrices across layers; a large regularization parameter favours smaller weights."}
+
+If $\lambda$ is large, the optimizer is strongly encouraged to keep $W^{[\ell]}$ near zero. The resulting network is simpler in the sense that its learned transformations have less freedom. If the penalty is too strong, however, the network may fail to represent the training pattern and underfit. The regularization strength is therefore a hyperparameter, selected using development data [@Aggarwal2023].
+
+# Dropout regularization
+
+During training, **dropout** randomly suppresses some layer outputs for a training update. The active network changes from one update to the next, so a unit cannot rely on one fixed set of companion units. The lecture describes this as training with smaller networks and as forcing units to share responsibility for the input.
+
+![The lecture's dropout diagram crosses out units during training to show that some paths are temporarily removed.](../assets/06-improving-neural-networks/dropout-training-mask.png){#fig-dl16-dropout fig-cap="At a training step, randomly omitted units do not pass their activations through the network."}
+
+The slide illustrates dropout probability 0.5 in its example. A later note lists layer-wise values 1.0, 0.7, 0.5, 0.7, 1.0, and 1.0 under the heading “Dropout.” It does not explicitly define whether those numbers are drop probabilities or retention probabilities. Interpreted as **retention probabilities**, 1.0 means that all units are retained, while 0.5 means that half are retained on average; this matches the slide's use of 1.0 for layers without dropout. The exact convention is not stated on the slide.
+
+Dropout is used while training, not when making predictions with the fitted network. At prediction time, the full network is used. The lecture does not specify a framework-specific scaling implementation, so none is assumed here.
+
+# Data augmentation
+
+**Data augmentation** increases the variety of training examples by applying small, label-preserving changes to existing data or by creating synthetic examples. The lecture lists:
+
+- geometric transformations;
+- horizontal or vertical flipping;
+- colour modification;
+- cropping and rotation;
+- noise injection; and
+- random erasing.
+
+![The lecture illustrates augmentation by presenting transformed versions of one cat image.](../assets/06-improving-neural-networks/data-augmentation-examples.png){#fig-dl16-augmentation fig-cap="The example applies geometric changes to increase the variety of training views."}
+
+An augmentation is useful when the changed input should still have the same target. For example, a small crop or rotation can preserve the label “cat,” while a transformation that removes the object may not. The example's purpose is to increase useful variation in training rather than to manufacture extra independent observations.
+
+The lecture also mentions video games as a way to generate training experience for deep-learning systems, including self-driving-car research. A simulated environment can provide many variations of situations for training; the discussion is an example of synthetic experience, not a new model architecture.
+
+# Early stopping
+
+As training continues, training error may keep decreasing even after the model begins fitting noise in the training set. The development or validation error can instead decrease at first and then begin to rise. **Early stopping** selects a training point before that rise becomes substantial.
+
+![The validation error reaches a minimum and then rises while training error continues to fall.](../assets/06-improving-neural-networks/early-stopping-curve.png){#fig-dl16-early-stopping fig-cap="The marked stopping point is near the minimum validation error, before the widening generalization gap."}
+
+The lecture treats the number of epochs as a hyperparameter: train for candidate durations, compare their development performance, and keep the best checkpoint. In practice, one can monitor validation error during a run and stop when it no longer improves. The test set remains reserved for the final estimate after model selection.
+
+The slide's prose says to select the epoch with the best performance on the training set or a holdout validation set, while its diagram marks the minimum of the validation curve. Training error by itself is not a suitable signal for detecting the onset of overfitting because it can continue to improve as generalization worsens. The validation curve is therefore the relevant stopping signal in the procedure shown here.

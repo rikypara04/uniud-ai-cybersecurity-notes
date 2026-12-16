@@ -1,0 +1,198 @@
+---
+title: "Optimising Neural Networks"
+subtitle: "Lectures 10–11 - 13 November 2026"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+bibliography: ../references/references.bib
+---
+
+```{=html}
+<style>
+.theorem-box {
+  border: 2px solid #b02a37;
+  border-left: 0.55rem solid #b02a37;
+  border-radius: 0.45rem;
+  padding: 1rem 1.15rem 0.85rem;
+  margin: 1.25rem 0;
+  background: rgba(176, 42, 55, 0.07);
+}
+.theorem-box > :first-child { margin-top: 0; }
+.theorem-box > :last-child { margin-bottom: 0; }
+.theorem-title {
+  color: #b02a37;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+@media (prefers-color-scheme: dark) {
+  .theorem-box {
+    background: rgba(255, 107, 122, 0.10);
+    border-color: #ff6b7a;
+  }
+  .theorem-title { color: #ff8a96; }
+}
+</style>
+```
+
+# Fitting a model: loss surfaces and optimisation
+
+The lecture uses a small Gabor-shaped function to make an optimisation surface visible. It has parameters $\phi_0$ and $\phi_1$:
+
+$$
+f[x,\phi]
+=
+\sin\left(\phi_0+0.06\phi_1x\right)
+\exp\left(
+-\frac{(\phi_0+0.06\phi_1x)^2}{8.0}
+\right).
+$$
+
+Here $x$ is the input and $\phi=(\phi_0,\phi_1)$ the parameter pair. Given observed targets $y_i$, the slide defines a sum-of-squared-errors objective:
+
+$$
+J(\phi_0,\phi_1)
+=
+\sum_i\left(f[x_i,\phi]-y_i\right)^2.
+$$
+
+The sine factor makes an oscillating signal, while the exponential envelope attenuates it as the absolute value of its argument grows. Changing either parameter affects both parts, making the objective non-linear in the parameters.
+
+![The loss surface for the two-parameter Gabor model contains low valleys and higher regions.](../assets/04-neural-network-optimization/optimization-loss-surface.png){#fig-optim-loss-surface fig-cap="Different parameter choices produce different losses, and the optimisation path matters."}
+
+The slides show parameter locations including $(-5,25)$, $(20,40)$, and $(3,15)$, and loss values $3.67$, $0.64$, $5.51$, $10.18$, and $9.96$. These are values at the illustrated parameter locations and data, not general properties of the function.
+
+A **global minimum** is the lowest objective over the whole parameter domain. A **local minimum** is lower than nearby points, even if a distant region is lower. A **saddle point** has directions in which the function rises and directions in which it falls; the gradient may be small there despite the point not being a minimum. A flat plateau also has small gradients, so an update can be slow. In high-dimensional neural-network objectives these shapes are harder to visualise, but the same local-gradient issues motivate the optimisation methods in the lecture.
+
+# Mini-batches, epochs, and learning-rate schedules
+
+Full-batch gradient descent computes each update from all $m$ training examples. For about 2,000 examples, a full pass may be practical; much larger datasets make it costly. Stochastic gradient descent (SGD) here uses a **mini-batch**, a subset. A training pass processes examples without replacement, and an **epoch** is complete once every example has been used once.
+
+For mini-batch $\mathcal{B}$, the gradient estimate is
+
+$$
+g_{\mathcal{B}}(\theta)
+=
+\frac{1}{|\mathcal{B}|}
+\sum_{i\in\mathcal{B}}
+\nabla_{\theta}
+\mathcal{L}\left(f_{\theta}(x^{(i)}),y^{(i)}\right).
+$$
+
+Smaller batches use fewer examples per update and produce noisier estimates; larger batches give an estimate closer to the full average but use more memory and computation per update. The lecture lists sizes 64, 128, 256, 512, and 1,024. SGD uses the training data across the epoch, dividing it into less expensive updates. Noise may sometimes help move away from a narrow region, though it does not guarantee escape from every poor solution.
+
+The lecture's inverse-time schedule is
+
+$$
+\alpha_t=\frac{\alpha_0}{1+\lambda t},
+$$
+
+where $\alpha_0$ is the initial learning rate, $\lambda$ the decay rate, and $t$ the epoch. For $\alpha_0=0.2$ and $\lambda=1$:
+
+| Epoch $t$ | Learning rate |
+|---:|---:|
+| 1 | $0.2/2=0.1$ |
+| 2 | $0.2/3\approx0.067$ |
+| 3 | $0.2/4=0.05$ |
+| 4 | $0.2/5=0.04$ |
+
+A decreasing rate allows larger steps early and smaller adjustments later. The lecture also gives exponential decay $\alpha_t=\alpha_0\beta^t$ and reciprocal-square-root decay $\alpha_t=\alpha_0/\sqrt{t}$. A rate that decays too quickly can stall progress while loss is still high.
+
+# Exponential moving averages and momentum
+
+An **exponential moving average (EMA)** smooths observations:
+
+$$
+V_t=\beta V_{t-1}+(1-\beta)\theta_t,
+\qquad 0<\beta<1.
+$$
+
+With $V_0=0$, expansion gives
+
+$$
+V_t=(1-\beta)\theta_t
++(1-\beta)\beta\theta_{t-1}
++(1-\beta)\beta^2\theta_{t-2}
++\cdots+(1-\beta)\beta^{t-1}\theta_1.
+$$
+
+Recent observations have larger weights; older observations are discounted geometrically. The effective averaging window is approximately $1/(1-\beta)$: $\beta=0.9$ corresponds to about 10 observations and $\beta=0.98$ about 50. A larger $\beta$ smooths more strongly but reacts more slowly.
+
+Starting from zero makes the early EMA too small because weights sum to $1-\beta^t$, not 1. Bias correction is
+
+$$
+\widehat V_t=\frac{V_t}{1-\beta^t}.
+$$
+
+![The slide illustrates initial bias in a moving average and its correction.](../assets/04-neural-network-optimization/optimization-bias-correction.png){#fig-optim-bias-correction fig-cap="Bias correction divides by the total weight assigned to observations so far."}
+
+For $\beta=0.98$, the first uncorrected average is only $(1-0.98)\theta_1=0.02\theta_1$; dividing by $0.02$ recovers $\theta_1$. With two observations, total weight is $1-0.98^2=0.0396$, so dividing by $0.0396$ corrects the startup shrinkage.
+
+**Momentum** applies an EMA to gradients, then updates parameters using the smoothed direction:
+
+$$
+V_t=\beta V_{t-1}+(1-\beta)g_t,
+\qquad
+\theta_{t+1}=\theta_t-\alpha V_t,
+$$
+
+where $g_t$ is the current mini-batch gradient. Similar successive gradients retain a strong shared component; alternating directions across a narrow valley are smoothed. The lecture uses $\beta$ around $0.9$.
+
+![Momentum smooths an oscillating path through a narrow valley compared with plain gradient descent.](../assets/04-neural-network-optimization/optimization-momentum-paths.png){#fig-optim-momentum fig-cap="Averaging reduces alternating sideways motion and retains progress along the valley."}
+
+Momentum changes the path and often improves practical optimization, but it does not guarantee a global optimum. Its moving average can also lag if the gradient direction changes quickly.
+
+# RMSProp and Adam
+
+Gradient magnitudes can differ across parameter coordinates. RMSProp tracks an EMA of squared gradients element by element:
+
+$$
+S_t=\beta S_{t-1}+(1-\beta)g_t^2,
+\qquad
+\theta_{t+1}
+=
+\theta_t-
+\alpha\frac{g_t}{\sqrt{S_t+\epsilon}}.
+$$
+
+The square and division are elementwise. A coordinate with a large recent squared gradient receives a larger denominator and a smaller effective step; a coordinate with a smaller gradient is scaled less. The slide's example uses $\beta=0.9$ and $\epsilon=10^{-8}$, with epsilon inside the square root to prevent division by zero or a very small number.
+
+**Adam** combines an average of gradients with an average of squared gradients:
+
+$$
+V_t=\beta_1V_{t-1}+(1-\beta_1)g_t,
+\qquad
+S_t=\beta_2S_{t-1}+(1-\beta_2)g_t^2.
+$$
+
+Because both averages start at zero, Adam corrects them:
+
+$$
+\widehat V_t=\frac{V_t}{1-\beta_1^t},
+\qquad
+\widehat S_t=\frac{S_t}{1-\beta_2^t}.
+$$
+
+The update is
+
+$$
+\theta_{t+1}
+=
+\theta_t-
+\alpha\frac{\widehat V_t}{\sqrt{\widehat S_t}+\epsilon}.
+$$
+
+The lecture's example values are $\beta_1=0.9$, $\beta_2=0.999$, and $\epsilon=10^{-8}$. The first moment provides a smoothed direction, like momentum. The second provides a coordinate-wise scale, like RMSProp. Bias correction matters most early, when the moving averages contain few gradients.
+
+At the first update, assuming $V_0=S_0=0$, the uncorrected values are $V_1=(1-\beta_1)g_1$ and $S_1=(1-\beta_2)g_1^2$. The corrections divide by exactly those initial factors, so $\widehat V_1=g_1$ and $\widehat S_1=g_1^2$. For a scalar parameter, the first update is therefore approximately $\theta_2=\theta_1-\alpha\,\operatorname{sign}(g_1)$ when $\epsilon$ is negligible. This illustrates why bias correction has a visible effect at the start of training.
+
+| Method | Running quantity | Effect on update |
+|---|---|---|
+| Gradient descent | Current gradient $g_t$ | One global step size $\alpha$. |
+| Momentum | EMA of $g_t$ | Smooths direction across updates. |
+| RMSProp | EMA of $g_t^2$ | Adapts the step size by coordinate. |
+| Adam | EMA of $g_t$ and of $g_t^2$ | Combines directional smoothing and coordinate-wise scaling. |
+
+These optimizers can improve movement through uneven curvature, narrow valleys, plateaus, and saddle-like regions. They do not remove non-convexity or guarantee a global minimum. The textbook develops gradient-based training, moving averages, and adaptive optimisation in more depth [@Aggarwal2023, pp. 119--160].
+
