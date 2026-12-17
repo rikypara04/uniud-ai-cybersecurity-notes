@@ -83,9 +83,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-8b65b85e975d7f3f1568c6942320d45d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-fde9458ef0b1e16825af5fd4e348d8e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-8b65b85e975d7f3f1568c6942320d45d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-3b4352a697faa341faf97c70b4a6e9f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-e41831bf407663efd095945afc705147.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3b4352a697faa341faf97c70b4a6e9f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -516,6 +516,12 @@ window.Quarto = {
   <div class="sidebar-item-container"> 
   <a href="../../01-complexity-information-theory/notes/20-circuit-value-and-cook-theorem.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Circuit Value, Computation Tableaux, and Cook’s Theorem</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../01-complexity-information-theory/notes/21-np-characterization-and-np-complete-reductions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">NP Characterization and NP-Complete Reductions</span></a>
   </div>
 </li>
       </ul>
@@ -1184,7 +1190,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>The example is useful because it separates the <strong>state description</strong> from the <strong>action description</strong>. A state says how much port each barrel currently contains. The action says which two barrels are involved, while its preconditions and effects determine whether the pour is possible and what the next contents are.</p>
+<p>The example is useful because it separates the <strong>state description</strong> from the <strong>action description</strong>. A state records how much liquid each barrel currently contains. The action says which two barrels are involved, while its preconditions and effects determine whether the pour is possible and what the next contents are.</p>
 </section>
 <section id="the-action-language-mathcalb" class="level2" data-number="1.3">
 <h2 data-number="1.3" class="anchored" data-anchor-id="the-action-language-mathcalb"><span class="header-section-number">1.3</span> The action language <span class="math inline">\(\mathcal{B}\)</span></h2>
@@ -1491,7 +1497,7 @@ M=\langle Q,\Sigma,\delta,q_0\rangle
 <ul>
 <li><span class="math inline">\(H_i\)</span> is true exactly when the head is at cell <span class="math inline">\(i\)</span>, for <span class="math inline">\(0\leq i\leq P\)</span>.</li>
 <li><span class="math inline">\(S_q\)</span> is true exactly when the finite control is in state <span class="math inline">\(q\in Q\)</span>.</li>
-<li><span class="math inline">\(C_{i,a}\)</span> is true exactly when cell <span class="math inline">\(i\)</span> contains symbol <span class="math inline">\(a\in\Sigma\)</span>. The blank symbol is written <code>$</code>; the left-end marker is <span class="math inline">\(\triangleright\)</span>.</li>
+<li><span class="math inline">\(C_{i,a}\)</span> is true exactly when cell <span class="math inline">\(i\)</span> contains symbol <span class="math inline">\(a\in\Sigma\)</span>. The blank symbol is written <span class="math inline">\(\$\)</span>; the left-end marker is <span class="math inline">\(\triangleright\)</span>.</li>
 </ul>
 <p>The following layout reproduces the lecture’s local configuration: the machine is in state <span class="math inline">\(q_3\)</span>, the head scans symbol <span class="math inline">\(a\)</span> at cell <span class="math inline">\(i\)</span>, and the other head and state indicators are false.</p>
 <div class="tape-layout" role="group" aria-label="Boolean-fluent encoding of a one-tape Turing-machine configuration">
@@ -1505,25 +1511,25 @@ M=\langle Q,\Sigma,\delta,q_0\rangle
 <th data-quarto-table-cell-role="th" scope="col">1</th>
 <th data-quarto-table-cell-role="th" scope="col">2</th>
 <th data-quarto-table-cell-role="th" scope="col">…</th>
-<th data-quarto-table-cell-role="th" scope="col">$i-1$</th>
-<th data-quarto-table-cell-role="th" scope="col">$i$</th>
-<th data-quarto-table-cell-role="th" scope="col">$i+1$</th>
+<th data-quarto-table-cell-role="th" scope="col">i − 1</th>
+<th data-quarto-table-cell-role="th" scope="col">i</th>
+<th data-quarto-table-cell-role="th" scope="col">i + 1</th>
 <th data-quarto-table-cell-role="th" scope="col">…</th>
-<th data-quarto-table-cell-role="th" scope="col">$P$</th>
+<th data-quarto-table-cell-role="th" scope="col">P</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <th data-quarto-table-cell-role="th" scope="row">Tape symbol</th>
-<td>$\triangleright$</td>
+<td>▷</td>
 <td>0</td>
 <td>0</td>
 <td>…</td>
 <td>1</td>
-<td class="head-cell">$a$</td>
+<td class="head-cell">a</td>
 <td>0</td>
 <td>…</td>
-<td>$</td>
+<td><code>$</code></td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th" scope="row">Head indicator</th>
@@ -1539,16 +1545,16 @@ M=\langle Q,\Sigma,\delta,q_0\rangle
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th" scope="row">State indicator</th>
-<td colspan="9">$S_{q_3}=\mathrm{true}$; all other $S_q=\mathrm{false}$</td>
+<td colspan="9">S<sub>q₃</sub> = true; all other state indicators are false</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th" scope="row">Symbol indicators</th>
-<td colspan="9">At each cell, exactly the indicator for its displayed symbol is true; all other $C_{i,a}$ values are false.</td>
+<td colspan="9">At each cell, exactly the indicator for its displayed symbol is true; all other C<sub>i,a</sub> values are false.</td>
 </tr>
 </tbody>
 </table>
 
-<div class="machine-state">The head at $i$ reads $a$ while the machine is in state $q_3$.</div>
+<div class="machine-state">The head at i reads a while the machine is in state q₃.</div>
 </div>
 <p>For input <span class="math inline">\(\vec{x}=x_1\cdots x_n\)</span>, the initial state is represented by</p>
 <p><span class="math display">\[
