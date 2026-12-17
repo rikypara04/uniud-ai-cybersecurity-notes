@@ -1,0 +1,15 @@
+---
+title: "Deep Learning: Exams"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+---
+
+# Exams
+
+Past exam papers and their worked solutions are organised in separate sections:
+
+- [Exam papers](papers/index.qmd)
+- [Solutions](solutions/index.qmd)

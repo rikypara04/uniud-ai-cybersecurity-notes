@@ -1,6 +1,6 @@
 ---
 title: "Foundations of Cybersecurity and Ethics"
-subtitle: "Lecture notes"
+subtitle: "Course overview"
 toc: false
 page-layout: full
 ---
@@ -8,18 +8,22 @@ page-layout: full
 <div class="course-landing course-green">
 <p class="course-kicker">MSc Artificial Intelligence &amp; Cybersecurity</p>
 
+<p>The lecture material is organised into three modules. This page presents the course overview, while the Lectures section contains separate pages for Module 1, Module 2, and Module 3.</p>
+
 <details class="lecture-list" open>
 <summary>Lectures <span aria-hidden="true">(9)</span></summary>
 <ul>
-  <li><a href="module-1/notes/01-introduction-to-formal-verification-and-logic.qmd">Introduction to Formal Verification and Logic</a></li>
-  <li><a href="module-1/notes/02-classical-logics.qmd">Classical Logics: Propositional Logic, QBF, and First-Order Logic</a></li>
-  <li><a href="module-1/notes/03-games-in-logic.qmd">Games in Logic and First-Order Definability</a></li>
-  <li><a href="module-1/notes/04-learning-automata.qmd">Learning Automata and Sequential Transducers</a></li>
-  <li><a href="module-1/notes/05-uppaal.qmd">Modelling and Verification in UPPAAL</a></li>
-  <li><a href="module-1/notes/06-symbolic-verification-with-tamarin.qmd">Symbolic Verification of Security Protocols with Tamarin</a></li>
-  <li><a href="module-2/notes/01-preliminaries-on-automata-theory.qmd">Preliminaries on Automata Theory: Finite Words and Finite-State Automata</a></li>
-  <li><a href="module-2/notes/02-nondeterministic-automata-epsilon-transitions-and-regular-expressions.qmd">Nondeterministic Automata, Epsilon Transitions, and Regular Expressions</a></li>
-  <li><a href="module-2/notes/03-regular-languages-automata-and-closure-properties.qmd">Regular Languages, Automata, and Closure Properties</a></li>
+  <li><a href="module-1/index.qmd">Module 1 <span aria-hidden="true">(6 lectures)</span></a></li>
+  <li><a href="module-2/index.qmd">Module 2 <span aria-hidden="true">(3 lectures)</span></a></li>
+  <li><a href="module-3/index.qmd">Module 3 <span aria-hidden="true">(0 lectures)</span></a></li>
+  <li><a href="lectures/index.qmd">All modules and lectures</a></li>
+</ul>
+</details>
+
+<details class="lecture-list">
+<summary>Exams</summary>
+<ul>
+  <li><a href="exams/index.qmd">Exam papers and solutions</a></li>
 </ul>
 </details>
 </div>

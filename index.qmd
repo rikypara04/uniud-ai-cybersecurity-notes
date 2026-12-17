@@ -13,7 +13,7 @@ page-layout: full
 </div>
 <div class="home-hero__stats" aria-label="Site overview">
 <div><strong>4</strong><span>courses</span></div>
-<div><strong>53</strong><span>lectures</span></div>
+<div><strong>56</strong><span>lectures</span></div>
 </div>
 </div>
 
@@ -25,28 +25,15 @@ page-layout: full
 <p>Information measures, coding, computability, and complexity.</p>
 </div>
 <details class="lecture-list" open>
-<summary>Available lectures <span aria-hidden="true">(20)</span></summary>
+<summary>Lectures <span aria-hidden="true">(20)</span></summary>
 <ul>
-  <li><a href="01-complexity-information-theory/notes/01-introduction-to-information-theory.qmd">Introduction to Information Theory</a></li>
-  <li><a href="01-complexity-information-theory/notes/02-information-probability-and-random-variables.qmd">Information, Probability, and Random Variables</a></li>
-  <li><a href="01-complexity-information-theory/notes/03-properties-of-entropy-and-conditional-entropy.qmd">Properties of Entropy and Conditional Entropy</a></li>
-  <li><a href="01-complexity-information-theory/notes/04-mutual-information-relative-entropy-and-source-coding.qmd">Mutual Information, Relative Entropy, and Source Coding</a></li>
-  <li><a href="01-complexity-information-theory/notes/05-prefix-codes-and-kraft-mcmillan-inequality.qmd">Prefix Codes and the Kraft-McMillan Inequality</a></li>
-  <li><a href="01-complexity-information-theory/notes/06-shannon-codes-huffman-codes-and-asymptotic-optimality.qmd">Shannon Codes, Huffman Codes, and Asymptotic Optimality</a></li>
-  <li><a href="01-complexity-information-theory/notes/07-lz77-and-kolmogorov-complexity.qmd">LZ77 Compression and Kolmogorov Complexity</a></li>
-  <li><a href="01-complexity-information-theory/notes/08-kolmogorov-complexity-and-entropy.qmd">Kolmogorov Complexity and Its Relation to Entropy</a></li>
-  <li><a href="01-complexity-information-theory/notes/09-computational-complexity-models-and-cost-criteria.qmd">Computational Complexity, Machine Models, and Cost Criteria</a></li>
-  <li><a href="01-complexity-information-theory/notes/10-operational-semantics-time-complexity.qmd">Operational Semantics and Time Complexity of Turing Machines</a></li>
-  <li><a href="01-complexity-information-theory/notes/11-multitape-simulation-time-speedup.qmd">Multitape Simulation, Time Complexity, and Linear Speed-Up</a></li>
-  <li><a href="01-complexity-information-theory/notes/12-time-and-space-complexity-classes.qmd">Time and Space Complexity Classes</a></li>
-  <li><a href="01-complexity-information-theory/notes/13-random-access-machines-and-nondeterministic-complexity.qmd">Random-Access Machines and Nondeterministic Complexity</a></li>
-  <li><a href="01-complexity-information-theory/notes/14-reachability-proper-functions-and-complements.qmd">Reachability, Proper Complexity Bounds, and Complements</a></li>
-  <li><a href="01-complexity-information-theory/notes/15-deterministic-time-hierarchy.qmd">The Deterministic Time Hierarchy Theorem</a></li>
-  <li><a href="01-complexity-information-theory/notes/16-gap-theorem-and-time-space-relationships.qmd">The Gap Theorem and Relationships Between Time and Space Complexity</a></li>
-  <li><a href="01-complexity-information-theory/notes/17-reachability-and-space-complexity.qmd">Reachability Methods and Space Complexity</a></li>
-  <li><a href="01-complexity-information-theory/notes/18-reductions-and-completeness.qmd">Space Complementation, Reductions, and Completeness</a></li>
-  <li><a href="01-complexity-information-theory/notes/19-reachability-2-sat-and-nl-completeness.qmd">Reachability, 2-SAT, and NL-Completeness</a></li>
-  <li><a href="01-complexity-information-theory/notes/20-circuit-value-and-cook-theorem.qmd">Circuit Value, Computation Tableaux, and Cook's Theorem</a></li>
+  <li><a href="01-complexity-information-theory/lectures/index.qmd">Browse lectures</a></li>
+</ul>
+</details>
+<details class="lecture-list">
+<summary>Exams</summary>
+<ul>
+  <li><a href="01-complexity-information-theory/exams/index.qmd">Exam papers and solutions</a></li>
 </ul>
 </details>
 </section>
@@ -57,29 +44,15 @@ page-layout: full
 <p>Constraint solving, logic programming, semantics, and reasoning methods.</p>
 </div>
 <details class="lecture-list" open>
-<summary>Available lectures <span aria-hidden="true">(21)</span></summary>
+<summary>Lectures <span aria-hidden="true">(21)</span></summary>
 <ul>
-  <li><a href="02-automated-reasoning/notes/01-introduction-to-automated-reasoning-and-constraint-programming.qmd">Introduction to Automated Reasoning and Constraint Programming</a></li>
-  <li><a href="02-automated-reasoning/notes/02-sat-encodings-and-dpll.qmd">SAT Encodings and DPLL</a></li>
-  <li><a href="02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.qmd">Constraint Propagation and Local Consistency</a></li>
-  <li><a href="02-automated-reasoning/notes/04-bounds-hyper-arc-and-path-consistency.qmd">Bounds, Hyper-Arc, and Path Consistency</a></li>
-  <li><a href="02-automated-reasoning/notes/05-minizinc-search-annotations-and-modeling.qmd">MiniZinc Search Annotations and Constraint Modelling</a></li>
-  <li><a href="02-automated-reasoning/notes/06-minizinc-modeling-examples-and-exercises.qmd">MiniZinc Modelling through Classical Constraint Problems</a></li>
-  <li><a href="02-automated-reasoning/notes/07-scheduling-hamming-codes-and-timetabling.qmd">Scheduling Models, Hamming Codes, and Timetabling</a></li>
-  <li><a href="02-automated-reasoning/notes/08-constraint-optimization-local-search-and-bioinformatics.qmd">Constraint Optimization, Large Neighbourhood Search, and Bioinformatics Models</a></li>
-  <li><a href="02-automated-reasoning/notes/09-global-constraints-matching-and-cumulative-scheduling.qmd">Global Constraints, Matching-Based Filtering, and Cumulative Scheduling</a></li>
-  <li><a href="02-automated-reasoning/notes/10-syntax-and-definite-clause-programs.qmd">Syntax of Logic Programming and Definite-Clause Programs</a></li>
-  <li><a href="02-automated-reasoning/notes/11-semantics-of-logic-programs.qmd">Semantics of Logic Programs</a></li>
-  <li><a href="02-automated-reasoning/notes/12-unification-sld-resolution-and-computability.qmd">Unification, SLD Resolution, and the Limits of Computation</a></li>
-  <li><a href="02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.qmd">Bottom-Up Semantics and Fixpoint Computation</a></li>
-  <li><a href="02-automated-reasoning/notes/14-negation-program-completion-stable-models.qmd">Negation, Program Completion, and Stable Models</a></li>
-  <li><a href="02-automated-reasoning/notes/15-stable-models-and-answer-set-programming.qmd">Stable Models and Answer Set Programming</a></li>
-  <li><a href="02-automated-reasoning/notes/16-asp-programming.qmd">ASP Programming: Syntactic Extensions and Modelling Examples</a></li>
-  <li><a href="02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.qmd">ASP Modelling: Combinatorial Problems and Optimization</a></li>
-  <li><a href="02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.qmd">Knowledge Representation and Commonsense Reasoning</a></li>
-  <li><a href="02-automated-reasoning/notes/19-asp-planning-and-puzzle-encodings.qmd">ASP Planning and Puzzle Encodings</a></li>
-  <li><a href="02-automated-reasoning/notes/20-asp-laboratory-combinatorial-models.qmd">ASP Laboratory: Combinatorial Models, Puzzles, and Planning</a></li>
-  <li><a href="02-automated-reasoning/notes/21-knowledge-representation-and-the-complexity-of-logic-programs.qmd">Knowledge Representation and the Complexity of Logic Programs</a></li>
+  <li><a href="02-automated-reasoning/lectures/index.qmd">Browse lectures</a></li>
+</ul>
+</details>
+<details class="lecture-list">
+<summary>Exams</summary>
+<ul>
+  <li><a href="02-automated-reasoning/exams/index.qmd">Exam papers and solutions</a></li>
 </ul>
 </details>
 </section>
@@ -90,17 +63,18 @@ page-layout: full
 <p>Formal verification, logic, automata, and symbolic security analysis.</p>
 </div>
 <details class="lecture-list" open>
-<summary>Available lectures <span aria-hidden="true">(9)</span></summary>
+<summary>Lectures <span aria-hidden="true">(9)</span></summary>
 <ul>
-  <li><a href="03-foundations-cybersecurity-ethics/module-1/notes/01-introduction-to-formal-verification-and-logic.qmd">Introduction to Formal Verification and Logic</a></li>
-  <li><a href="03-foundations-cybersecurity-ethics/module-1/notes/02-classical-logics.qmd">Classical Logics: Propositional Logic, QBF, and First-Order Logic</a></li>
-  <li><a href="03-foundations-cybersecurity-ethics/module-1/notes/03-games-in-logic.qmd">Games in Logic and First-Order Definability</a></li>
-  <li><a href="03-foundations-cybersecurity-ethics/module-1/notes/04-learning-automata.qmd">Learning Automata and Sequential Transducers</a></li>
-  <li><a href="03-foundations-cybersecurity-ethics/module-1/notes/05-uppaal.qmd">Modelling and Verification in UPPAAL</a></li>
-  <li><a href="03-foundations-cybersecurity-ethics/module-1/notes/06-symbolic-verification-with-tamarin.qmd">Symbolic Verification of Security Protocols with Tamarin</a></li>
-  <li><a href="03-foundations-cybersecurity-ethics/module-2/notes/01-preliminaries-on-automata-theory.qmd">Preliminaries on Automata Theory: Finite Words and Finite-State Automata</a></li>
-  <li><a href="03-foundations-cybersecurity-ethics/module-2/notes/02-nondeterministic-automata-epsilon-transitions-and-regular-expressions.qmd">Nondeterministic Automata, Epsilon Transitions, and Regular Expressions</a></li>
-  <li><a href="03-foundations-cybersecurity-ethics/module-2/notes/03-regular-languages-automata-and-closure-properties.qmd">Regular Languages, Automata, and Closure Properties</a></li>
+  <li><a href="03-foundations-cybersecurity-ethics/lectures/index.qmd">Browse modules</a></li>
+  <li><a href="03-foundations-cybersecurity-ethics/module-1/index.qmd">Module 1</a></li>
+  <li><a href="03-foundations-cybersecurity-ethics/module-2/index.qmd">Module 2</a></li>
+  <li><a href="03-foundations-cybersecurity-ethics/module-3/index.qmd">Module 3</a></li>
+</ul>
+</details>
+<details class="lecture-list">
+<summary>Exams</summary>
+<ul>
+  <li><a href="03-foundations-cybersecurity-ethics/exams/index.qmd">Exam papers and solutions</a></li>
 </ul>
 </details>
 </section>
@@ -111,14 +85,15 @@ page-layout: full
 <p>Learning paradigms, neural-network representations, training and optimisation, convolutional models, and generalisation.</p>
 </div>
 <details class="lecture-list" open>
-<summary>Available lectures <span aria-hidden="true">(6)</span></summary>
+<summary>Lectures <span aria-hidden="true">(6)</span></summary>
 <ul>
-  <li><a href="04-deep-learning/notes/01-introduction-to-deep-learning.qmd">Introduction to Deep Learning</a></li>
-  <li><a href="04-deep-learning/notes/02-neural-networks-fundamentals.qmd">Neural Network Fundamentals and Function Representation</a></li>
-  <li><a href="04-deep-learning/notes/03-neural-network-training-and-backpropagation.qmd">Training Neural Networks: Losses, Gradients, and Backpropagation</a></li>
-  <li><a href="04-deep-learning/notes/04-neural-network-optimization.qmd">Optimising Neural Networks</a></li>
-  <li><a href="04-deep-learning/notes/05-convolutional-neural-networks.qmd">Convolutional Neural Networks for Visual Recognition</a></li>
-  <li><a href="04-deep-learning/notes/06-improving-neural-networks.qmd">Improving Neural Networks</a></li>
+  <li><a href="04-deep-learning/lectures/index.qmd">Browse lectures</a></li>
+</ul>
+</details>
+<details class="lecture-list">
+<summary>Exams</summary>
+<ul>
+  <li><a href="04-deep-learning/exams/index.qmd">Exam papers and solutions</a></li>
 </ul>
 </details>
 </section>

@@ -25,173 +25,193 @@ website:
         contents:
           - href: 01-complexity-information-theory/index.qmd
             text: "Course overview"
-          - href: 01-complexity-information-theory/notes/01-introduction-to-information-theory.qmd
-            text: "Introduction to Information Theory"
-
-          - href: 01-complexity-information-theory/notes/02-information-probability-and-random-variables.qmd
-            text: "Information, Probability, and Random Variables"
-
-          - href: 01-complexity-information-theory/notes/03-properties-of-entropy-and-conditional-entropy.qmd
-            text: "Properties of Entropy and Conditional Entropy"
-
-          - href: 01-complexity-information-theory/notes/04-mutual-information-relative-entropy-and-source-coding.qmd
-            text: "Mutual Information, Relative Entropy, and Source Coding"
-
-          - href: 01-complexity-information-theory/notes/05-prefix-codes-and-kraft-mcmillan-inequality.qmd
-            text: "Prefix Codes and the Kraft-McMillan Inequality"
-
-          - href: 01-complexity-information-theory/notes/06-shannon-codes-huffman-codes-and-asymptotic-optimality.qmd
-            text: "Shannon Codes, Huffman Codes, and Asymptotic Optimality"
-
-          - href: 01-complexity-information-theory/notes/07-lz77-and-kolmogorov-complexity.qmd
-            text: "LZ77 Compression and Kolmogorov Complexity"
-
-          - href: 01-complexity-information-theory/notes/08-kolmogorov-complexity-and-entropy.qmd
-            text: "Kolmogorov Complexity and Its Relation to Entropy"
-          
-          - href: 01-complexity-information-theory/notes/09-computational-complexity-models-and-cost-criteria.qmd
-            text: "Computational Complexity"
-
-          - href: 01-complexity-information-theory/notes/10-operational-semantics-time-complexity.qmd
-            text: "Operational Semantics and Time Complexity of Turing Machines"
-
-          - href: 01-complexity-information-theory/notes/11-multitape-simulation-time-speedup.qmd
-            text: "Multitape Simulation, Time Complexity, and Linear Speed-Up"
-
-          - href: 01-complexity-information-theory/notes/12-time-and-space-complexity-classes.qmd
-            text: "Time and Space Complexity Classes"
-
-          - href: 01-complexity-information-theory/notes/13-random-access-machines-and-nondeterministic-complexity.qmd
-            text: "Random-Access Machines and Nondeterministic Complexity"
-
-          - href: 01-complexity-information-theory/notes/14-reachability-proper-functions-and-complements.qmd
-            text: "Reachability, Proper Complexity Bounds, and Complements"
-
-          - href: 01-complexity-information-theory/notes/15-deterministic-time-hierarchy.qmd
-            text: "The Deterministic Time Hierarchy Theorem"
-
-          - href: 01-complexity-information-theory/notes/16-gap-theorem-and-time-space-relationships.qmd
-            text: "The Gap Theorem and Relationships Between Time and Space Complexity"
-
-          - href: 01-complexity-information-theory/notes/17-reachability-and-space-complexity.qmd
-            text: "Reachability Methods and Space Complexity"
-
-          - href: 01-complexity-information-theory/notes/18-reductions-and-completeness.qmd
-            text: "Space Complementation, Reductions, and Completeness"
-          - href: 01-complexity-information-theory/notes/19-reachability-2-sat-and-nl-completeness.qmd
-            text: "Reachability, 2-SAT, and NL-Completeness"
-          - href: 01-complexity-information-theory/notes/20-circuit-value-and-cook-theorem.qmd
-            text: "Circuit Value, Computation Tableaux, and Cook's Theorem"
+          - section: "Lectures"
+            contents:
+              - href: 01-complexity-information-theory/lectures/index.qmd
+                text: "Lecture overview"
+              - href: 01-complexity-information-theory/notes/01-introduction-to-information-theory.qmd
+                text: "Introduction to Information Theory"
+              - href: 01-complexity-information-theory/notes/02-information-probability-and-random-variables.qmd
+                text: "Information, Probability, and Random Variables"
+              - href: 01-complexity-information-theory/notes/03-properties-of-entropy-and-conditional-entropy.qmd
+                text: "Properties of Entropy and Conditional Entropy"
+              - href: 01-complexity-information-theory/notes/04-mutual-information-relative-entropy-and-source-coding.qmd
+                text: "Mutual Information, Relative Entropy, and Source Coding"
+              - href: 01-complexity-information-theory/notes/05-prefix-codes-and-kraft-mcmillan-inequality.qmd
+                text: "Prefix Codes and the Kraft-McMillan Inequality"
+              - href: 01-complexity-information-theory/notes/06-shannon-codes-huffman-codes-and-asymptotic-optimality.qmd
+                text: "Shannon Codes, Huffman Codes, and Asymptotic Optimality"
+              - href: 01-complexity-information-theory/notes/07-lz77-and-kolmogorov-complexity.qmd
+                text: "LZ77 Compression and Kolmogorov Complexity"
+              - href: 01-complexity-information-theory/notes/08-kolmogorov-complexity-and-entropy.qmd
+                text: "Kolmogorov Complexity and Its Relation to Entropy"
+              - href: 01-complexity-information-theory/notes/09-computational-complexity-models-and-cost-criteria.qmd
+                text: "Computational Complexity, Machine Models, and Cost Criteria"
+              - href: 01-complexity-information-theory/notes/10-operational-semantics-time-complexity.qmd
+                text: "Operational Semantics and Time Complexity of Turing Machines"
+              - href: 01-complexity-information-theory/notes/11-multitape-simulation-time-speedup.qmd
+                text: "Multitape Simulation, Time Complexity, and Linear Speed-Up"
+              - href: 01-complexity-information-theory/notes/12-time-and-space-complexity-classes.qmd
+                text: "Time and Space Complexity Classes"
+              - href: 01-complexity-information-theory/notes/13-random-access-machines-and-nondeterministic-complexity.qmd
+                text: "Random-Access Machines and Nondeterministic Complexity"
+              - href: 01-complexity-information-theory/notes/14-reachability-proper-functions-and-complements.qmd
+                text: "Reachability, Proper Complexity Bounds, and Complements"
+              - href: 01-complexity-information-theory/notes/15-deterministic-time-hierarchy.qmd
+                text: "The Deterministic Time Hierarchy Theorem"
+              - href: 01-complexity-information-theory/notes/16-gap-theorem-and-time-space-relationships.qmd
+                text: "The Gap Theorem and Relationships Between Time and Space Complexity"
+              - href: 01-complexity-information-theory/notes/17-reachability-and-space-complexity.qmd
+                text: "Reachability Methods and Space Complexity"
+              - href: 01-complexity-information-theory/notes/18-reductions-and-completeness.qmd
+                text: "Space Complementation, Reductions, and Completeness"
+              - href: 01-complexity-information-theory/notes/19-reachability-2-sat-and-nl-completeness.qmd
+                text: "Reachability, 2-SAT, and NL-Completeness"
+              - href: 01-complexity-information-theory/notes/20-circuit-value-and-cook-theorem.qmd
+                text: "Circuit Value, Computation Tableaux, and Cook's Theorem"
+          - section: "Exams"
+            contents:
+              - href: 01-complexity-information-theory/exams/index.qmd
+                text: "Exam overview"
+              - href: 01-complexity-information-theory/exams/papers/index.qmd
+                text: "Exam papers"
+              - href: 01-complexity-information-theory/exams/solutions/index.qmd
+                text: "Solutions"
 
       - section: "Automated Reasoning"
         contents:
           - href: 02-automated-reasoning/index.qmd
             text: "Course overview"
-          - href: 02-automated-reasoning/notes/01-introduction-to-automated-reasoning-and-constraint-programming.qmd
-            text: "Introduction to Automated Reasoning and Constraint Programming"
-
-          - href: 02-automated-reasoning/notes/02-sat-encodings-and-dpll.qmd
-            text: "SAT Encodings and DPLL"
-
-          - href: 02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.qmd
-            text: "Constraint Propagation and Local Consistency"
-
-          - href: 02-automated-reasoning/notes/04-bounds-hyper-arc-and-path-consistency.qmd
-            text: "Bounds, Hyper-Arc, and Path Consistency"
-          
-          - href: 02-automated-reasoning/notes/05-minizinc-search-annotations-and-modeling.qmd
-            text: "MiniZinc Search Annotations and Constraint Modelling"
-
-          - href: 02-automated-reasoning/notes/06-minizinc-modeling-examples-and-exercises.qmd
-            text: "MiniZinc Modelling through Classical Constraint Problems"
-
-          - href: 02-automated-reasoning/notes/07-scheduling-hamming-codes-and-timetabling.qmd
-            text: "Scheduling Models, Hamming Codes, and Timetabling"
-          
-          - href: 02-automated-reasoning/notes/08-constraint-optimization-local-search-and-bioinformatics.qmd
-            text: "Constraint Optimization, Large Neighbourhood Search, and Bioinformatics Models"
-
-          - href: 02-automated-reasoning/notes/09-global-constraints-matching-and-cumulative-scheduling.qmd
-            text: "Global Constraints, Matching-Based Filtering, and Cumulative Scheduling"
-
-          - href: 02-automated-reasoning/notes/10-syntax-and-definite-clause-programs.qmd
-            text: "Syntax of Logic Programming and Definite-Clause Programs"
-
-          - href: 02-automated-reasoning/notes/11-semantics-of-logic-programs.qmd
-            text: "Semantics of Logic Programs"
-
-          - href: 02-automated-reasoning/notes/12-unification-sld-resolution-and-computability.qmd
-            text: "Unification, SLD Resolution, and the Limits of Computation"
-
-          - href: 02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.qmd
-            text: "Bottom-Up Semantics and Fixpoint Computation"
-
-          - href: 02-automated-reasoning/notes/14-negation-program-completion-stable-models.qmd
-            text: "Negation, Program Completion, and Stable Models"
-          
-          - href: 02-automated-reasoning/notes/15-stable-models-and-answer-set-programming.qmd
-            text: "Stable Models and Answer Set Programming"
-
-          - href: 02-automated-reasoning/notes/16-asp-programming.qmd
-            text: "ASP Programming: Syntactic Extensions and Modelling Examples"
-          - href: 02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.qmd
-            text: "ASP Modelling: Combinatorial Problems and Optimization"
-          - href: 02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.qmd
-            text: "Knowledge Representation and Commonsense Reasoning"
-          - href: 02-automated-reasoning/notes/19-asp-planning-and-puzzle-encodings.qmd
-            text: "ASP Planning and Puzzle Encodings"
-          - href: 02-automated-reasoning/notes/20-asp-laboratory-combinatorial-models.qmd
-            text: "ASP Laboratory: Combinatorial Models, Puzzles, and Planning"
-          - href: 02-automated-reasoning/notes/21-knowledge-representation-and-the-complexity-of-logic-programs.qmd
-            text: "Knowledge Representation and the Complexity of Logic Programs"
+          - section: "Lectures"
+            contents:
+              - href: 02-automated-reasoning/lectures/index.qmd
+                text: "Lecture overview"
+              - href: 02-automated-reasoning/notes/01-introduction-to-automated-reasoning-and-constraint-programming.qmd
+                text: "Introduction to Automated Reasoning and Constraint Programming"
+              - href: 02-automated-reasoning/notes/02-sat-encodings-and-dpll.qmd
+                text: "SAT Encodings and DPLL"
+              - href: 02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.qmd
+                text: "Constraint Propagation and Local Consistency"
+              - href: 02-automated-reasoning/notes/04-bounds-hyper-arc-and-path-consistency.qmd
+                text: "Bounds, Hyper-Arc, and Path Consistency"
+              - href: 02-automated-reasoning/notes/05-minizinc-search-annotations-and-modeling.qmd
+                text: "MiniZinc Search Annotations and Constraint Modelling"
+              - href: 02-automated-reasoning/notes/06-minizinc-modeling-examples-and-exercises.qmd
+                text: "MiniZinc Modelling through Classical Constraint Problems"
+              - href: 02-automated-reasoning/notes/07-scheduling-hamming-codes-and-timetabling.qmd
+                text: "Scheduling Models, Hamming Codes, and Timetabling"
+              - href: 02-automated-reasoning/notes/08-constraint-optimization-local-search-and-bioinformatics.qmd
+                text: "Constraint Optimization, Large Neighbourhood Search, and Bioinformatics Models"
+              - href: 02-automated-reasoning/notes/09-global-constraints-matching-and-cumulative-scheduling.qmd
+                text: "Global Constraints, Matching-Based Filtering, and Cumulative Scheduling"
+              - href: 02-automated-reasoning/notes/10-syntax-and-definite-clause-programs.qmd
+                text: "Syntax of Logic Programming and Definite-Clause Programs"
+              - href: 02-automated-reasoning/notes/11-semantics-of-logic-programs.qmd
+                text: "Semantics of Logic Programs"
+              - href: 02-automated-reasoning/notes/12-unification-sld-resolution-and-computability.qmd
+                text: "Unification, SLD Resolution, and the Limits of Computation"
+              - href: 02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.qmd
+                text: "Bottom-Up Semantics and Fixpoint Computation"
+              - href: 02-automated-reasoning/notes/14-negation-program-completion-stable-models.qmd
+                text: "Negation, Program Completion, and Stable Models"
+              - href: 02-automated-reasoning/notes/15-stable-models-and-answer-set-programming.qmd
+                text: "Stable Models and Answer Set Programming"
+              - href: 02-automated-reasoning/notes/16-asp-programming.qmd
+                text: "ASP Programming: Syntactic Extensions and Modelling Examples"
+              - href: 02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.qmd
+                text: "ASP Modelling: Combinatorial Problems and Optimization"
+              - href: 02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.qmd
+                text: "Knowledge Representation and Commonsense Reasoning"
+              - href: 02-automated-reasoning/notes/19-asp-planning-and-puzzle-encodings.qmd
+                text: "ASP Planning and Puzzle Encodings"
+              - href: 02-automated-reasoning/notes/20-asp-laboratory-combinatorial-models.qmd
+                text: "ASP Laboratory: Combinatorial Models, Puzzles, and Planning"
+              - href: 02-automated-reasoning/notes/21-knowledge-representation-and-the-complexity-of-logic-programs.qmd
+                text: "Knowledge Representation and the Complexity of Logic Programs"
+          - section: "Exams"
+            contents:
+              - href: 02-automated-reasoning/exams/index.qmd
+                text: "Exam overview"
+              - href: 02-automated-reasoning/exams/papers/index.qmd
+                text: "Exam papers"
+              - href: 02-automated-reasoning/exams/solutions/index.qmd
+                text: "Solutions"
 
       - section: "Foundations of Cybersecurity and Ethics"
         contents:
           - href: 03-foundations-cybersecurity-ethics/index.qmd
             text: "Course overview"
-          - href: 03-foundations-cybersecurity-ethics/module-1/notes/01-introduction-to-formal-verification-and-logic.qmd
-            text: "Introduction to Formal Verification and Logic"
-
-          - href: 03-foundations-cybersecurity-ethics/module-1/notes/02-classical-logics.qmd
-            text: "Classical Logics: Propositional Logic, QBF, and First-Order Logic"
-
-          - href: 03-foundations-cybersecurity-ethics/module-1/notes/03-games-in-logic.qmd
-            text: "Games in Logic and First-Order Definability"
-
-          - href: 03-foundations-cybersecurity-ethics/module-1/notes/04-learning-automata.qmd
-            text: "Learning Automata and Sequential Transducers"
-
-          - href: 03-foundations-cybersecurity-ethics/module-1/notes/05-uppaal.qmd
-            text: "Modelling and Verification in UPPAAL"
-
-          - href: 03-foundations-cybersecurity-ethics/module-1/notes/06-symbolic-verification-with-tamarin.qmd
-            text: "Symbolic Verification of Security Protocols with Tamarin"
-            
-      - section: "Module 2"
-        contents:
-          - href: 03-foundations-cybersecurity-ethics/module-2/notes/01-preliminaries-on-automata-theory.qmd
-            text: "Preliminaries on Automata Theory: Finite Words and Finite-State Automata"
-          - href: 03-foundations-cybersecurity-ethics/module-2/notes/02-nondeterministic-automata-epsilon-transitions-and-regular-expressions.qmd
-            text: "Nondeterministic Automata, Epsilon Transitions, and Regular Expressions"
-          - href: 03-foundations-cybersecurity-ethics/module-2/notes/03-regular-languages-automata-and-closure-properties.qmd
-            text: "Regular Languages, Automata, and Closure Properties"
+          - section: "Lectures"
+            contents:
+              - href: 03-foundations-cybersecurity-ethics/lectures/index.qmd
+                text: "Lecture overview"
+              - section: "Module 1"
+                contents:
+                  - href: 03-foundations-cybersecurity-ethics/module-1/index.qmd
+                    text: "Module 1 overview"
+                  - href: 03-foundations-cybersecurity-ethics/module-1/notes/01-introduction-to-formal-verification-and-logic.qmd
+                    text: "Introduction to Formal Verification and Logic"
+                  - href: 03-foundations-cybersecurity-ethics/module-1/notes/02-classical-logics.qmd
+                    text: "Classical Logics: Propositional Logic, QBF, and First-Order Logic"
+                  - href: 03-foundations-cybersecurity-ethics/module-1/notes/03-games-in-logic.qmd
+                    text: "Games in Logic and First-Order Definability"
+                  - href: 03-foundations-cybersecurity-ethics/module-1/notes/04-learning-automata.qmd
+                    text: "Learning Automata and Sequential Transducers"
+                  - href: 03-foundations-cybersecurity-ethics/module-1/notes/05-uppaal.qmd
+                    text: "Modelling and Verification in UPPAAL"
+                  - href: 03-foundations-cybersecurity-ethics/module-1/notes/06-symbolic-verification-with-tamarin.qmd
+                    text: "Symbolic Verification of Security Protocols with Tamarin"
+              - section: "Module 2"
+                contents:
+                  - href: 03-foundations-cybersecurity-ethics/module-2/index.qmd
+                    text: "Module 2 overview"
+                  - href: 03-foundations-cybersecurity-ethics/module-2/notes/01-preliminaries-on-automata-theory.qmd
+                    text: "Preliminaries on Automata Theory: Finite Words and Finite-State Automata"
+                  - href: 03-foundations-cybersecurity-ethics/module-2/notes/02-nondeterministic-automata-epsilon-transitions-and-regular-expressions.qmd
+                    text: "Nondeterministic Automata, Epsilon Transitions, and Regular Expressions"
+                  - href: 03-foundations-cybersecurity-ethics/module-2/notes/03-regular-languages-automata-and-closure-properties.qmd
+                    text: "Regular Languages, Automata, and Closure Properties"
+              - section: "Module 3"
+                contents:
+                  - href: 03-foundations-cybersecurity-ethics/module-3/index.qmd
+                    text: "Module 3 overview"
+          - section: "Exams"
+            contents:
+              - href: 03-foundations-cybersecurity-ethics/exams/index.qmd
+                text: "Exam overview"
+              - href: 03-foundations-cybersecurity-ethics/exams/papers/index.qmd
+                text: "Exam papers"
+              - href: 03-foundations-cybersecurity-ethics/exams/solutions/index.qmd
+                text: "Solutions"
 
       - section: "Deep Learning"
         contents:
           - href: 04-deep-learning/index.qmd
             text: "Course overview"
-          - href: 04-deep-learning/notes/01-introduction-to-deep-learning.qmd
-            text: "Introduction to Deep Learning"
-          - href: 04-deep-learning/notes/02-neural-networks-fundamentals.qmd
-            text: "Neural Network Fundamentals and Function Representation"
-          - href: 04-deep-learning/notes/03-neural-network-training-and-backpropagation.qmd
-            text: "Training Neural Networks: Losses, Gradients, and Backpropagation"
-          - href: 04-deep-learning/notes/04-neural-network-optimization.qmd
-            text: "Optimising Neural Networks"
-          - href: 04-deep-learning/notes/05-convolutional-neural-networks.qmd
-            text: "Convolutional Neural Networks for Visual Recognition"
-          - href: 04-deep-learning/notes/06-improving-neural-networks.qmd
-            text: "Improving Neural Networks"
+          - section: "Lectures"
+            contents:
+              - href: 04-deep-learning/lectures/index.qmd
+                text: "Lecture overview"
+              - href: 04-deep-learning/notes/01-introduction-to-deep-learning.qmd
+                text: "Introduction to Deep Learning"
+              - href: 04-deep-learning/notes/02-neural-networks-fundamentals.qmd
+                text: "Neural Network Fundamentals and Function Representation"
+              - href: 04-deep-learning/notes/03-neural-network-training-and-backpropagation.qmd
+                text: "Training Neural Networks: Losses, Gradients, and Backpropagation"
+              - href: 04-deep-learning/notes/04-neural-network-optimization.qmd
+                text: "Optimising Neural Networks"
+              - href: 04-deep-learning/notes/05-convolutional-neural-networks.qmd
+                text: "Convolutional Neural Networks for Visual Recognition"
+              - href: 04-deep-learning/notes/06-improving-neural-networks.qmd
+                text: "Improving Neural Networks"
+          - section: "Exams"
+            contents:
+              - href: 04-deep-learning/exams/index.qmd
+                text: "Exam overview"
+              - href: 04-deep-learning/exams/papers/index.qmd
+                text: "Exam papers"
+              - href: 04-deep-learning/exams/solutions/index.qmd
+                text: "Solutions"
 format:
   html:
     css: styles.css

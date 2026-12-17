@@ -1,6 +1,6 @@
 ---
 title: "Deep Learning"
-subtitle: "Lecture notes"
+subtitle: "Course overview"
 toc: false
 page-layout: full
 ---
@@ -8,19 +8,20 @@ page-layout: full
 <div class="course-landing course-orange">
 <p class="course-kicker">MSc Artificial Intelligence &amp; Cybersecurity</p>
 
-<p>This course folder contains six expanded chapters following the six supplied lecture decks. They cover the introductory learning paradigms, neural-network representations, training and optimisation, convolutional models, and methods for improving generalisation.</p>
+<p>Learning paradigms, neural-network representations, training and optimisation, convolutional models, and generalisation.</p>
 
 <details class="lecture-list" open>
 <summary>Lectures <span aria-hidden="true">(6)</span></summary>
 <ul>
-  <li><a href="notes/01-introduction-to-deep-learning.qmd">Introduction to Deep Learning</a></li>
-  <li><a href="notes/02-neural-networks-fundamentals.qmd">Neural Network Fundamentals and Function Representation</a></li>
-  <li><a href="notes/03-neural-network-training-and-backpropagation.qmd">Training Neural Networks: Losses, Gradients, and Backpropagation</a></li>
-  <li><a href="notes/04-neural-network-optimization.qmd">Optimising Neural Networks</a></li>
-  <li><a href="notes/05-convolutional-neural-networks.qmd">Convolutional Neural Networks for Visual Recognition</a></li>
-  <li><a href="notes/06-improving-neural-networks.qmd">Improving Neural Networks</a></li>
+  <li><a href="lectures/index.qmd">Browse all 6 lectures</a></li>
+  <li><a href="exercises/index.qmd">Neural-network exercises</a></li>
 </ul>
 </details>
 
-<p><a href="exercises/">Neural-network exercises</a></p>
+<details class="lecture-list">
+<summary>Exams</summary>
+<ul>
+  <li><a href="exams/index.qmd">Exam papers and solutions</a></li>
+</ul>
+</details>
 </div>

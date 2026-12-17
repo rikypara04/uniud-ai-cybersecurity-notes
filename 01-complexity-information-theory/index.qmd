@@ -1,6 +1,6 @@
 ---
 title: "Complexity and Information Theory"
-subtitle: "Lecture notes"
+subtitle: "Course overview"
 toc: false
 page-layout: full
 ---
@@ -8,29 +8,19 @@ page-layout: full
 <div class="course-landing course-blue">
 <p class="course-kicker">MSc Artificial Intelligence &amp; Cybersecurity</p>
 
+<p>Information measures, coding, computability, and complexity.</p>
+
 <details class="lecture-list" open>
 <summary>Lectures <span aria-hidden="true">(20)</span></summary>
 <ul>
-  <li><a href="notes/01-introduction-to-information-theory.qmd">Introduction to Information Theory</a></li>
-  <li><a href="notes/02-information-probability-and-random-variables.qmd">Information, Probability, and Random Variables</a></li>
-  <li><a href="notes/03-properties-of-entropy-and-conditional-entropy.qmd">Properties of Entropy and Conditional Entropy</a></li>
-  <li><a href="notes/04-mutual-information-relative-entropy-and-source-coding.qmd">Mutual Information, Relative Entropy, and Source Coding</a></li>
-  <li><a href="notes/05-prefix-codes-and-kraft-mcmillan-inequality.qmd">Prefix Codes and the Kraft-McMillan Inequality</a></li>
-  <li><a href="notes/06-shannon-codes-huffman-codes-and-asymptotic-optimality.qmd">Shannon Codes, Huffman Codes, and Asymptotic Optimality</a></li>
-  <li><a href="notes/07-lz77-and-kolmogorov-complexity.qmd">LZ77 Compression and Kolmogorov Complexity</a></li>
-  <li><a href="notes/08-kolmogorov-complexity-and-entropy.qmd">Kolmogorov Complexity and Its Relation to Entropy</a></li>
-  <li><a href="notes/09-computational-complexity-models-and-cost-criteria.qmd">Computational Complexity, Machine Models, and Cost Criteria</a></li>
-  <li><a href="notes/10-operational-semantics-time-complexity.qmd">Operational Semantics and Time Complexity of Turing Machines</a></li>
-  <li><a href="notes/11-multitape-simulation-time-speedup.qmd">Multitape Simulation, Time Complexity, and Linear Speed-Up</a></li>
-  <li><a href="notes/12-time-and-space-complexity-classes.qmd">Time and Space Complexity Classes</a></li>
-  <li><a href="notes/13-random-access-machines-and-nondeterministic-complexity.qmd">Random-Access Machines and Nondeterministic Complexity</a></li>
-  <li><a href="notes/14-reachability-proper-functions-and-complements.qmd">Reachability, Proper Complexity Bounds, and Complements</a></li>
-  <li><a href="notes/15-deterministic-time-hierarchy.qmd">The Deterministic Time Hierarchy Theorem</a></li>
-  <li><a href="notes/16-gap-theorem-and-time-space-relationships.qmd">The Gap Theorem and Relationships Between Time and Space Complexity</a></li>
-  <li><a href="notes/17-reachability-and-space-complexity.qmd">Reachability Methods and Space Complexity</a></li>
-  <li><a href="notes/18-reductions-and-completeness.qmd">Space Complementation, Reductions, and Completeness</a></li>
-  <li><a href="notes/19-reachability-2-sat-and-nl-completeness.qmd">Reachability, 2-SAT, and NL-Completeness</a></li>
-  <li><a href="notes/20-circuit-value-and-cook-theorem.qmd">Circuit Value, Computation Tableaux, and Cook's Theorem</a></li>
+  <li><a href="lectures/index.qmd">Browse all 20 lectures</a></li>
+</ul>
+</details>
+
+<details class="lecture-list">
+<summary>Exams</summary>
+<ul>
+  <li><a href="exams/index.qmd">Exam papers and solutions</a></li>
 </ul>
 </details>
 </div>

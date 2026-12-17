@@ -1,0 +1,21 @@
+---
+title: "Foundations of Cybersecurity and Ethics: Module 1"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+---
+
+# Module 1
+
+Module 1 contains 6 lecture notes.
+
+<ol>
+  <li><a href="notes/01-introduction-to-formal-verification-and-logic.qmd">Introduction to Formal Verification and Logic</a></li>
+  <li><a href="notes/02-classical-logics.qmd">Classical Logics: Propositional Logic, QBF, and First-Order Logic</a></li>
+  <li><a href="notes/03-games-in-logic.qmd">Games in Logic and First-Order Definability</a></li>
+  <li><a href="notes/04-learning-automata.qmd">Learning Automata and Sequential Transducers</a></li>
+  <li><a href="notes/05-uppaal.qmd">Modelling and Verification in UPPAAL</a></li>
+  <li><a href="notes/06-symbolic-verification-with-tamarin.qmd">Symbolic Verification of Security Protocols with Tamarin</a></li>
+</ol>

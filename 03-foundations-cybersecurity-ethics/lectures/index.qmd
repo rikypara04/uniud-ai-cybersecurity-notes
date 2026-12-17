@@ -1,0 +1,18 @@
+---
+title: "Foundations of Cybersecurity and Ethics: Lectures"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+---
+
+# Lectures
+
+The course lectures are divided into three modules:
+
+<ol>
+  <li><a href="../module-1/index.qmd">Module 1 (6 lectures)</a></li>
+  <li><a href="../module-2/index.qmd">Module 2 (3 lectures)</a></li>
+  <li><a href="../module-3/index.qmd">Module 3 (0 lectures)</a></li>
+</ol>

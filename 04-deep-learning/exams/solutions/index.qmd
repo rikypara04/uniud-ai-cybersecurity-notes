@@ -1,0 +1,12 @@
+---
+title: "Deep Learning: Exam Solutions"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+---
+
+# Solutions
+
+Worked solutions will be organised here alongside the corresponding exam papers.

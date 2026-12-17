@@ -1,0 +1,12 @@
+---
+title: "Foundations of Cybersecurity and Ethics: Module 3"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+---
+
+# Module 3
+
+Lecture materials for this module have not been added yet.

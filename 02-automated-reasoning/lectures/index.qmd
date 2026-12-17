@@ -1,0 +1,34 @@
+---
+title: "Automated Reasoning: Lectures"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+---
+
+# Lectures
+
+<ol>
+  <li><a href="../notes/01-introduction-to-automated-reasoning-and-constraint-programming.qmd">Introduction to Automated Reasoning and Constraint Programming</a></li>
+  <li><a href="../notes/02-sat-encodings-and-dpll.qmd">SAT Encodings and DPLL</a></li>
+  <li><a href="../notes/03-constraint-propagation-and-local-consistency.qmd">Constraint Propagation and Local Consistency</a></li>
+  <li><a href="../notes/04-bounds-hyper-arc-and-path-consistency.qmd">Bounds, Hyper-Arc, and Path Consistency</a></li>
+  <li><a href="../notes/05-minizinc-search-annotations-and-modeling.qmd">MiniZinc Search Annotations and Constraint Modelling</a></li>
+  <li><a href="../notes/06-minizinc-modeling-examples-and-exercises.qmd">MiniZinc Modelling through Classical Constraint Problems</a></li>
+  <li><a href="../notes/07-scheduling-hamming-codes-and-timetabling.qmd">Scheduling Models, Hamming Codes, and Timetabling</a></li>
+  <li><a href="../notes/08-constraint-optimization-local-search-and-bioinformatics.qmd">Constraint Optimization, Large Neighbourhood Search, and Bioinformatics Models</a></li>
+  <li><a href="../notes/09-global-constraints-matching-and-cumulative-scheduling.qmd">Global Constraints, Matching-Based Filtering, and Cumulative Scheduling</a></li>
+  <li><a href="../notes/10-syntax-and-definite-clause-programs.qmd">Syntax of Logic Programming and Definite-Clause Programs</a></li>
+  <li><a href="../notes/11-semantics-of-logic-programs.qmd">Semantics of Logic Programs</a></li>
+  <li><a href="../notes/12-unification-sld-resolution-and-computability.qmd">Unification, SLD Resolution, and the Limits of Computation</a></li>
+  <li><a href="../notes/13-bottom-up-semantics-and-fixpoint-computation.qmd">Bottom-Up Semantics and Fixpoint Computation</a></li>
+  <li><a href="../notes/14-negation-program-completion-stable-models.qmd">Negation, Program Completion, and Stable Models</a></li>
+  <li><a href="../notes/15-stable-models-and-answer-set-programming.qmd">Stable Models and Answer Set Programming</a></li>
+  <li><a href="../notes/16-asp-programming.qmd">ASP Programming: Syntactic Extensions and Modelling Examples</a></li>
+  <li><a href="../notes/17-asp-modelling-combinatorial-problems.qmd">ASP Modelling: Combinatorial Problems and Optimization</a></li>
+  <li><a href="../notes/18-knowledge-representation-and-commonsense-reasoning.qmd">Knowledge Representation and Commonsense Reasoning</a></li>
+  <li><a href="../notes/19-asp-planning-and-puzzle-encodings.qmd">ASP Planning and Puzzle Encodings</a></li>
+  <li><a href="../notes/20-asp-laboratory-combinatorial-models.qmd">ASP Laboratory: Combinatorial Models, Puzzles, and Planning</a></li>
+  <li><a href="../notes/21-knowledge-representation-and-the-complexity-of-logic-programs.qmd">Knowledge Representation and the Complexity of Logic Programs</a></li>
+</ol>
