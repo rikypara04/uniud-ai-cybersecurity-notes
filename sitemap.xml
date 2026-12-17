@@ -1,335 +1,339 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.750Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/exams/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.575Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/exams/papers/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.603Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/lectures/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.603Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/13-random-access-machines-and-nondeterministic-complexity.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/18-reductions-and-completeness.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/06-shannon-codes-huffman-codes-and-asymptotic-optimality.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/07-lz77-and-kolmogorov-complexity.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/02-information-probability-and-random-variables.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/20-circuit-value-and-cook-theorem.html</loc>
-    <lastmod>2026-12-17T10:13:23.606Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/05-prefix-codes-and-kraft-mcmillan-inequality.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/15-deterministic-time-hierarchy.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/16-gap-theorem-and-time-space-relationships.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/11-multitape-simulation-time-speedup.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/exams/solutions/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.629Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.629Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/assets/20-asp-laboratory/results/results.html</loc>
-    <lastmod>2026-12-17T10:13:23.622Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/07-scheduling-hamming-codes-and-timetabling.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/12-unification-sld-resolution-and-computability.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/01-introduction-to-automated-reasoning-and-constraint-programming.html</loc>
-    <lastmod>2026-12-17T10:13:23.629Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/04-bounds-hyper-arc-and-path-consistency.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/15-stable-models-and-answer-set-programming.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/14-negation-program-completion-stable-models.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/05-minizinc-search-annotations-and-modeling.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/20-asp-laboratory-combinatorial-models.html</loc>
-    <lastmod>2026-12-17T10:13:23.632Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/02-sat-encodings-and-dpll.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-3/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.645Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/exams/solutions/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.633Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.633Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-1/notes/03-games-in-logic.html</loc>
-    <lastmod>2026-12-17T10:13:23.644Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-1/notes/01-introduction-to-formal-verification-and-logic.html</loc>
-    <lastmod>2026-12-17T10:13:23.642Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-1/notes/02-classical-logics.html</loc>
-    <lastmod>2026-12-17T10:13:23.644Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/lectures/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.633Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-2/notes/02-nondeterministic-automata-epsilon-transitions-and-regular-expressions.html</loc>
-    <lastmod>2026-12-17T10:13:23.645Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-2/notes/03-regular-languages-automata-and-closure-properties.html</loc>
-    <lastmod>2026-12-17T10:13:23.645Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/exams/solutions/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.748Z</lastmod>
-  </url>
-  <url>
     <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.748Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/lectures/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.748Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/notes/02-neural-networks-fundamentals.html</loc>
-    <lastmod>2026-12-17T10:13:23.750Z</lastmod>
+    <lastmod>2026-12-17T11:04:12.808Z</lastmod>
   </url>
   <url>
     <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/notes/04-neural-network-optimization.html</loc>
-    <lastmod>2026-12-17T10:13:23.750Z</lastmod>
+    <lastmod>2026-12-17T11:04:12.808Z</lastmod>
   </url>
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/notes/01-introduction-to-deep-learning.html</loc>
-    <lastmod>2026-12-17T10:13:23.748Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/notes/05-convolutional-neural-networks.html</loc>
-    <lastmod>2026-12-17T10:13:23.750Z</lastmod>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/notes/02-neural-networks-fundamentals.html</loc>
+    <lastmod>2026-12-17T11:04:12.808Z</lastmod>
   </url>
   <url>
     <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/notes/06-improving-neural-networks.html</loc>
-    <lastmod>2026-12-17T10:13:23.750Z</lastmod>
+    <lastmod>2026-12-17T11:04:12.808Z</lastmod>
   </url>
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/notes/03-neural-network-training-and-backpropagation.html</loc>
-    <lastmod>2026-12-17T10:13:23.750Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/exercises/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.748Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/exams/papers/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.748Z</lastmod>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/lectures/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.808Z</lastmod>
   </url>
   <url>
     <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/exams/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.702Z</lastmod>
+    <lastmod>2026-12-17T11:04:12.778Z</lastmod>
   </url>
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-2/notes/01-preliminaries-on-automata-theory.html</loc>
-    <lastmod>2026-12-17T10:13:23.644Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-2/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.644Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-1/notes/04-learning-automata.html</loc>
-    <lastmod>2026-12-17T10:13:23.644Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-1/notes/06-symbolic-verification-with-tamarin.html</loc>
-    <lastmod>2026-12-17T10:13:23.644Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-1/notes/05-uppaal.html</loc>
-    <lastmod>2026-12-17T10:13:23.644Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-1/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.642Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/exams/papers/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.633Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/exams/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.633Z</lastmod>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.809Z</lastmod>
   </url>
   <url>
     <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/19-asp-planning-and-puzzle-encodings.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
+    <lastmod>2026-12-17T11:04:12.732Z</lastmod>
   </url>
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/16-asp-programming.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/09-global-constraints-matching-and-cumulative-scheduling.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/11-semantics-of-logic-programs.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/02-sat-encodings-and-dpll.html</loc>
+    <lastmod>2026-12-17T11:04:12.731Z</lastmod>
   </url>
   <url>
     <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/13-bottom-up-semantics-and-fixpoint-computation.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
+    <lastmod>2026-12-17T11:04:12.731Z</lastmod>
   </url>
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/08-constraint-optimization-local-search-and-bioinformatics.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/21-knowledge-representation-and-the-complexity-of-logic-programs.html</loc>
-    <lastmod>2026-12-17T10:13:23.632Z</lastmod>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/11-semantics-of-logic-programs.html</loc>
+    <lastmod>2026-12-17T11:04:12.731Z</lastmod>
   </url>
   <url>
     <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/17-asp-modelling-combinatorial-problems.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
+    <lastmod>2026-12-17T11:04:12.732Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/01-introduction-to-automated-reasoning-and-constraint-programming.html</loc>
+    <lastmod>2026-12-17T11:04:12.730Z</lastmod>
   </url>
   <url>
     <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/06-minizinc-modeling-examples-and-exercises.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
+    <lastmod>2026-12-17T11:04:12.731Z</lastmod>
   </url>
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/10-syntax-and-definite-clause-programs.html</loc>
-    <lastmod>2026-12-17T10:13:23.631Z</lastmod>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/16-asp-programming.html</loc>
+    <lastmod>2026-12-17T11:04:12.732Z</lastmod>
   </url>
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/lectures/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.629Z</lastmod>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/20-asp-laboratory-combinatorial-models.html</loc>
+    <lastmod>2026-12-17T11:04:12.732Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/09-global-constraints-matching-and-cumulative-scheduling.html</loc>
+    <lastmod>2026-12-17T11:04:12.731Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/04-bounds-hyper-arc-and-path-consistency.html</loc>
+    <lastmod>2026-12-17T11:04:12.731Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/assets/20-asp-laboratory/results/results.html</loc>
+    <lastmod>2026-12-17T11:04:12.725Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/exams/solutions/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.730Z</lastmod>
   </url>
   <url>
     <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/exams/papers/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.629Z</lastmod>
+    <lastmod>2026-12-17T11:04:12.730Z</lastmod>
   </url>
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/exams/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.622Z</lastmod>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.733Z</lastmod>
   </url>
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/14-reachability-proper-functions-and-complements.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/exams/solutions/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.733Z</lastmod>
   </url>
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/10-operational-semantics-time-complexity.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/exams/papers/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.733Z</lastmod>
   </url>
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/04-mutual-information-relative-entropy-and-source-coding.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-2/notes/01-preliminaries-on-automata-theory.html</loc>
+    <lastmod>2026-12-17T11:04:12.740Z</lastmod>
   </url>
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/17-reachability-and-space-complexity.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-2/notes/02-nondeterministic-automata-epsilon-transitions-and-regular-expressions.html</loc>
+    <lastmod>2026-12-17T11:04:12.740Z</lastmod>
   </url>
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/09-computational-complexity-models-and-cost-criteria.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-1/notes/06-symbolic-verification-with-tamarin.html</loc>
+    <lastmod>2026-12-17T11:04:12.740Z</lastmod>
   </url>
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/19-reachability-2-sat-and-nl-completeness.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-1/notes/04-learning-automata.html</loc>
+    <lastmod>2026-12-17T11:04:12.740Z</lastmod>
   </url>
   <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/01-introduction-to-information-theory.html</loc>
-    <lastmod>2026-12-17T10:13:23.603Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/03-properties-of-entropy-and-conditional-entropy.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/12-time-and-space-complexity-classes.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/08-kolmogorov-complexity-and-entropy.html</loc>
-    <lastmod>2026-12-17T10:13:23.605Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.603Z</lastmod>
-  </url>
-  <url>
-    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/exams/solutions/index.html</loc>
-    <lastmod>2026-12-17T10:13:23.603Z</lastmod>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-1/notes/01-introduction-to-formal-verification-and-logic.html</loc>
+    <lastmod>2026-12-17T11:04:12.739Z</lastmod>
   </url>
   <url>
     <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/references/reading-notes.html</loc>
-    <lastmod>2026-12-17T10:13:23.606Z</lastmod>
+    <lastmod>2026-12-17T11:04:12.715Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/01-introduction-to-information-theory.html</loc>
+    <lastmod>2026-12-17T11:04:12.713Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/05-prefix-codes-and-kraft-mcmillan-inequality.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/15-deterministic-time-hierarchy.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/13-random-access-machines-and-nondeterministic-complexity.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/02-information-probability-and-random-variables.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/07-lz77-and-kolmogorov-complexity.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/08-kolmogorov-complexity-and-entropy.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/04-mutual-information-relative-entropy-and-source-coding.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/16-gap-theorem-and-time-space-relationships.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/14-reachability-proper-functions-and-complements.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/lectures/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.713Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/exams/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.693Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/exams/papers/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.713Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/exams/solutions/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.713Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/18-reductions-and-completeness.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/11-multitape-simulation-time-speedup.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/10-operational-semantics-time-complexity.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/06-shannon-codes-huffman-codes-and-asymptotic-optimality.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/09-computational-complexity-models-and-cost-criteria.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/17-reachability-and-space-complexity.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/12-time-and-space-complexity-classes.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/03-properties-of-entropy-and-conditional-entropy.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/20-circuit-value-and-cook-theorem.html</loc>
+    <lastmod>2026-12-17T11:04:12.715Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/notes/19-reachability-2-sat-and-nl-completeness.html</loc>
+    <lastmod>2026-12-17T11:04:12.714Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/01-complexity-information-theory/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.713Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-1/notes/03-games-in-logic.html</loc>
+    <lastmod>2026-12-17T11:04:12.740Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-1/notes/02-classical-logics.html</loc>
+    <lastmod>2026-12-17T11:04:12.740Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-1/notes/05-uppaal.html</loc>
+    <lastmod>2026-12-17T11:04:12.740Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-1/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.739Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-2/notes/03-regular-languages-automata-and-closure-properties.html</loc>
+    <lastmod>2026-12-17T11:04:12.740Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-2/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.740Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/exams/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.733Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/lectures/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.733Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/03-foundations-cybersecurity-ethics/module-3/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.740Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/exams/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.725Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/lectures/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.730Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/15-stable-models-and-answer-set-programming.html</loc>
+    <lastmod>2026-12-17T11:04:12.732Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/05-minizinc-search-annotations-and-modeling.html</loc>
+    <lastmod>2026-12-17T11:04:12.731Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/22-action-description-languages-and-multiagent-planning.html</loc>
+    <lastmod>2026-12-17T11:04:12.732Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/14-negation-program-completion-stable-models.html</loc>
+    <lastmod>2026-12-17T11:04:12.731Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/10-syntax-and-definite-clause-programs.html</loc>
+    <lastmod>2026-12-17T11:04:12.731Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/07-scheduling-hamming-codes-and-timetabling.html</loc>
+    <lastmod>2026-12-17T11:04:12.731Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/08-constraint-optimization-local-search-and-bioinformatics.html</loc>
+    <lastmod>2026-12-17T11:04:12.731Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/21-knowledge-representation-and-the-complexity-of-logic-programs.html</loc>
+    <lastmod>2026-12-17T11:04:12.732Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/03-constraint-propagation-and-local-consistency.html</loc>
+    <lastmod>2026-12-17T11:04:12.731Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/18-knowledge-representation-and-commonsense-reasoning.html</loc>
+    <lastmod>2026-12-17T11:04:12.732Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/notes/12-unification-sld-resolution-and-computability.html</loc>
+    <lastmod>2026-12-17T11:04:12.731Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/02-automated-reasoning/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.730Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/exams/papers/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.808Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/exams/solutions/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.808Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/notes/03-neural-network-training-and-backpropagation.html</loc>
+    <lastmod>2026-12-17T11:04:12.808Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/notes/01-introduction-to-deep-learning.html</loc>
+    <lastmod>2026-12-17T11:04:12.808Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/notes/05-convolutional-neural-networks.html</loc>
+    <lastmod>2026-12-17T11:04:12.808Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rikypara04.github.io/uniud-ai-cybersecurity-notes/04-deep-learning/exercises/index.html</loc>
+    <lastmod>2026-12-17T11:04:12.808Z</lastmod>
   </url>
 </urlset>
