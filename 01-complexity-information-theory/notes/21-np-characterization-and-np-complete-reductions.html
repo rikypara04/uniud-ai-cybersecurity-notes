@@ -48,9 +48,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-3b4352a697faa341faf97c70b4a6e9f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-e41831bf407663efd095945afc705147.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-3b4352a697faa341faf97c70b4a6e9f6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-8b65b85e975d7f3f1568c6942320d45d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-fde9458ef0b1e16825af5fd4e348d8e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-8b65b85e975d7f3f1568c6942320d45d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1340,7 +1340,7 @@ x+\bar{x}=1,
 <p>The inequality requires at least one of the three literal values to be <span class="math inline">\(1\)</span>. Add one such inequality for every 3-SAT clause, together with the variable bounds and complement equalities. The resulting integer system is feasible exactly when the original formula is satisfiable. The transformation has polynomial size, so 3-SAT reduces to Integer Programming.</p>
 <p>The certificate viewpoint also explains membership in NP: a feasible integer assignment is a witness, and the inequalities can be checked deterministically. With the standard binary encoding of coefficients, feasible systems have witnesses of polynomial bit length.</p>
 <p>The lecturer distinguishes the complexity result for Linear Programming from the simplex method often seen in operations research. Linear Programming is in P because a polynomial-time algorithm exists; simplex is commonly effective in practice, but the theoretical polynomial-time result does not rely on simplex.</p>
-<p>As a brief closing aside, explicitly marked as outside the course programme, the lecturer contrasts polynomial constraints over the reals with polynomial equations over the integers. Real algebraic feasibility is decidable (the lecture mentions cylindrical algebraic decomposition, with high complexity), while arbitrary Diophantine equations over the integers lead to undecidability. The point of the aside is that an infinite or continuous domain does not by itself imply undecidability.</p>
+<p>As a brief closing aside, explicitly marked as outside the course programme, the lecturer contrasts polynomial constraints over the reals with polynomial equations over the integers. First-order formulas over the reals with polynomial constraints are decidable; the lecturer mentions cylindrical algebraic decomposition and a double-exponential-time bound. By contrast, arbitrary Diophantine equations over the integers lead to undecidability. The point of the aside is that an infinite or continuous domain does not by itself imply undecidability.</p>
 
 
 </section>
