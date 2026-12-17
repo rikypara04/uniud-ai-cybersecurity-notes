@@ -106,7 +106,7 @@ flowchart LR
   a1 --> s1["New contents: (5, 7, 0)"]
 ```
 
-The example is useful because it separates the **state description** from the **action description**. A state says how much port each barrel currently contains. The action says which two barrels are involved, while its preconditions and effects determine whether the pour is possible and what the next contents are.
+The example is useful because it separates the **state description** from the **action description**. A state records how much liquid each barrel currently contains. The action says which two barrels are involved, while its preconditions and effects determine whether the pour is possible and what the next contents are.
 
 ## The action language $\mathcal{B}$
 
@@ -442,7 +442,7 @@ The planning fluents encode a machine configuration:
 
 - $H_i$ is true exactly when the head is at cell $i$, for $0\leq i\leq P$.
 - $S_q$ is true exactly when the finite control is in state $q\in Q$.
-- $C_{i,a}$ is true exactly when cell $i$ contains symbol $a\in\Sigma$. The blank symbol is written `$`; the left-end marker is $\triangleright$.
+- $C_{i,a}$ is true exactly when cell $i$ contains symbol $a\in\Sigma$. The blank symbol is written $\$$; the left-end marker is $\triangleright$.
 
 The following layout reproduces the lecture's local configuration: the machine is in state $q_3$, the head scans symbol $a$ at cell $i$, and the other head and state indicators are false.
 
@@ -454,16 +454,16 @@ The following layout reproduces the lecture's local configuration: the machine i
 <tr>
   <th scope="col">Position</th>
   <th scope="col">0</th><th scope="col">1</th><th scope="col">2</th>
-  <th scope="col">…</th><th scope="col">$i-1$</th>
-  <th scope="col">$i$</th><th scope="col">$i+1$</th>
-  <th scope="col">…</th><th scope="col">$P$</th>
+  <th scope="col">…</th><th scope="col">i − 1</th>
+  <th scope="col">i</th><th scope="col">i + 1</th>
+  <th scope="col">…</th><th scope="col">P</th>
 </tr>
 </thead>
 <tbody>
 <tr>
   <th scope="row">Tape symbol</th>
-  <td>$\triangleright$</td><td>0</td><td>0</td><td>…</td>
-  <td>1</td><td class="head-cell">$a$</td><td>0</td><td>…</td><td>$</td>
+  <td>▷</td><td>0</td><td>0</td><td>…</td>
+  <td>1</td><td class="head-cell">a</td><td>0</td><td>…</td><td><code>$</code></td>
 </tr>
 <tr>
   <th scope="row">Head indicator</th>
@@ -472,15 +472,15 @@ The following layout reproduces the lecture's local configuration: the machine i
 </tr>
 <tr>
   <th scope="row">State indicator</th>
-  <td colspan="9">$S_{q_3}=\mathrm{true}$; all other $S_q=\mathrm{false}$</td>
+  <td colspan="9">S<sub>q₃</sub> = true; all other state indicators are false</td>
 </tr>
 <tr>
   <th scope="row">Symbol indicators</th>
-  <td colspan="9">At each cell, exactly the indicator for its displayed symbol is true; all other $C_{i,a}$ values are false.</td>
+  <td colspan="9">At each cell, exactly the indicator for its displayed symbol is true; all other C<sub>i,a</sub> values are false.</td>
 </tr>
 </tbody>
 </table>
-<div class="machine-state">The head at $i$ reads $a$ while the machine is in state $q_3$.</div>
+<div class="machine-state">The head at i reads a while the machine is in state q₃.</div>
 </div>
 ```
 

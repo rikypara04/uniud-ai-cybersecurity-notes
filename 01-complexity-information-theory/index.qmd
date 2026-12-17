@@ -11,9 +11,9 @@ page-layout: full
 <p>Information measures, coding, computability, and complexity.</p>
 
 <details class="lecture-list" open>
-<summary>Lectures <span aria-hidden="true">(20)</span></summary>
+<summary>Lectures <span aria-hidden="true">(21)</span></summary>
 <ul>
-  <li><a href="lectures/index.qmd">Browse all 20 lectures</a></li>
+  <li><a href="lectures/index.qmd">Browse all 21 lectures</a></li>
 </ul>
 </details>
 

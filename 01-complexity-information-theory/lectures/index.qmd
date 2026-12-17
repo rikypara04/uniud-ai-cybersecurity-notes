@@ -30,4 +30,5 @@ format:
   <li><a href="../notes/18-reductions-and-completeness.qmd">Space Complementation, Reductions, and Completeness</a></li>
   <li><a href="../notes/19-reachability-2-sat-and-nl-completeness.qmd">Reachability, 2-SAT, and NL-Completeness</a></li>
   <li><a href="../notes/20-circuit-value-and-cook-theorem.qmd">Circuit Value, Computation Tableaux, and Cook's Theorem</a></li>
+  <li><a href="../notes/21-np-characterization-and-np-complete-reductions.qmd">NP Characterization and NP-Complete Reductions</a></li>
 </ol>

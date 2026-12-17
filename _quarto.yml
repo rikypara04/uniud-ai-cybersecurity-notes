@@ -69,6 +69,8 @@ website:
                 text: "Reachability, 2-SAT, and NL-Completeness"
               - href: 01-complexity-information-theory/notes/20-circuit-value-and-cook-theorem.qmd
                 text: "Circuit Value, Computation Tableaux, and Cook's Theorem"
+              - href: 01-complexity-information-theory/notes/21-np-characterization-and-np-complete-reductions.qmd
+                text: "NP Characterization and NP-Complete Reductions"
           - section: "Exams"
             contents:
               - href: 01-complexity-information-theory/exams/index.qmd
