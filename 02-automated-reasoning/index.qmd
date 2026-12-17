@@ -18,7 +18,7 @@ page-layout: full
 </details>
 
 <details class="lecture-list">
-<summary>Exams</summary>
+<summary>Exams <span aria-hidden="true">(10 papers)</span></summary>
 <ul>
   <li><a href="exams/index.qmd">Exam papers and solutions</a></li>
 </ul>

@@ -35,6 +35,9 @@ Thumbs.db
 
 # PDF documents
 *.pdf
+# Published past exam papers
+!**/exams/papers/*.pdf
+!**/exams/papers/**/*.pdf
 # Private authoring material: never publish
 **/*reusable*prompt*.qmd
 **/*lecture*prompt*.qmd

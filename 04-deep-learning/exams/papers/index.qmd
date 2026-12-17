@@ -9,4 +9,49 @@ format:
 
 # Exam papers
 
-Past exam papers will be added here when they are available.
+The exam-instructions document and past exam papers are listed below.
+
+## Exam instructions
+
+<ul>
+<li><a href="Exam_Instructions_V1.pdf">Exam instructions (Version 1)</a></li>
+</ul>
+
+## 2021
+
+<ul>
+<li><a href="01%20-%20Exam%2020_01_2021.pdf">20 January 2021</a></li>
+<li><a href="02%20-%20Exam_09_02_2021.pdf">9 February 2021</a></li>
+<li><a href="03%20-%20Exam%2024_06_2021.pdf">24 June 2021</a></li>
+<li><a href="04%20-%20Exam%2008_07_2021.pdf">8 July 2021</a></li>
+<li><a href="05%20-%20Exam%2002_09_2021.pdf">2 September 2021</a></li>
+</ul>
+
+## 2022
+
+<ul>
+<li><a href="06%20-%20Exam%2017_01_2022.pdf">17 January 2022</a></li>
+<li><a href="07%20-%20Exam%2009_02_2022.pdf">9 February 2022</a></li>
+<li><a href="08%20-%20Exam%2014_06_2022.pdf">14 June 2022</a></li>
+<li><a href="09%20-%20Exam%2005_07_2022.pdf">5 July 2022</a></li>
+<li><a href="10%20-%20Exam%2001_09_2022.pdf">1 September 2022</a></li>
+</ul>
+
+## 2023
+
+<ul>
+<li><a href="11%20-%20Exam%2020_01_2023.pdf">20 January 2023</a></li>
+<li><a href="12%20-%20Exam%2008_02_2023.pdf">8 February 2023</a></li>
+<li><a href="13%20-%20Exam%2013_06_2023.pdf">13 June 2023</a></li>
+<li><a href="14%20-%20Exam%2011_07_2023.pdf">11 July 2023</a></li>
+<li><a href="15%20-%20Exam%2006_09_2023.pdf">6 September 2023</a></li>
+</ul>
+
+## 2024
+
+<ul>
+<li><a href="16%20-%20Exam_24_01_2024.pdf">24 January 2024</a></li>
+<li><a href="17%20-%20Exam_08_02_2024.pdf">8 February 2024</a></li>
+<li><a href="18%20-%20Exam_24_06_2024.pdf">24 June 2024</a></li>
+<li><a href="19%20-%20Exam_09_07_2024.pdf">9 July 2024</a></li>
+</ul>

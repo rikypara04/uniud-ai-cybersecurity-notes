@@ -31,7 +31,7 @@ page-layout: full
 </ul>
 </details>
 <details class="lecture-list">
-<summary>Exams</summary>
+<summary>Exams <span aria-hidden="true">(13 papers)</span></summary>
 <ul>
   <li><a href="01-complexity-information-theory/exams/index.qmd">Exam papers and solutions</a></li>
 </ul>
@@ -50,7 +50,7 @@ page-layout: full
 </ul>
 </details>
 <details class="lecture-list">
-<summary>Exams</summary>
+<summary>Exams <span aria-hidden="true">(10 papers)</span></summary>
 <ul>
   <li><a href="02-automated-reasoning/exams/index.qmd">Exam papers and solutions</a></li>
 </ul>
@@ -91,7 +91,7 @@ page-layout: full
 </ul>
 </details>
 <details class="lecture-list">
-<summary>Exams</summary>
+<summary>Exams <span aria-hidden="true">(19 papers)</span></summary>
 <ul>
   <li><a href="04-deep-learning/exams/index.qmd">Exam papers and solutions</a></li>
 </ul>

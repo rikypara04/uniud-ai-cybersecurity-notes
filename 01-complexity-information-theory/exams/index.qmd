@@ -9,7 +9,7 @@ format:
 
 # Exams
 
-Past exam papers and their worked solutions are organised in separate sections:
+13 past exam papers are available.
 
 - [Exam papers](papers/index.qmd)
 - [Solutions](solutions/index.qmd)

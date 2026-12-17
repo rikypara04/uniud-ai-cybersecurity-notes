@@ -9,7 +9,7 @@ format:
 
 # Exams
 
-Past exam papers and their worked solutions are organised in separate sections:
+No exam papers or solutions have been provided for this course yet. The sections are ready for future materials:
 
 - [Exam papers](papers/index.qmd)
 - [Solutions](solutions/index.qmd)
