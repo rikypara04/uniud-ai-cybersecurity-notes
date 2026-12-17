@@ -13,7 +13,7 @@ page-layout: full
 </div>
 <div class="home-hero__stats" aria-label="Site overview">
 <div><strong>4</strong><span>courses</span></div>
-<div><strong>56</strong><span>lectures</span></div>
+<div><strong>57</strong><span>lectures</span></div>
 </div>
 </div>
 
@@ -44,7 +44,7 @@ page-layout: full
 <p>Constraint solving, logic programming, semantics, and reasoning methods.</p>
 </div>
 <details class="lecture-list" open>
-<summary>Lectures <span aria-hidden="true">(21)</span></summary>
+<summary>Lectures <span aria-hidden="true">(22)</span></summary>
 <ul>
   <li><a href="02-automated-reasoning/lectures/index.qmd">Browse lectures</a></li>
 </ul>

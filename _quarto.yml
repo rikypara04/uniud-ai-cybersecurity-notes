@@ -128,6 +128,8 @@ website:
                 text: "ASP Laboratory: Combinatorial Models, Puzzles, and Planning"
               - href: 02-automated-reasoning/notes/21-knowledge-representation-and-the-complexity-of-logic-programs.qmd
                 text: "Knowledge Representation and the Complexity of Logic Programs"
+              - href: 02-automated-reasoning/notes/22-action-description-languages-and-multiagent-planning.qmd
+                text: "Action Description Languages, Planning, and Multi-Agent Reasoning"
           - section: "Exams"
             contents:
               - href: 02-automated-reasoning/exams/index.qmd

@@ -11,9 +11,9 @@ page-layout: full
 <p>Constraint solving, logic programming, semantics, and reasoning methods.</p>
 
 <details class="lecture-list" open>
-<summary>Lectures <span aria-hidden="true">(21)</span></summary>
+<summary>Lectures <span aria-hidden="true">(22)</span></summary>
 <ul>
-  <li><a href="lectures/index.qmd">Browse all 21 lectures</a></li>
+  <li><a href="lectures/index.qmd">Browse all 22 lectures</a></li>
 </ul>
 </details>
 

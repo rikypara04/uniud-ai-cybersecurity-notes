@@ -1,0 +1,1625 @@
+                      0
+
+
+
+
+                    AUTOMATED REASONING
+
+                            Agostino Dovier
+
+                             Università di Udine
+                                 CLPLAB
+
+
+                              Udine, 2026
+
+
+
+
+AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING     U DINE , 2026   1 / 77
+Action Description Languages
+
+
+
+
+AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   2 / 77
+ACTION DESCRIPTION LANGUAGES
+BASICS
+
+
+
+
+Formal models to represent knowledge on actions and change.
+     STRIPS (STanford Research Institute Problem Solver)
+     1971–Richard Fikes and Nils Nilsson
+     (successor of the PLANNER systems — see introductory lessons)
+     A classification by Gelfond and Lifschitz, 1998 (e.g., A and B)
+     The standard de facto: PDDL
+Specifications are given through declarative assertions that permit
+     to describe actions and their effects on states
+     to express queries on the underlying transition system
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING       U DINE , 2026   3 / 77
+ACTION DESCRIPTION LANGUAGES
+P LANNING
+
+A planning problem can be described through an action description,
+which defines the notions of
+   F LUENTS i.e., variables describing the state of the world, and whose
+            value can change
+      S TATES i.e., possible configurations of the domain of interest: an
+              assignment of values to the fluents
+   ACTIONS that affect the state of the world, and thus cause the
+           transition from a state to another (all languages allow to
+           write action preconditions and action effects as Boolean
+           formulas)
+A complete (or partial) description of the initial and final states is given
+in input as a query.
+We need to find a plan namely a sequence of actions that, starting
+from the initial state, lead to the final state (a.k.a., goal)
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING          U DINE , 2026    4 / 77
+E XAMPLE : THE T HREE - BARRELS PROBLEM
+S TATEMENT
+
+“There are three barrels of capacity N (even number), N/2 + 1, and N/2 → 1,
+resp. At the beginning the largest barrel is full of Taylor’s Porto, the other two
+are empty. We wish to reach a state in which the two largest barrels contain
+the same amount of porto. The only permissible action is to pour porto from
+one barrel to another, until the latter is full or the former is empty.”
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)    AUTOMATED REASONING              U DINE , 2026   5 / 77
+E XAMPLE : THE T HREE - BARRELS PROBLEM
+FLUENTS , STATES , AND ACTION
+
+
+
+
+  contains(12,12)               pour(12,7)             contains(12,5)
+   contains(7,0)                                        contains(7,7)
+   contains(5,0)                                        contains(5,0)
+  ¬ contains(12,0)                                    ¬ contains(12,0)
+        ...                                                  ...
+
+
+
+  AGOSTINO D OVIER (CLPLAB)     AUTOMATED REASONING         U DINE , 2026   6 / 77
+E XAMPLE : THE T HREE - BARRELS PROBLEM
+FLUENTS , STATES , AND ACTION
+
+
+
+
+  contains(12,12)               pour(12,7)             contains(12,5)
+   contains(7,0)                                        contains(7,7)
+   contains(5,0)                                        contains(5,0)
+  ¬ contains(12,0)                                    ¬ contains(12,0)
+        ...                                                  ...
+
+
+
+  AGOSTINO D OVIER (CLPLAB)     AUTOMATED REASONING         U DINE , 2026   6 / 77
+T HE LANGUAGE B
+ACTION D ESCRIPTION
+
+
+
+
+     An action signature consists of:
+            a set A of actions,
+            a set F of fluent names,
+            and a set V of values for fluents in F
+            (in B, we consider V = {0, 1})
+     An action description on an action signature is a set of
+     executability conditions, static, and dynamic laws.
+     A specific planning problem is an action description D along with a
+     description of the initial and the final state.
+B has a logic-based syntax. It is however equivalent to one of the
+various variants of PDDL (that has a functional syntax)
+
+
+
+  AGOSTINO D OVIER (CLPLAB)     AUTOMATED REASONING      U DINE , 2026   7 / 77
+T HE LANGUAGE B
+ACTION D ESCRIPTION )
+
+
+Let a be an action and f be a Boolean fluent. We have:
+     Executability conditions:
+     executable a if !
+     asserting that the given preconditions ! have to be satisfied in the
+     current state for the action a to be executable
+     Dynamic causal laws:
+     a causes f if ”
+     describes the effect (the fluent literal f) of the execution of action
+     a in a state satisfying the formula ”
+     Static causal laws:
+     ! caused f
+     describes the fact that the fluent literal f MUST be true in a state
+     satisfying the formula !
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING          U DINE , 2026   8 / 77
+T HE LANGUAGE B
+ACTION D ESCRIPTION ( LOW LEVEL SYNTAX )
+
+
+
+     Executability conditions:
+     executable(a, [list-of-preconditions])
+     executable a if !
+     Dynamic causal laws:
+     causes(a, f, [list-of-preconditions])
+     a causes f if !
+     Static causal laws:
+     caused([list-of-preconditions], f)
+     ! caused f
+With this syntax you can play with the language using the compiler in
+ASP that you can find here http://users.dimi.uniud.it/
+˜agostino.dovier/CLPASP/BBMVLAST/
+
+
+  AGOSTINO D OVIER (CLPLAB)    AUTOMATED REASONING     U DINE , 2026    9 / 77
+T HE LANGUAGE B
+ACTION D ESCRIPTION ( LOW LEVEL SYNTAX )
+
+
+
+     Executability conditions:
+     executable(a, [list-of-preconditions])
+     executable a if !
+     Dynamic causal laws:
+     causes(a, f, [list-of-preconditions])
+     a causes f if !
+     Static causal laws:
+     caused([list-of-preconditions], f)
+     ! caused f
+With this syntax you can play with the language using the compiler in
+ASP that you can find here http://users.dimi.uniud.it/
+˜agostino.dovier/CLPASP/BBMVLAST/
+
+
+  AGOSTINO D OVIER (CLPLAB)    AUTOMATED REASONING     U DINE , 2026    9 / 77
+T HE LANGUAGE B
+BARRELS AND P ORTO
+
+
+
+
+ executable(pour(X,Y),
+       [contains(X,LX),contains(Y,LY)]) :-
+    action(pour(X,Y)),
+    fluent(contains(X,LX)),
+    fluent(contains(Y,LY)),
+    LX > 0, LY < Y.
+ caused([contains(X,LX) ],neg(contains(X,LY))):-
+    fluent(contains(X,LX)),
+    fluent(contains(X,LY)),
+    barrel(X),liters(LX),liters(LY),
+    neq(LX,LY).
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   10 / 77
+T HE LANGUAGE B
+BARRELS AND P ORTO
+
+
+
+
+ executable(pour(X,Y),
+       [contains(X,LX),contains(Y,LY)]) :-
+    action(pour(X,Y)),
+    fluent(contains(X,LX)),
+    fluent(contains(Y,LY)),
+    LX > 0, LY < Y.
+ caused([contains(X,LX) ],neg(contains(X,LY))):-
+    fluent(contains(X,LX)),
+    fluent(contains(X,LY)),
+    barrel(X),liters(LX),liters(LY),
+    neq(LX,LY).
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   10 / 77
+T HE LANGUAGE B
+BARRELS AND P ORTO
+
+
+
+
+causes(pour(X,Y), contains(X,0),
+    [contains(X,LX),contains(Y,LY)]):-
+        action(pour(X,Y)),
+        fluent(contains(X,LX)),
+        fluent(contains(Y,LY)),
+        Y-LY >= LX.
+causes(pour(X,Y), contains(Y,LYnew),
+    [contains(X,LX),contains(Y,LY)]):-
+        action(pour(X,Y)),
+        fluent(contains(X,LX)),
+        fluent(contains(Y,LY)),
+        Y-LY >= LX,
+        LYnew is LX + LY.
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   11 / 77
+T HE LANGUAGE B
+BARRELS AND P ORTO
+
+
+
+
+causes(pour(X,Y), contains(X,LXnew),
+    [contains(X,LX),contains(Y,LY)]):-
+        action(pour(X,Y)),
+        fluent(contains(X,LX)),
+        fluent(contains(Y,LY)),
+        LX >= Y-LY,
+        LXnew is LX-Y+LY.
+causes(pour(X,Y), contains(Y,Y),
+    [contains(X,LX),contains(Y,LY)]):-
+        action(pour(X,Y)),
+        fluent(contains(X,LX)),
+        fluent(contains(Y,LY)),
+        LX >= Y-LY.
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   12 / 77
+T HE LANGUAGE B
+G OAL
+
+
+        Initial state
+                                   initially(f)
+        asserts that f holds in the initial state.
+        Goal
+                                       goal(f)
+        asserts that f is required to hold in the final state.
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)      AUTOMATED REASONING             U DINE , 2026   13 / 77
+Semantics
+
+
+
+
+AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   14 / 77
+T HE LANGUAGE B
+S EMANTICS
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   15 / 77
+T HE LANGUAGE B
+S EMANTICS
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   15 / 77
+T HE LANGUAGE B
+S EMANTICS
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   15 / 77
+T HE LANGUAGE B
+S EMANTICS
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   15 / 77
+T HE LANGUAGE B
+S EMANTICS
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   15 / 77
+T HE LANGUAGE B
+S EMANTICS
+
+
+
+
+     If f ↑ F is a fluent, and S is a set of fluent literals, we say that
+     S |= f iff f ↑ S and S |= neg(f ) iff neg(f ) ↑ S.
+     Lists of literals L = [ω1 , . . . , ωm ] denote conjunctions of literals,
+     hence S |= L iff S |= ωi for all i ↑ {1, . . . , m}.
+     We denote with ¬S the set
+
+                     {f ↑ F : neg(f ) ↑ S} ↓ {neg(f ) : f ↑ S ↔ F}.
+
+     A set of fluent literals is consistent if there are no fluents f s.t.
+     S |= f and S |= neg(f ).
+     If S ↓ ¬S ↗ F then S is complete.
+
+
+
+  AGOSTINO D OVIER (CLPLAB)      AUTOMATED REASONING             U DINE , 2026   16 / 77
+T HE LANGUAGE B
+S EMANTICS
+
+
+
+
+     A set S of literals is closed under a set of static laws
+     SL = {caused(C1 , ω1 ), . . . , caused(Cm , ωm )}, if for all
+     i ↑ {1, . . . , m} it holds that S |= Ci ↘ S |= ωi .
+     The set CloSL (S) is defined as the smallest set of literals
+     containing S and closed under SL.
+     It can be obtained by repeatedly applying the static laws until a
+     fixpoint is reached
+     CloSL (S) is uniquely determined and not necessarily consistent.
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING             U DINE , 2026   17 / 77
+T HE LANGUAGE B
+S EMANTICS
+
+     The semantics of an action language on the action signature
+     ≃V, F, A⇐ is given in terms of a transition system ≃S, v , R⇐
+     ≃S, v , R⇐ consists of
+             a set S of states,
+             a total interpretation function v : F ⇒ S ⇑ V, and
+             a transition relation R ⇓ S ⇒ A ⇒ S. Given a transition system
+             ≃S, v , R⇐ and a state s ↑ S,
+     Let (it is consistent and complete):
+
+       Lit(s) = {f ↑ F : v (f , s) = 1} ↓ {neg(f ) : f ↑ F, v (f , s) = 0}.
+
+     Given a set of dynamic laws
+     DL = {causes(a, ω1 , C1 ), . . . , causes(a, ωm , Cm )} for the action
+     a ↑ A and a state s ↑ S, we define the effect of a in s as follows:
+
+                          E(a, s) = {ωi : 1 ↭ i ↭ m, Lit(s) |= Ci }.
+
+  AGOSTINO D OVIER (CLPLAB)        AUTOMATED REASONING            U DINE , 2026   18 / 77
+S EMANTICS OF B
+
+Let D be an action description defined on the action signature
+≃V, F, A⇐, composed of dynamic laws DL, executability conditions EL,
+and static causal laws SL. The transition system ≃S, v , R⇐ described
+by D is a transition system such that:
+  • If s ↑ S, then Lit(s) is closed under SL;
+  • R is the set of all triples ≃s, a, s→ ⇐ such that
+
+                    Lit(s→ ) = CloSL (E(a, s) ↓ (Lit(s) ↔ Lit(s→ )))
+
+      and Lit(s) |= C for at least one condition executable(a, C)
+      in EL.
+Let ≃D, O⇐ be a planning problem instance, where
+{ω | initially(ω) ↑ O} is a consistent and complete set of fluent
+literals.
+
+
+ AGOSTINO D OVIER (CLPLAB)       AUTOMATED REASONING          U DINE , 2026   19 / 77
+T HE LANGUAGE B
+S EMANTICS
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   20 / 77
+T HE LANGUAGE B
+S EMANTICS
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   20 / 77
+T HE LANGUAGE B
+S EMANTICS
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   20 / 77
+T HE LANGUAGE B
+S EMANTICS
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   20 / 77
+S EMANTICS OF B
+
+
+
+A trajectory is a sequence s0 a1 s1 a2 . . . an sn such that ≃si↑1 , ai , si ⇐ ↑ R
+for all i ↑ {1, . . . , n}. A sequence of actions a1 , . . . , an is a solution (a
+plan) to the planning problem ≃D, O⇐ if there is a trajectory
+s0 a1 s1 . . . an sn in ≃S, v , R⇐ such that:
+   • Lit(s0 ) |= r for each initially(r ) ↑ O, and
+   • Lit(sn ) |= ω for each goal(ω) ↑ O.
+The plans characterized in this definition are sequential—i.e., we
+disallow concurrent actions; observe also that the desired plan length
+n is assumed to be given.
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)     AUTOMATED REASONING             U DINE , 2026   21 / 77
+S EMANTICS OF B
+
+
+    Without static causal laws, the semantics is deterministic. Given S
+    and a, compute E(a, S). E(a, S) must be consistent for the action
+    can be applied. Then S → = E(a, S) ↓ S \ (E(a, S) ↓ ¬E(a, S)).
+    With static causal laws the semantics can be non-deterministic.
+    Consider, for instance: S = {a, b, c}, the action x that has neg(a)
+    as its effect.
+    Assume there are the static laws
+    caused([neg(a),b],neg(c)) and
+    caused([neg(a),c],neg(b)).
+    Then S → = {neg(a), b, neg(c)} and S →→ = {neg(a), c, neg(b)} are
+    such that ≃S, x, S → ⇐ and ≃S, x, S →→ ⇐ are in the transition system
+    The programmer should take care of these cases.
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING         U DINE , 2026   22 / 77
+S EMANTICS OF B
+
+
+    Without static causal laws, the semantics is deterministic. Given S
+    and a, compute E(a, S). E(a, S) must be consistent for the action
+    can be applied. Then S → = E(a, S) ↓ S \ (E(a, S) ↓ ¬E(a, S)).
+    With static causal laws the semantics can be non-deterministic.
+    Consider, for instance: S = {a, b, c}, the action x that has neg(a)
+    as its effect.
+    Assume there are the static laws
+    caused([neg(a),b],neg(c)) and
+    caused([neg(a),c],neg(b)).
+    Then S → = {neg(a), b, neg(c)} and S →→ = {neg(a), c, neg(b)} are
+    such that ≃S, x, S → ⇐ and ≃S, x, S →→ ⇐ are in the transition system
+    The programmer should take care of these cases.
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING         U DINE , 2026   22 / 77
+S EMANTICS OF B
+
+
+    Without static causal laws, the semantics is deterministic. Given S
+    and a, compute E(a, S). E(a, S) must be consistent for the action
+    can be applied. Then S → = E(a, S) ↓ S \ (E(a, S) ↓ ¬E(a, S)).
+    With static causal laws the semantics can be non-deterministic.
+    Consider, for instance: S = {a, b, c}, the action x that has neg(a)
+    as its effect.
+    Assume there are the static laws
+    caused([neg(a),b],neg(c)) and
+    caused([neg(a),c],neg(b)).
+    Then S → = {neg(a), b, neg(c)} and S →→ = {neg(a), c, neg(b)} are
+    such that ≃S, x, S → ⇐ and ≃S, x, S →→ ⇐ are in the transition system
+    The programmer should take care of these cases.
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING         U DINE , 2026   22 / 77
+S EARCH OF A PLAN
+
+
+
+    States are represented by h = |F| Fluents (Variables). In the
+    simplest case they are Boolean.
+    There is a set of k = |A| actions
+    Every action has a precondition
+    Every action has (conditional) effects
+    Given an initial state, we want to find a sequence of actions (a
+    Plan) leading to a (final) state that satisfies a certain goal
+    (ADLs might allow to express static causal laws)
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING        U DINE , 2026   23 / 77
+S EARCH OF A P LAN ( NAIVE )
+
+
+
+
+  1   You are in s0 . Let s = s0 .
+  2   If s satisfies the goal, then stop.
+  3   Else, there are k possible actions.
+  4   Try (non-deterministically) one of them and update s. Go to 2.
+If you find a state s that satisfies a goal, it is ok. But if not, when can
+you stop the computation?
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)    AUTOMATED REASONING          U DINE , 2026     24 / 77
+S EARCH OF A P LAN ( NAIVE )
+
+
+
+
+  1   Assume there are h Boolean fluents
+  2   This means that the Kripke Structure has 2h states
+  3   We can mark as “final” those states that satisfy the goal
+  4   Then it is sufficient to write a reachability algorithm
+But the above algorithm run in exponential deterministic time
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)    AUTOMATED REASONING               U DINE , 2026   25 / 77
+C OMPLEXITY
+
+
+
+T HEOREM
+Given an action description, an initial and a final state, establishing
+whether there is a plan is PSPACE complete (even with Boolean
+fluents, even in absence of static causal laws).
+
+Proof sketch Membership to PSPACE.
+Given a state S, a non deterministic computation can be defined by
+replacing it by a state S → reached applying one of the actions that are
+executable using the same space. The process can be repeated until a
+goal is reached (if there is a plan).
+The results follows from the fact that NPSPACE=PSPACE.
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING          U DINE , 2026   26 / 77
+C OMPLEXITY
+PSPACE HARDNESS
+
+For the converse, let M = ≃Q, #, ε, q0 ⇐ be a deterministic 1-MdT
+operating in space p(n) where p(n) is a polynomial. Let P be p(n) + 1.
+We define a planning problem as follows.
+The cells that can be affected by the computation are 0..P. The fact
+that the head points to a cell can be represented by a Boolean variable
+Hi , where i ↑ {0, . . . , P}.
+The fact that the M is in the state q ↑ Q can be represented by a
+Boolean variable Sq . Let us assume that yes and no belong to Q.
+Any cell i can contain a constant a. This can be represented by a
+Boolean variable Ci,a for i ↑ {0, . . . , P} and a ↑ # (a can be $)
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING       U DINE , 2026   27 / 77
+C OMPLEXITY
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   28 / 77
+C OMPLEXITY
+
+
+
+
+If the input is ϑx = x1 . . . xn , then the initial state can be represented by:
+
+                  H1 , Sq0 , C0,! , C1,x1 , . . . , Cn,xn , Cn+1,$ , . . . , CP,$
+
+For the final state we focus on the property we are interested in,
+namely, Syes .
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)           AUTOMATED REASONING                    U DINE , 2026   29 / 77
+C OMPLEXITY
+
+
+
+    For every pair (q, a) an action (let us refer to it as (q, a) for
+    simplicity) is introduced.
+    If ε(q, a) = (q → , a→ , L), then the precondition is
+                                P
+                                !
+                                     Sq ⇔ Hi ⇔ Celli,a
+                               i=0
+
+    We can write it as:        "
+           executable (q, a) if Pi=0 Sq ⇔ Hi ⇔ Celli,a
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)    AUTOMATED REASONING           U DINE , 2026   30 / 77
+C OMPLEXITY
+
+
+     If the “action” is executed (and thus only Hi , Sq , Celli,a hold for a
+     given i), the effect should set Sq → , Hi↑1 , Celli,a→ to true and
+     Hi , Sq , Celli,a to false.
+     For i = 0 to P, we can write it as:
+
+
+            (q, a) causes ¬Sq ⇔ ¬Hi ⇔ ¬Celli,a ⇔ Sq → ⇔ Hi↑1 ⇔ Celli,a→
+                          if Sq ⇔ Hi ⇔ Celli,a
+
+     Particular cases: if q = q → remove ¬Sq ⇔ Sq → ; if a = a→ remove
+     ¬Celli,a ⇔ Celli,a→
+    If ε(q, a) = (q → , a→ , R) replace Hi↑1 with Hi+1 .
+M accepts ϑx iff there is a plan                                               !
+
+
+  AGOSTINO D OVIER (CLPLAB)    AUTOMATED REASONING           U DINE , 2026   31 / 77
+ENCODING ADL IN ASP/CP/SAT
+
+
+
+
+AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   32 / 77
+C OMPILING ACTION T HEORIES IN ASP
+BASIC IDEAS (S TARTING FROM B)
+
+
+     fluent and action definitions are already in ASP syntax:
+     fluent(on(a,b)).
+     fluent(on(a,c)).
+     fluent(on(b,c)).
+     ...
+     action(grasp(a)).
+     action(grasp(b)).
+     ...
+     action(release(a)).
+     You can use Prolog-style rules, using variables, e.g.
+     disk(D) :- interval(D,1,7).
+     peg(P) :- interval(P,1,3).
+     fluent(inpeg(D,P)) :- disk(D), peg(P).
+
+  AGOSTINO D OVIER (CLPLAB)      AUTOMATED REASONING     U DINE , 2026   33 / 77
+C OMPILING ACTION T HEORIES IN ASP
+BASIC IDEAS (S TARTING FROM B)
+
+
+     We need a notion of Time to be associated to each state.
+     A fluent literal FL holds or not in a state i. We define therefore the
+     predicate holds(FL,Time).
+     An action a occurs or not between state i and i+1. We define the
+     predicate occ(Action,Time).
+     If initially(FL) then holds(FL,0).
+     If an action a setting the fluent literal FL is executed between state
+     i and i+1 (i.e. occ(a,i)) then holds(FL,i+1).
+     Other conditions (inertia, static causal laws)
+     At each time exactly one between f and neg(f) holds:
+              1{holds(F,T),holds(neg(F),T)}1 :-
+                 time(T), T <= maxtime, fluent(F).
+     We use neg( ) instead of not or ¬ for “technical” simplicity
+  AGOSTINO D OVIER (CLPLAB)      AUTOMATED REASONING      U DINE , 2026   34 / 77
+C OMPILING ACTION T HEORIES IN ASP
+E XECUTABILITY
+
+
+
+
+     The executability conditions
+     executable(a , [ p1, neg(r)]).
+     executable(a , [ q1, neg(s)]).
+     are translated as follows:
+              exec(a,Ti) :- time(Ti),
+                  holds(p1,Ti),holds(neg(r),Ti).
+              exec(a,Ti) :- time(Ti),
+                  holds(q1,Ti) ,holds(neg(s),Ti).
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   35 / 77
+C OMPILING ACTION T HEORIES IN ASP
+ACTION APPLICATION AND EFFECT
+
+
+     The Dynamic Laws:
+     causes( a , f, [ p1, neg(p2)]).
+     causes( a , g, [ q1, q2]).
+     are translated as follows:
+       causes(a,f). %%% read as f can be effect of a
+       ok(a,f,Ti) :- time(Ti),
+            hold(p1,Ti), hold(neg(p2),Ti).
+       causes(a,g). %%% read as g can be effect of a
+       ok(a,g,Ti) :- time(Ti),
+            hold(q1,Ti), hold(q2,Ti).
+       hold(Fl,Ti+1) :- time(Ti), literal(Fl),
+            occ(Act,Ti), causes(Act,Fl),
+            ok(Act,Fl,Ti), exec(Act,Ti).
+
+
+  AGOSTINO D OVIER (CLPLAB)     AUTOMATED REASONING   U DINE , 2026   36 / 77
+C OMPILING ACTION T HEORIES IN ASP
+S TATIC L AWS
+
+
+
+
+      The Static Law:
+      caused( [ p1, neg(p2)], f).
+      is translated as follows:
+      hold(f,Ti) :- time(Ti),
+             hold(p1,Ti), hold(neg(p2),Ti).
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   37 / 77
+C OMPILING ACTION T HEORIES IN ASP
+O NE ACTION PER TIME AND INERTIA
+
+
+     At each time exactly one action must be executed, and its
+     preconditions must be fulfilled:
+                 1{occ(Act,Ti):action(Act)}1 :-
+                     time(Ti), Ti < maxtime.
+                 :- occ(Act,Ti), action(Act),
+                     time(Ti), not exec(Act,Ti).
+     Inertia:
+            holds(L, T + 1) :- time(T ), literal(L),
+                holds(L, T ), not holds(L1, T + 1),
+                complement(L, L1).
+     Auxiliary:
+              complement(Fl,neg(Fl)) :- fluent(Fl).
+              complement(neg(Fl),Fl) :- fluent(Fl).
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   38 / 77
+C OMPILING ACTION T HEORIES IN ASP
+T HE GOAL
+
+
+
+
+     If the goal state is characterized by fluents f1,...,fk then we
+     define the predicate:
+     goal :- holds(f1,n),...,holds(fk,n).
+     :- not goal.
+     The translator is a Prolog program available:
+     http://users.dimi.uniud.it/˜agostino.dovier/
+     CLPASP/BBMVLAST/
+     Answer sets of the obtained ASP program are exactly the plans
+     for the action theory (this fact is proved).
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING      U DINE , 2026   39 / 77
+C OMPILING ACTION T HEORIES IN ASP
+U SING THE TRANSLATOR
+
+
+
+
+     Download the translator from B to ASP for GRINGO 4
+     (translatorG4.pl).
+     Launch SWI Prolog. Consult translatorG4.pl
+     Then launch the goal :- main( FILENAME , PLAN LENGTH
+     < optional: , outputfilename >).
+     It saves a file (possibly, with a default name) that can be executed
+     by clingo
+     No need to suggest of checking the working directories for finding
+     the file :)
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING        U DINE , 2026   40 / 77
+M ODELLING B IN CP
+    Without static causal laws SAT and CP encodings have been
+    defined.
+    Action descriptions are mapped to finite domain constraints
+    Constrained variables are introduced for fluents and action
+    occurrences
+    Executability conditions and causal laws are rendered by imposing
+    constraints
+    Solutions of the constraints identify plans
+    Details can be found in: A. Dovier, A. Formisano, E. Pontelli.
+    Perspectives on Logic-based Approaches for Reasoning About Actions
+    and Change. In Logic Programming, Knowledge Representation, and
+    Nonmonotonic Reasoning, Essays Dedicated to Michael Gelfond on the
+    Occasion of His 65th Birthday. LNCS 6565, Springer Verlag, pp.
+    259-279, 2011.
+    A CLP(FD) interpreter of the B language is implemented in SICStus/B
+    Prolog and available from www.dimi.uniud.it/dovier/CLPASP/
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING           U DINE , 2026   41 / 77
+PDDL
+
+
+
+
+AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   42 / 77
+PDDL
+
+
+Planning Domain Definition Language (PDDL) is the standard action
+description language introduced in 1988 by a group of top researchers
+in AI (Ghallab, Howe, Knoblock, Drew McDermott, Ram, Veloso, Weld,
+Wilkins).
+The programming style is functional (declarative, but not logic
+programming)
+There is a tradition of functional programming within the community of
+AI and Planning due to Mc Carthy school.
+It is the standard language of competitions
+https://www.icaps-conference.org/competitions/
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING        U DINE , 2026   43 / 77
+PDDL
+D OMAIN D EFINITION
+
+
+(define (domain DOMAIN_NAME)
+  (:requirements [:strips] [:equality] [:typing] [:adl
+  (:predicates
+     (PREDICATE_1_NAME ?A1 ?A2 ... ?AN)
+     (PREDICATE_2_NAME ?A1 ?A2 ... ?AN)
+       ...
+   )
+  (:action ACTION_1_NAME
+     [:parameters (?P1 ?P2 ... ?PN)]
+     [:precondition PRECOND_FORMULA]
+     [:effect EFFECT_FORMULA]
+   )
+  (:action ACTION_2_NAME
+     ...)
+)
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   44 / 77
+PDDL
+F ORMULAS
+
+
+
+
+For STRIPS domains, a precondition formula may be:
+     an atomic formula (PREDICATE NAME ARG1 ... ARGN) or
+     a conjunction of atomic formulas: (and ATOM1 ... ATOMN)
+For ADL domains, a precondition may in addition be:
+     A general negation, conjunction or disjunction:
+     (not CONDITION FORMULA)
+     (and CONDITION FORMULA1 ... CONDITION FORMULAN)
+     (or CONDITION FORMULA1 ... CONDITION FORMULAN)
+     A quantified formula: (forall (?V1 ?V2 ...) CONDITION FORMULA)
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING     U DINE , 2026   45 / 77
+PDDL
+F ORMULAS
+
+
+For STRIPS domains, an effect formula may be:
+     An added atom:
+     (PREDICATE NAME ARG1 ... ARGN)
+     The predicate arguments must be parameters of the action (or
+     constants declared in the domain, if the domain has constants).
+     A deleted atom:
+     (not (PREDICATE NAME ARG1 ... ARGN))
+     A conjunction of atomic effects: (and ATOM1 ... ATOMN)
+For ADL domains an effect formula may in addition contain:
+     A conditional effect:
+     (when CONDITION FORMULA EFFECT FORMULA) or
+     a universally quantified formula:
+     (forall (?V1 ?V2 ...) EFFECT FORMULA)
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING      U DINE , 2026   46 / 77
+PDDL
+P ROBLEM D EFINITION
+
+
+
+
+The problem definition contains the objects present in the problem
+instance, the initial state description and the goal:
+
+(define (problem PROBLEM_NAME)
+   (:domain DOMAIN_NAME)
+   (:objects OBJ1 OBJ2 ... OBJ_N)
+   (:init ATOM1 ATOM2 ... ATOM_N)
+   (:goal CONDITION_FORMULA)
+)
+
+Other options such as action/plan cost can be set.
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING      U DINE , 2026   47 / 77
+PDDL
+I NSTANCE
+
+
+
+(:objects rooma roomb ball1 ball2 ball3 ball4 left right)
+(:predicates (ROOM ?x) (BALL ?x) (GRIPPER ?x) (at-robby ?x)
+           (at-ball ?x ?y) (free ?x) (carry ?x ?y))
+(:init (ROOM rooma) (ROOM roomb) (at-robby rooma)
+       (BALL ball1) (BALL ball2) (BALL ball3) (BALL ball4)
+       (GRIPPER left) (GRIPPER right) (free left) (free right)
+       (at-ball ball1 rooma) (at-ball ball2 rooma)
+       (at-ball ball3 rooma) (at-ball ball4 rooma))
+(:goal (and (at-ball ball1 roomb) (at-ball ball2 roomb)
+       (at-ball ball3 roomb) (at-ball ball4 roomb)))
+(:action pick-up :parameters (?x ?y ?z)
+     :precondition (and (BALL ?x) (ROOM ?y) (GRIPPER ?z)
+                 (at-ball ?x ?y) (at-robby ?y) (free ?z))
+      :effect (and (carry ?z ?x)
+                 (not (at-ball ?x ?y)) (not (free ?z))))
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   48 / 77
+PDDL
+C ONCLUSIONS
+
+
+
+
+     PDDL domains can easily be transformed in B and hence in ASP
+     programs or solved with CP/SAT as just seen
+     There is the Planning competition website where you can find
+     benchmarks/examples and the fastest solvers
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING     U DINE , 2026   49 / 77
+E XTENSIONS TO CLASSICAL PLANNING
+
+
+
+
+    Multivalued (if no static laws, better encoding in CP) — This is a
+    simple extension to what kust seen
+    Multiagent (centralized)
+    Multiagent (distributed)
+    Multiagent Epistemic
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING        U DINE , 2026    50 / 77
+E XTENSIONS TO CLASSICAL PLANNING
+
+
+
+
+    Multivalued (if no static laws, better encoding in CP) — This is a
+    simple extension to what kust seen
+    Multiagent (centralized)
+    Multiagent (distributed)
+    Multiagent Epistemic
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING        U DINE , 2026    50 / 77
+M ULTIAGENT CONCURRENCY PROBLEM
+
+
+    Suppose to have n disks of increasing size (as in Hanoi) 1..n
+    Suppose they are all on the floor (initial state)
+    Suppose to have the action move(X , Y ) that put the disk X on the
+    disk Y (executability if X < Y and they are both free on “top”)
+    We want the tower with disk n on the floor and n → 1 on n etc (1 on
+    top).
+    You can do that with n → 1 sequential moves.
+    Apparently you can apply concurrently the n → 1 moves at time 0
+    and reaching the goal in one step
+    Does it work?
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING        U DINE , 2026   51 / 77
+M ULTIAGENT CONCURRENCY PROBLEM
+
+
+
+
+In the ASP encoding, simply change
+
+1{occ(Act,Ti):action(Act)}1                :- time(Ti), Ti < t.
+
+with
+
+1{occ(Act,Ti):action(Act)}               :- time(Ti), Ti < t.
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING      U DINE , 2026   52 / 77
+I NTRODUCTION
+C HARLIE B ROWN AND L UCY
+
+
+
+
+   Charlie Brown is at the park and wishes to play football with Lucy.
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING       U DINE , 2026    53 / 77
+I NTRODUCTION
+C HARLIE B ROWN AND L UCY
+
+
+
+
+                         He is running towards Lucy’s home
+
+  AGOSTINO D OVIER (CLPLAB)      AUTOMATED REASONING         U DINE , 2026   54 / 77
+I NTRODUCTION
+C HARLIE B ROWN AND L UCY
+
+
+
+
+                               He is ringing the bell
+                       (Snoopy is there, but it doesn’t matter)
+  AGOSTINO D OVIER (CLPLAB)       AUTOMATED REASONING             U DINE , 2026   55 / 77
+I NTRODUCTION
+C HARLIE B ROWN AND L UCY
+
+
+
+
+                               The door is heavy:
+                  Charlie need pushing, Lucy pulling it to open.
+  AGOSTINO D OVIER (CLPLAB)     AUTOMATED REASONING          U DINE , 2026   56 / 77
+I NTRODUCTION
+C HARLIE B ROWN AND L UCY
+
+
+
+
+                      They finally can go together in the park.
+
+  AGOSTINO D OVIER (CLPLAB)       AUTOMATED REASONING             U DINE , 2026   57 / 77
+I NTRODUCTION
+C HARLIE B ROWN AND L UCY
+
+
+
+
+                              The end is as usual, of course :)
+
+  AGOSTINO D OVIER (CLPLAB)           AUTOMATED REASONING         U DINE , 2026   58 / 77
+BMAP
+E NCODING C HARLIE B ROWN AND L UCY
+
+
+
+
+Let us use a Logic Programming syntax (as in B).
+Agents declaration: two agents
+
+agent(charlie).
+agent(lucy).
+
+Three places
+
+place(0).            %%% park
+place(1).            %%% road
+place(2).            %%% Lucy’s home
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   59 / 77
+BMAP
+E NCODING C HARLIE B ROWN AND L UCY
+
+
+
+
+Let us use a Logic Programming syntax (as in B).
+Agents declaration: two agents
+
+agent(charlie).
+agent(lucy).
+
+Three places
+
+place(0).            %%% park
+place(1).            %%% road
+place(2).            %%% Lucy’s home
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   59 / 77
+BMAP
+E NCODING C HARLIE B ROWN AND L UCY
+
+
+
+
+A state is characterized by fluent values (multivalued).
+Fluents and their domains can be defined as follows:
+
+fluent(stay(X),0..2) :- agent(X).
+fluent(door,0..1).
+fluent(bell,0..1).
+
+fluents can also be declared local to agents.
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING          U DINE , 2026   60 / 77
+BMAP
+E NCODING C HARLIE B ROWN AND L UCY
+
+
+
+
+Admissible actions:
+
+action([X],move(A,B)) :-
+   agent(X),
+   place(A), place(B),
+   1 is abs(A-B).
+
+action([X],ring) :- agent(X).
+action([X],push) :- agent(X).
+action([X],pull) :- agent(X).
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   61 / 77
+BMAP
+E NCODING C HARLIE B ROWN AND L UCY
+
+
+Executability of actions:
+executable([X],move(0,1),[stay(X) eq 0]) :-
+     agent(X).
+executable([X],move(1,0),[stay(X) eq 1]) :-
+     agent(X).
+executable([X],move(1,2),[stay(X) eq 1, door eq 1]) :-
+     agent(X).
+executable([X],move(2,1),[stay(X) eq 2, door eq 1]) :-
+     agent(X).
+executable([X],ring,[stay(X) eq 1]) :-
+     agent(X).
+executable([X],push,[stay(X) eq 1, bell eq 1]) :-
+     action([X],push).
+executable([X],pull,[stay(X) eq 2, bell eq 1]) :-
+     action([X],pull).
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   62 / 77
+BMAP
+E NCODING C HARLIE B ROWN AND L UCY
+
+
+
+
+Action effects:
+causes(stay(X) eq B, [actocc([X],move(A,B))]) :-
+      action([X],move(A,B)).
+causes(bell eq 1, [actocc([X],ring),bell eq 0]) :-
+     action([X],ring).
+causes(bell eq 0, [actocc([X],ring),bell eq 1]) :-
+     action([X],ring).
+causes(door eq 1,[actocc([X],push),actocc([Y],pull)]) :-
+     action([X],push), action([Y],pull).
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   63 / 77
+BMAP
+E NCODING C HARLIE B ROWN AND L UCY
+
+
+
+
+Initial state:
+
+initially(stay(charlie) eq 0).
+initially(stay(lucy) eq 2).
+initially(bell eq 0).
+initially(door eq 0).
+
+Final state:
+
+goal(stay(charlie) eq 0).
+goal(stay(lucy) eq 0).
+
+
+
+
+  AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   64 / 77
+BMAP COMPUTED PLAN
+
+
+Time 0: stay(charlie) = 0 stay(lucy) = 2 door = 0 bell = 0
+ ---->> [charlie]:move(0,1)
+Time 1: stay(charlie) = 1 stay(lucy) = 2 door = 0 bell = 0
+ ---->> [charlie]:ring
+Time 2: stay(charlie) = 1 stay(lucy) = 2 door = 0 bell = 1
+ ---->> [charlie]:push [lucy]:pull
+Time 3: stay(charlie) = 1 stay(lucy) = 2 door = 1 bell = 1
+ ---->> [lucy]:move(2,1)
+Time 4: stay(charlie) = 1 stay(lucy) = 1 door = 1 bell = 1
+ ---->> [charlie]:move(1,0) [lucy]:move(1,0)
+Time 5: stay(charlie) = 0 stay(lucy) = 0 door = 1 bell = 1
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING      U DINE , 2026   65 / 77
+BMAP S UMMARY
+
+
+
+
+Collaborative agents, centralized reasoning.
+A. Dovier, A. Formisano, and E. Pontelli. An investigation of
+Multi-Agent Planning in CLP. Fundamenta Informaticae 105(1-2):
+79-103, 2010
+http://users.dimi.uniud.it/˜agostino.dovier/CLPASP/
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING    U DINE , 2026   66 / 77
+BAAC C ONCURRENT AUTONOMOUS AGENTS
+
+The basic idea:
+    Agents “live” in a common world
+    Each agent has a (partial) view of the world and its own goals
+    Each agent autonomously develops a plan.
+
+Properties of the world (fluents) may be shared by different agents, but
+    Agents might not be aware of this, and
+    The “local” view of an agent might be affected by other agents’
+    actions
+    The effects of actions of different agents may interfere
+    The concurrent execution of agents’ plans might lead to
+    inconsistencies and conflicts among actions’ effects.
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING        U DINE , 2026   67 / 77
+BAAC C ONCURRENT AUTONOMOUS AGENTS
+
+The basic idea:
+    Agents “live” in a common world
+    Each agent has a (partial) view of the world and its own goals
+    Each agent autonomously develops a plan.
+
+Properties of the world (fluents) may be shared by different agents, but
+    Agents might not be aware of this, and
+    The “local” view of an agent might be affected by other agents’
+    actions
+    The effects of actions of different agents may interfere
+    The concurrent execution of agents’ plans might lead to
+    inconsistencies and conflicts among actions’ effects.
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING        U DINE , 2026   67 / 77
+T HE LANGUAGE BAAC
+
+
+
+
+ACTION DECLARATION action Act
+  F LUENTS : fluent f1 , . . . , fh valued dom
+E XPRESSIONS : FE ::= n | f t | f @r | FE1 ↖ FE2 | rei(C) | ...
+C ONSTRAINTS A constraint C is a propositional combination of
+           primitive constraints of the form FE1 relop FE2 .
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)    AUTOMATED REASONING           U DINE , 2026   68 / 77
+T HE LANGUAGE BAAC
+
+
+
+
+DYNAMIC CAUSAL LAWS Act causes CEff if CPrec
+E XECUTABILITY LAWS executable Act if C
+S PECIFICATION OF INITIAL STATE initially C
+S PECIFICATION OF FINAL STATE goal C
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING   U DINE , 2026   69 / 77
+T HE LANGUAGE BAAC
+
+
+
+
+Each agent Ag is specified by a different action theory
+AGENT IDENTIFICATION agent Ag [priority Val].
+K NOWLEDGE ABOUT OTHER AGENTS known agents A1 , A2 , ...,
+          Ak
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING          U DINE , 2026   70 / 77
+T HE LANGUAGE BAAC
+
+
+
+To specify simple reactions to conflicts and failures in plan-execution,
+we refine the action declarations:
+action Act OPT
+OPT ::= on conflict OC OPT
+    | on failure OF OPT
+OC ::= retry after T [provided C]
+    | forego             [provided C]
+OF ::=     retry after T [if C]
+    | replan              [if C] [add goal C]
+    | fail                [if C]
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING         U DINE , 2026   71 / 77
+S UPERVISOR
+
+
+
+
+    A supervisor controls the execution of agents’ plans
+           Ensure consistency of the state of the world
+    Each agent sends a message to the supervisor declaring the
+    intention to execute an action
+    The supervisor verifies the consistency of the consequences of all
+    requested actions
+    Supervisor determines subsets of conflicting actions
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)     AUTOMATED REASONING        U DINE , 2026   72 / 77
+C ONFLICT R ESOLUTION
+
+
+
+
+    Conflicts can be resolved by executing various protocols
+        1   Supervisor arbitration (e.g., using priorities, round-robin, etc.)
+        2   Agent cooperation (e.g., action directives, taking turns, etc.)
+    Conflict resolution may require agents to modify their plans
+            planned actions may be no longer executable
+            new goals may have been added
+            new state of the world may be incompatible with original plan
+            ...
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)       AUTOMATED REASONING              U DINE , 2026   73 / 77
+M ODELING EXPLICIT COMMUNICATION
+
+
+Communication might occur in a conflict-resolution phase, during the
+execution of a step of the concurrent plans.
+Moreover, explicit actions laws can be used to specify
+    Broadcasting communication:
+    request C1 if C2
+    Point-to-point communication
+    request C1 to agent Ag if C2
+
+A more general scheme:
+request C1 [to agent Ag] if C2 [offering C3 ]
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING         U DINE , 2026   74 / 77
+A VOLLEYBALL MATCH IN BAAC
+
+
+Several independent Prolog agents (reasoning possibly on different
+machines) coordinated by Linda. Both the teams wish to score a point.
+  ↓↓↓ ↓ ↓↓|↓↓ ↓ ↓ ↓ ↓        ↓ ↓ ↓ ↓ ↓↓|↓↓ ↓ ↓ ↓ ↓   ↓ ↓ ↓↓↓↓|↓ ↓ ↓ ↓ ↓↓       ↓ ↓ ↓↓ ↓ ↓|↓ ↓ ↓ ↓ ↓↓
+  ↓         |         ↓      ↓         |         ↓   ↓        |        ↓       ↓         |         ↓
+  ↓ X |             O↓       ↓ X• |            O↓    ↓     X• |     O ↓        ↓     X |       O ↓
+  ↓         |         ↓      ↓         |         ↓   ↓        |        ↓       ↓         |         ↓
+  ↓         | O ↓            ↓         | O ↓         ↓        | O      ↓       ↓         | O       ↓
+  ↓X•       |         ↓      ↓X        |         ↓   ↓X       |        ↓       ↓X        |•        ↓
+  ↓↓↓ ↓ ↓↓|↓↓ ↓ ↓ ↓ ↓        ↓ ↓ ↓ ↓ ↓↓|↓↓ ↓ ↓ ↓ ↓   ↓ ↓ ↓↓↓↓|↓ ↓ ↓ ↓ ↓↓       ↓ ↓ ↓↓ ↓ ↓|↓ ↓ ↓ ↓ ↓↓
+  ↓ ↓ ↓ ↓ ↓↓| ↓ ↓↓ ↓ ↓↓      ↓ ↓ ↓ ↓ ↓↓| ↓ ↓ ↓ ↓↓↓    ↓↓ ↓ ↓↓↓|↓ ↓ ↓↓↓↓         ↓↓ ↓ ↓↓↓|↓ ↓ ↓↓↓↓
+  ↓         |         ↓      ↓         |         ↓    ↓       |       ↓         ↓        |        ↓
+  ↓ X |           O ↓        ↓ X |          O ↓       ↓ X     | O ↓             ↓ X      | O ↓
+  ↓         |         ↓      ↓         |         ↓    ↓       |       ↓         ↓        |        ↓
+  ↓X        |         ↓      ↓X        |         ↓    ↓       | O ↓             ↓        | O ↓
+  ↓         |O•       ↓      ↓ •       |O        ↓    ↓ X•    |       ↓         ↓ X      |•       ↓
+  ↓ ↓ ↓ ↓ ↓↓| ↓ ↓↓ ↓ ↓↓      ↓ ↓ ↓ ↓ ↓↓| ↓ ↓ ↓ ↓↓↓    ↓↓ ↓ ↓↓↓|↓ ↓ ↓↓↓↓         ↓↓ ↓ ↓↓↓|↓ ↓ ↓↓↓↓
+
+
+
+
+ AGOSTINO D OVIER (CLPLAB)             AUTOMATED REASONING                 U DINE , 2026       75 / 77
+BAAC S UMMARY
+
+
+    Action Description Language for autonomous agents coordination,
+    to support the specification of strategies and policies for conflict
+    resolution, communication, ...
+                                     BAAC
+    A prototype to execute Action Description Language specifications
+    and enable planning, concurrent plan-execution, and plan revision
+    was implemented
+                               CLP(FD) + Linda
+Agostino Dovier, Andrea Formisano, Enrico Pontelli: Autonomous
+agents coordination: Action languages meet CLP(FD) and Linda.
+Theory and Practice of Logic Programming 13(2): 149-173 (2013)
+
+
+
+ AGOSTINO D OVIER (CLPLAB)   AUTOMATED REASONING        U DINE , 2026   76 / 77
+EPISTEMIC MULTIAGENT PLANNING
+           Multi-Agent Epistemic Planning
+           An Example                                                             4
+
+
+
+
+     F. Fabiano — MEP in ASP — Automated Reasoning
+ AGOSTINO D OVIER (CLPLAB)                  AUTOMATED REASONING   U DINE , 2026       77 / 77
+EPISTEMIC MULTIAGENT PLANNING
+           Multi-Agent Epistemic Planning
+           An Example                                                             4
+
+
+
+
+           Initial State
+           • Snoopy and Charlie are looking while Lucy is ¬looking
+
+           • No one knows the coin                   position.
+
+
+
+
+     F. Fabiano — MEP in ASP — Automated Reasoning
+ AGOSTINO D OVIER (CLPLAB)                  AUTOMATED REASONING   U DINE , 2026       77 / 77
+EPISTEMIC MULTIAGENT PLANNING
+           Multi-Agent Epistemic Planning
+           An Example                                                                        5
+
+
+
+           Goal State
+           • Charlie knows the coin                  position
+           • Lucy knows that Charlie knows the coin               position
+           • Snoopy does not know anything about the plan execution
+
+
+
+
+     F. Fabiano — MEP in ASP — Automated Reasoning
+ AGOSTINO D OVIER (CLPLAB)                  AUTOMATED REASONING              U DINE , 2026       77 / 77
+EPISTEMIC MULTIAGENT PLANNING
+           Multi-Agent Epistemic Planning
+           Challenges                                                             6
+
+
+
+
+        An agent has to reason about his actions e↵ects on
+        • The state of the world
+
+        • The agents’ awareness of the environment
+
+        • The agents’ awareness of other agents’ actions
+
+        • The knowledge of other agents about his own
+
+
+
+
+     F. Fabiano — MEP in ASP — Automated Reasoning
+ AGOSTINO D OVIER (CLPLAB)                  AUTOMATED REASONING   U DINE , 2026       77 / 77
+EPISTEMIC MULTIAGENT PLANNING
+           Multi-Agent Epistemic Planning
+
+           Notations                                                                  7
+
+
+
+
+           Given a set of agents AG
+           Modal operator Bag                                     where ag 2 AG
+
+           Models the beliefs of ag about the state of the world and/or
+           about the beliefs of other agents.
+
+           Group operator C↵                                      where ↵ ✓ AG
+           Expresses the common knowledge of a group of agents.
+
+           Belief Formulae
+           Take into consideration fluents and/or agents’ beliefs.
+
+
+
+     F. Fabiano — MEP in ASP — Automated Reasoning
+ AGOSTINO D OVIER (CLPLAB)                  AUTOMATED REASONING       U DINE , 2026       77 / 77
+EPISTEMIC MULTIAGENT PLANNING
+           Multi-Agent Epistemic Planning
+           Example of Belief Formulae                                                8
+
+
+
+
+         Given
+         • AG = {Snoopy, Charlie, Lucy}
+
+         • F       = {open, head, lookingag } ag 2 AG
+
+
+           BSnoopy (BCharlie (¬open))
+           Snoopy believes that Charlie believes that the box is ¬open.
+
+           C↵ (¬BLucy (heads) ^ ¬BLucy (¬head))                   where ↵ = AG
+           It is common knowledge that Lucy does not know whether the
+           coin lies heads or tails up
+
+
+
+     F. Fabiano — MEP in ASP — Automated Reasoning
+ AGOSTINO D OVIER (CLPLAB)                  AUTOMATED REASONING      U DINE , 2026       77 / 77
+EPISTEMIC MULTIAGENT PLANNING
+           Multi-Agent Epistemic Planning
+           Knowledge vs. Belief                                                       9
+
+
+
+
+           • The modal operator Bag represents the worlds’ relation
+
+           • Di↵erent relation’s properties imply di↵erent meaning for Bag
+
+
+
+
+     F. Fabiano — MEP in ASP — Automated Reasoning
+ AGOSTINO D OVIER (CLPLAB)                  AUTOMATED REASONING       U DINE , 2026       77 / 77
+EPISTEMIC MULTIAGENT PLANNING
+           Multi-Agent Epistemic Planning
+           Knowledge vs. Belief                                                            9
+
+
+
+
+           • The modal operator Bag represents the worlds’ relation
+
+           • Di↵erent relation’s properties imply di↵erent meaning for Bag
+
+           • Knowledge and Belief are characterized by a subset of the
+              following axioms
+           Serial (D) and S5 (K,T,4,5) Axioms
+           Given the fluent formulae ,               and the worlds i, j
+          D Ri ¬Ri ?                                                             BK
+          K (Ri ' ^ Ri (' =)                 )) =) Ri                            BK
+          T Ri ' =) '                                                                K
+          4 Ri ' =) Ri Ri '                                                      BK
+          5 ¬Ri ' =) Ri ¬Ri '                                                    BK
+
+
+     F. Fabiano — MEP in ASP — Automated Reasoning
+ AGOSTINO D OVIER (CLPLAB)                  AUTOMATED REASONING            U DINE , 2026       77 / 77
+

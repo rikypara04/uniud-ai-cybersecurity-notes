@@ -1,0 +1,1028 @@
+---
+title: "Action Description Languages, Planning, and Multi-Agent Reasoning"
+subtitle: "Lecture 22 - 16 December 2026"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+---
+
+```{=html}
+<style>
+.theorem-box {
+  border: 2px solid #b02a37;
+  border-left: 0.55rem solid #b02a37;
+  border-radius: 0.45rem;
+  padding: 1rem 1.15rem 0.85rem;
+  margin: 1.25rem 0;
+  background: rgba(176, 42, 55, 0.07);
+}
+.theorem-box > :first-child { margin-top: 0; }
+.theorem-box > :last-child { margin-bottom: 0; }
+.theorem-title {
+  color: #b02a37;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+@media (prefers-color-scheme: dark) {
+  .theorem-box {
+    background: rgba(255, 107, 122, 0.10);
+    border-color: #ff6b7a;
+  }
+  .theorem-title { color: #ff8a96; }
+}
+.tape-layout {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+.tape-layout table {
+  border-collapse: collapse;
+  width: max-content;
+  min-width: 100%;
+}
+.tape-layout th,
+.tape-layout td {
+  border: 1px solid currentColor;
+  padding: 0.45rem 0.55rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.tape-layout th[scope="row"] { text-align: left; }
+.tape-layout .head-cell {
+  border: 2px solid #3b82f6;
+  font-weight: 700;
+}
+.tape-layout .machine-state {
+  margin-top: 0.65rem;
+  font-weight: 700;
+}
+@media (prefers-color-scheme: dark) {
+  .tape-layout .head-cell { border-color: #93c5fd; }
+}
+</style>
+```
+
+# Action descriptions and planning
+
+Action description languages provide formal models of **actions and change**. Rather than listing a solution directly, a description states what can be true, when an action may occur, and how an action can change the world. A planner then searches for an action sequence that connects an initial situation to a goal.
+
+The historical setting in the lecture begins with STRIPS, the Stanford Research Institute Problem Solver, introduced by Richard Fikes and Nils Nilsson in 1971 as a successor to the PLANNER systems. Gelfond and Lifschitz later classified action description languages, including languages A and B. PDDL, introduced in 1998, is now the de facto standard in planning competitions.
+
+The descriptions are declarative: they specify action conditions and effects and allow queries about the transition system induced by those descriptions.
+
+## Fluents, states, actions, and plans
+
+A **fluent** is a variable describing part of the world whose value may change. A **state** is a possible configuration of the domain, represented by an assignment of values to its fluents. An **action** changes a state and induces a transition to another state.
+
+Action descriptions commonly specify:
+
+- **Preconditions:** conditions that must hold in the current state before an action is executable.
+- **Effects:** conditions that hold as a result of executing an action in a state where its preconditions are met.
+- **Initial and goal information:** a complete or partial description of the starting state and the desired final state.
+
+A **plan** is a sequence of actions that starts in a state satisfying the initial description and reaches a state satisfying the goal. The planning problem is to determine whether such a sequence exists, and to find one when it does.
+
+## Example: the three-barrels problem
+
+There are three barrels whose capacities are an even number $N$, $N/2+1$, and $N/2-1$. Initially, the largest barrel is full of port and the other two are empty. The goal is to reach a state in which the two largest barrels contain the same amount. The only allowed action is to pour from one barrel into another until the receiving barrel is full or the source barrel is empty.
+
+For the concrete instance shown in the lecture, $N=12$, so the capacities are $12$, $7$, and $5$. The state can be described by the amount in each barrel, in that order:
+
+| Situation | Capacity $(12,7,5)$ | Contents $(12,7,5)$ | Meaning |
+|---|---:|---:|---|
+| Initial state | $(12,7,5)$ | $(12,0,0)$ | The largest barrel is full |
+| After pouring from 12 to 7 | $(12,7,5)$ | $(5,7,0)$ | The receiving barrel becomes full |
+| Goal example | $(12,7,5)$ | $(6,6,0)$ | The two largest barrels contain 6 units each |
+
+The first pour is legal because the source contains 12 units and the receiving barrel can hold only 7. It transfers 7 units, leaving 5 in the first barrel and filling the second. The goal example illustrates the condition to be achieved; the slide does not provide a complete sequence of pours.
+
+```{mermaid}
+%%| fig-cap: "The lecture's first pour transforms the initial contents (12, 0, 0) into (5, 7, 0)."
+%%| fig-alt: "Three barrel contents are recorded in capacity order 12, 7, 5. The initial state (12, 0, 0) is followed by pouring from the 12-capacity barrel into the 7-capacity barrel, yielding (5, 7, 0)."
+flowchart LR
+  s0["Initial contents: (12, 0, 0)"] --> a1["Pour from barrel 12 to barrel 7"]
+  a1 --> s1["New contents: (5, 7, 0)"]
+```
+
+The example is useful because it separates the **state description** from the **action description**. A state says how much port each barrel currently contains. The action says which two barrels are involved, while its preconditions and effects determine whether the pour is possible and what the next contents are.
+
+## The action language $\mathcal{B}$
+
+An action signature is a triple of sets:
+
+- $\mathcal{A}$, the action names;
+- $\mathcal{F}$, the fluent names;
+- $\mathcal{V}$, the values that fluents can take.
+
+For the Boolean version of $\mathcal{B}$ used in the lecture, $\mathcal{V}=\{0,1\}$. An action description over this signature contains executability conditions, dynamic causal laws, and static causal laws. A planning instance combines an action description $\mathcal{D}$ with descriptions of its initial and final states.
+
+::: {.theorem-box}
+<div class="theorem-title">Definition: action signature and description</div>
+
+An action signature is $\langle\mathcal{V},\mathcal{F},\mathcal{A}\rangle$. An action description over that signature is a set of executability conditions, static causal laws, and dynamic causal laws. A planning instance adds descriptions of the initial state and the goal.
+:::
+
+A fluent literal is either a fluent $f$ or its negative form $\operatorname{neg}(f)$. In the code-like syntax used for $\mathcal{B}$, the three kinds of laws are written as follows:
+
+| Law | Abstract form | Role |
+|---|---|---|
+| Executability condition | `executable(a, C)` or “executable $a$ if $C$” | Requires the condition $C$ in the current state before action $a$ can occur |
+| Dynamic causal law | `causes(a, l, C)` or “$a$ causes $l$ if $C$” | Makes literal $l$ an effect of $a$ when $C$ holds in the current state |
+| Static causal law | `caused(C, l)` or “$C$ caused $l$” | Requires literal $l$ in any state satisfying $C$ |
+
+Here $a$ is an action, $l$ is a fluent literal, and $C$ is a condition, usually a conjunction of literals. The list in a law's body is read conjunctively: every listed condition must hold. The low-level syntax represents a conjunction by a list:
+
+```prolog
+executable(a, [precondition_1, precondition_2]).
+causes(a, literal, [condition_1, condition_2]).
+caused([condition_1, condition_2], literal).
+```
+
+The logical syntax and the low-level syntax express the same roles, while the latter is convenient for a logic-programming implementation.
+
+### Encoding the barrel actions
+
+Represent the amount in barrel $X$ by Boolean fluents such as `contains(X,L)`, where the capacity and the amount are encoded in the fluent name. For example, `contains(12,5)` means that the 12-capacity barrel contains 5 units. In this example, the fluent names are Boolean propositions; the state constraints ensure that each barrel has exactly one represented amount.
+
+The action `pour(X,Y)` is executable when the source barrel $X$ contains some amount $L_X>0$ and the receiving barrel $Y$ contains some amount $L_Y<Y$:
+
+```prolog
+executable(pour(X,Y),
+           [contains(X,LX), contains(Y,LY)]) :-
+    action(pour(X,Y)),
+    fluent(contains(X,LX)),
+    fluent(contains(Y,LY)),
+    LX > 0, LY < Y.
+```
+
+The static law makes two different amounts for the same barrel mutually exclusive. If `contains(X,LX)` holds, then `contains(X,LY)` must be false whenever `LX` and `LY` differ:
+
+```prolog
+caused([contains(X,LX)], neg(contains(X,LY))) :-
+    fluent(contains(X,LX)),
+    fluent(contains(X,LY)),
+    barrel(X), liters(LX), liters(LY),
+    neq(LX,LY).
+```
+
+This law does not describe the result of a pour. It constrains which combinations of fluent values can form a state.
+
+The dynamic laws account for the two ways a pour can end. If the receiving barrel has room for all the pour amount in the source, then the source becomes empty and the receiving amount increases by `LX`. If it cannot hold all of it, the receiving barrel becomes full and the source keeps the remainder:
+
+```prolog
+causes(pour(X,Y), contains(X,0),
+       [contains(X,LX), contains(Y,LY)]) :-
+    action(pour(X,Y)),
+    fluent(contains(X,LX)),
+    fluent(contains(Y,LY)),
+    Y - LY >= LX.
+
+causes(pour(X,Y), contains(Y,LYnew),
+       [contains(X,LX), contains(Y,LY)]) :-
+    action(pour(X,Y)),
+    fluent(contains(X,LX)),
+    fluent(contains(Y,LY)),
+    Y - LY >= LX,
+    LYnew is LX + LY.
+
+causes(pour(X,Y), contains(X,LXnew),
+       [contains(X,LX), contains(Y,LY)]) :-
+    action(pour(X,Y)),
+    fluent(contains(X,LX)),
+    fluent(contains(Y,LY)),
+    LX >= Y - LY,
+    LXnew is LX - Y + LY.
+
+causes(pour(X,Y), contains(Y,Y),
+       [contains(X,LX), contains(Y,LY)]) :-
+    action(pour(X,Y)),
+    fluent(contains(X,LX)),
+    fluent(contains(Y,LY)),
+    LX >= Y - LY.
+```
+
+The quantity $Y-LY$ is the free capacity in the receiving barrel. When $Y-LY\geq LX$, all the source amount fits: the source is set to zero and the receiver gets $LX+LY$. When $LX\geq Y-LY$, the receiver fills: it gets amount $Y$, and the source retains $LX-(Y-LY)$. At equality, both descriptions agree: the source empties exactly when the receiver becomes full.
+
+The initial and goal descriptions use `initially` and `goal`:
+
+```prolog
+initially(contains(12,12)).
+initially(contains(7,0)).
+initially(contains(5,0)).
+
+goal(contains(12,6)).
+goal(contains(7,6)).
+goal(contains(5,0)).
+```
+
+The goal gives a complete condition for this example: the 12-capacity and 7-capacity barrels each contain 6 units, and the 5-capacity barrel is empty.
+
+# Semantics of $\mathcal{B}$
+
+The syntax says what laws are present. The semantics explains how a set of laws determines a transition system: which state descriptions count as states, when an action is allowed, and which successor states may result.
+
+## Fluent literals and state descriptions
+
+Let $\mathcal{F}$ be the set of Boolean fluents. A set $S$ of fluent literals describes a state. For $f\in\mathcal{F}$,
+
+$$
+S\models f \quad\Longleftrightarrow\quad f\in S,
+\qquad
+S\models\operatorname{neg}(f)
+\quad\Longleftrightarrow\quad
+\operatorname{neg}(f)\in S.
+$$
+
+A list of literals $L=[\ell_1,\ldots,\ell_m]$ represents their conjunction:
+
+$$
+S\models L
+\quad\Longleftrightarrow\quad
+S\models\ell_i
+\text{ for every }i\in\{1,\ldots,m\}.
+$$
+
+The complement set of $S$, written $\operatorname{neg}(S)$, is
+
+$$
+\operatorname{neg}(S)
+=
+\{f\in\mathcal{F}:\operatorname{neg}(f)\in S\}
+\cup
+\{\operatorname{neg}(f): f\in S\cap\mathcal{F}\}.
+$$
+
+A set $S$ is **consistent** if it never contains both $f$ and $\operatorname{neg}(f)$ for the same fluent. It is **complete** if it assigns a truth value to every fluent: $S\cup\operatorname{neg}(S)\supseteq\mathcal{F}$. A state therefore has one of the two literals for every Boolean fluent, and never both.
+
+## Static closure
+
+A static law has the form `caused(C_i, l_i)`: whenever its body $C_i$ holds, its head literal $\ell_i$ must also hold. A set $S$ is closed under a set of static laws
+
+$$
+\mathcal{SL}
+=
+\{\operatorname{caused}(C_1,\ell_1),\ldots,
+  \operatorname{caused}(C_m,\ell_m)\}
+$$
+
+when, for every $i\in\{1,\ldots,m\}$,
+
+$$
+S\models C_i \quad\Longrightarrow\quad S\models\ell_i.
+$$
+
+The closure $\operatorname{Clo}_{\mathcal{SL}}(S)$ is the smallest set of literals containing $S$ and closed under $\mathcal{SL}$. It is computed by repeatedly applying applicable static laws until a fixed point is reached. The resulting closure is unique, but it is not necessarily consistent. This distinction matters: an action description may contain static laws whose combined consequences rule out a candidate state.
+
+## Transition-system semantics
+
+The semantics of an action language over $\langle\mathcal{V},\mathcal{F},\mathcal{A}\rangle$ is given by a transition system $\langle\mathcal{S},v,R\rangle$:
+
+- $\mathcal{S}$ is a set of states;
+- $v:\mathcal{F}\times\mathcal{S}\to\mathcal{V}$ is a total interpretation function;
+- $R\subseteq\mathcal{S}\times\mathcal{A}\times\mathcal{S}$ is the transition relation.
+
+For each state $s$, its complete and consistent fluent-literal representation is
+
+$$
+\operatorname{Lit}(s)
+=
+\{f\in\mathcal{F}:v(f,s)=1\}
+\cup
+\{\operatorname{neg}(f):f\in\mathcal{F},v(f,s)=0\}.
+$$
+
+Suppose the dynamic laws for action $a$ are
+
+$$
+\mathcal{DL}_a
+=
+\{\operatorname{causes}(a,\ell_1,C_1),\ldots,
+  \operatorname{causes}(a,\ell_m,C_m)\}.
+$$
+
+The effect set of $a$ in state $s$ consists of the heads whose conditions hold in that state:
+
+$$
+E(a,s)
+=
+\{\ell_i:1\leq i\leq m,\ \operatorname{Lit}(s)\models C_i\}.
+$$
+
+An action is applicable only when at least one executability condition for it is satisfied in the current state. If `executable(a,C)` is in the description, that condition contributes a transition from $s$ when $\operatorname{Lit}(s)\models C$.
+
+::: {.theorem-box}
+<div class="theorem-title">Successor-state condition in $\mathcal{B}$</div>
+
+A triple $\langle s,a,s'\rangle$ is a transition when $a$ is executable in $s$ and
+
+$$
+\operatorname{Lit}(s')
+=
+\operatorname{Clo}_{\mathcal{SL}}
+\left(
+E(a,s)\cup
+\left(\operatorname{Lit}(s)\cap\operatorname{Lit}(s')\right)
+\right).
+$$
+
+The successor must be a consistent, complete state whose literals satisfy this equation.
+:::
+
+The equation combines three ideas:
+
+1. **Direct effects:** $E(a,s)$ contains the literals caused by the action under conditions true in $s$.
+2. **Inertia:** the intersection $\operatorname{Lit}(s)\cap\operatorname{Lit}(s')$ contains old literals that remain true in the successor. Old literals contradicted by a direct effect cannot persist.
+3. **Static closure:** after effects and persistence are combined, static laws add the consequences required in the successor.
+
+The intersection uses the unknown successor $s'$ because the semantics asks which old facts can persist while still producing a complete, consistent successor closed under the static laws. There need not be exactly one such successor.
+
+```{mermaid}
+%%| fig-cap: "A transition combines enabled direct effects, persistence of compatible literals, and closure under static laws."
+%%| fig-alt: "The current state and action determine enabled direct effects. Compatible old literals persist by inertia, static laws close the result, and each consistent complete successor satisfying the condition is a possible next state."
+flowchart LR
+  st["Current state"] --> en["Check action conditions"]
+  ac["Chosen action"] --> en
+  en --> ef["Collect enabled effects"]
+  st --> inr["Keep compatible old literals"]
+  ef --> nxt["Form successor candidates"]
+  inr --> nxt
+  nxt --> clo["Apply static closure"]
+  clo --> out["Consistent complete successor states"]
+```
+
+## Trajectories and plans
+
+A **trajectory** is a sequence
+
+$$
+s_0,a_1,s_1,a_2,\ldots,a_n,s_n
+$$
+
+such that $\langle s_{i-1},a_i,s_i\rangle\in R$ for every $i\in\{1,\ldots,n\}$. It is a solution plan for an instance $\langle\mathcal{D},\mathcal{O}\rangle$ when the first state satisfies each `initially` literal in $\mathcal{O}$ and the last state satisfies each `goal` literal.
+
+The lecture's definition is sequential: one action labels each transition. It also treats the desired plan length $n$ as given when characterizing a candidate trajectory. This fixed-length view will be used later when encoding planning as a finite ASP or constraint problem.
+
+## Deterministic and nondeterministic transitions
+
+Without static causal laws, a consistent effect set determines a unique successor. Given state $S$ and action $a$,
+
+$$
+S'
+=
+E(a,S)\cup\left(S\setminus\operatorname{neg}(E(a,S))\right).
+$$
+
+The first term adds the effects. The second keeps old literals except those contradicted by an effect. If $E(a,S)$ is inconsistent, the action cannot produce a consistent successor.
+
+Static laws can make the transition relation nondeterministic, even when the action has one fixed direct effect. The lecture's example uses
+
+$$
+S=\{a,b,c\},
+\qquad
+E(x,S)=\{\operatorname{neg}(a)\},
+$$
+
+with the static laws
+
+$$
+\begin{aligned}
+\operatorname{caused}([\operatorname{neg}(a),b],\operatorname{neg}(c)),\\
+\operatorname{caused}([\operatorname{neg}(a),c],\operatorname{neg}(b)).
+\end{aligned}
+$$
+
+After the direct effect, the old $a$ is replaced by $\operatorname{neg}(a)$. The static laws then require at least one of $b,c$ to be false. Two complete consistent successors shown in the lecture are
+
+$$
+S'=\{\operatorname{neg}(a),b,\operatorname{neg}(c)\},
+\qquad
+S''=\{\operatorname{neg}(a),c,\operatorname{neg}(b)\}.
+$$
+
+Both satisfy the direct effect and the static laws, but they make different choices about which of the old literals $b$ and $c$ persists. This is why static laws can introduce nondeterminism. The action-description author must check that the resulting alternatives are intended and that inconsistent closures do not silently eliminate every successor.
+
+# Searching for a plan and its complexity
+
+Let $h=|\mathcal{F}|$ be the number of fluents and $k=|\mathcal{A}|$ the number of actions. In the Boolean case there are $2^h$ possible assignments of fluent values. Each action has a precondition and may have conditional effects. Given an initial state, planning asks whether some sequence of actions reaches a state satisfying the goal.
+
+A naive nondeterministic search is:
+
+1. Set the current state $s$ to the initial state $s_0$.
+2. If $s$ satisfies the goal, accept.
+3. Otherwise, choose one of the $k$ actions nondeterministically.
+4. If it is executable, update $s$ and repeat.
+
+This search can find a plan, but by itself it does not explain when to stop if a goal is never reached. In the Boolean case, the state space has $2^h$ states, so a deterministic graph reachability procedure can decide whether a goal state is reachable, but in the worst case it takes exponential time in the fluent representation.
+
+::: {.theorem-box}
+<div class="theorem-title">Complexity of planning for action descriptions</div>
+
+Given an action description, an initial state, and a final state, deciding whether there is a plan is PSPACE-complete. This remains true with Boolean fluents and even when there are no static causal laws.
+:::
+
+## Membership in PSPACE
+
+A nondeterministic machine can store one current state using $h$ Boolean values. At each step it chooses an executable action and computes the next state, reusing the same space. If a goal is reachable, a path without repeated states is sufficient, so the search need not follow an arbitrarily long looping path. The nondeterministic procedure uses polynomial space in the input description. By $\mathrm{NPSPACE}=\mathrm{PSPACE}$, planning belongs to PSPACE.
+
+The point is that the search may take a very long time, but the current state and the information needed to update it remain polynomial in the encoded instance.
+
+## PSPACE-hardness through machine configurations
+
+For the hardness direction, take a deterministic one-tape Turing machine
+
+$$
+M=\langle Q,\Sigma,\delta,q_0\rangle
+$$
+
+that decides a language using space $p(n)$ for a polynomial $p$. Set $P=p(n)+1$ and represent the accessible tape cells as positions $0,\ldots,P$. The machine has accepting and rejecting states, denoted `yes` and `no`.
+
+The planning fluents encode a machine configuration:
+
+- $H_i$ is true exactly when the head is at cell $i$, for $0\leq i\leq P$.
+- $S_q$ is true exactly when the finite control is in state $q\in Q$.
+- $C_{i,a}$ is true exactly when cell $i$ contains symbol $a\in\Sigma$. The blank symbol is written `$`; the left-end marker is $\triangleright$.
+
+The following layout reproduces the lecture's local configuration: the machine is in state $q_3$, the head scans symbol $a$ at cell $i$, and the other head and state indicators are false.
+
+```{=html}
+<div class="tape-layout" role="group" aria-label="Boolean-fluent encoding of a one-tape Turing-machine configuration">
+<table>
+<caption>One encoded machine configuration</caption>
+<thead>
+<tr>
+  <th scope="col">Position</th>
+  <th scope="col">0</th><th scope="col">1</th><th scope="col">2</th>
+  <th scope="col">…</th><th scope="col">$i-1$</th>
+  <th scope="col">$i$</th><th scope="col">$i+1$</th>
+  <th scope="col">…</th><th scope="col">$P$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <th scope="row">Tape symbol</th>
+  <td>$\triangleright$</td><td>0</td><td>0</td><td>…</td>
+  <td>1</td><td class="head-cell">$a$</td><td>0</td><td>…</td><td>$</td>
+</tr>
+<tr>
+  <th scope="row">Head indicator</th>
+  <td>false</td><td>false</td><td>false</td><td>…</td>
+  <td>false</td><td class="head-cell">true</td><td>false</td><td>…</td><td>false</td>
+</tr>
+<tr>
+  <th scope="row">State indicator</th>
+  <td colspan="9">$S_{q_3}=\mathrm{true}$; all other $S_q=\mathrm{false}$</td>
+</tr>
+<tr>
+  <th scope="row">Symbol indicators</th>
+  <td colspan="9">At each cell, exactly the indicator for its displayed symbol is true; all other $C_{i,a}$ values are false.</td>
+</tr>
+</tbody>
+</table>
+<div class="machine-state">The head at $i$ reads $a$ while the machine is in state $q_3$.</div>
+</div>
+```
+
+For input $\vec{x}=x_1\cdots x_n$, the initial state is represented by
+
+$$
+H_1,\ S_{q_0},\ C_{0,\triangleright},\
+C_{1,x_1},\ldots,C_{n,x_n},\
+C_{n+1,\$},\ldots,C_{P,\$}.
+$$
+
+The accepting goal is the fluent $S_{\mathrm{yes}}$. It is not necessary to specify every tape cell at the goal: the reduction asks only whether the machine has reached its accepting control state.
+
+For each pair $(q,a)$, introduce an action also denoted $(q,a)$. If
+
+$$
+\delta(q,a)=(q',a',L),
+$$
+
+the action is executable exactly when the machine is in state $q$, its head is at some cell $i$, and the scanned cell contains $a$:
+
+$$
+\bigvee_{i=0}^{P}
+\left(S_q\wedge H_i\wedge C_{i,a}\right).
+$$
+
+Its effects, for the applicable cell $i$, set the new state, move the head left, and write $a'$:
+
+$$
+(q,a)\ \text{causes}\
+\neg S_q\wedge\neg H_i\wedge\neg C_{i,a}
+\wedge S_{q'}\wedge H_{i-1}\wedge C_{i,a'}
+\quad\text{if }S_q\wedge H_i\wedge C_{i,a}.
+$$
+
+For a right-moving transition, replace $H_{i-1}$ by $H_{i+1}$. If $q=q'$, the state need not be changed, so the pair $\neg S_q\wedge S_{q'}$ is omitted. If $a=a'$, the symbol need not be changed, so $\neg C_{i,a}\wedge C_{i,a'}$ is omitted. These are the particular cases recorded in the lecture.
+
+Each planning action therefore simulates one machine transition. The reduction preserves acceptance:
+
+$$
+M\text{ accepts }\vec{x}
+\quad\Longleftrightarrow\quad
+\text{the corresponding planning instance has a plan}.
+$$
+
+The machine uses polynomially many tape cells, so the Boolean planning description has polynomial size. This establishes PSPACE-hardness and, together with membership, the stated completeness result.
+
+# Compiling action theories into ASP and modelling them with constraints
+
+The next step in the lecture is to represent the transition system with time-indexed predicates. This turns the question “is there a plan of length $t$?” into a finite search over which actions occur at each time and which fluents hold at each state.
+
+## Time-indexed states and actions
+
+Fluent and action declarations can already be written as logic-programming facts:
+
+```prolog
+fluent(on(a,b)).
+fluent(on(a,c)).
+fluent(on(b,c)).
+
+action(grasp(a)).
+action(grasp(b)).
+action(release(a)).
+```
+
+Rules with variables can define families of objects and fluents:
+
+```prolog
+disk(D) :- interval(D,1,7).
+peg(P) :- interval(P,1,3).
+fluent(inpeg(D,P)) :- disk(D), peg(P).
+```
+
+A fluent literal is represented by `holds(FL,Time)`, and an action is represented by `occ(Action,Time)`. If `initially(FL)` holds, then `holds(FL,0)` is true. If an executed action causes `FL` between state $i$ and state $i+1$, then `holds(FL,i+1)` is true.
+
+At every time and for each fluent, exactly one of the positive and negative literals holds:
+
+```prolog
+1 { holds(F,T), holds(neg(F),T) } 1 :-
+    time(T), T <= maxtime, fluent(F).
+```
+
+Here `neg(F)` is the explicit fluent complement used in the action description. It is different from ASP's default negation `not`, which is used in rule bodies to express failure to derive a condition.
+
+::: {.callout-note title="A notation inconsistency in the displayed translation"}
+The lecture uses both `holds(FL,T)` and `hold(FL,T)` in different translation fragments. They are intended to denote the same time-indexed fluent predicate. The unified code excerpts below use `holds` consistently so that the fragments can be read together.
+:::
+
+## Executability and dynamic effects
+
+Suppose the action description contains two alternative executability conditions:
+
+```prolog
+executable(a, [p1, neg(r)]).
+executable(a, [q1, neg(s)]).
+```
+
+Each condition gives a way to derive that the action is executable:
+
+```prolog
+exec(a,Ti) :-
+    time(Ti),
+    holds(p1,Ti), holds(neg(r),Ti).
+
+exec(a,Ti) :-
+    time(Ti),
+    holds(q1,Ti), holds(neg(s),Ti).
+```
+
+The two rules are alternatives: `exec(a,Ti)` follows when either precondition list holds in the current state.
+
+For dynamic laws
+
+```prolog
+causes(a, f, [p1, neg(p2)]).
+causes(a, g, [q1, q2]).
+```
+
+the translation separates the possible effect from the condition that enables it. A predicate `causes(a,f)` records that $f$ may be an effect of $a$; `ok(a,f,Ti)` records that its condition holds at time $Ti$:
+
+```prolog
+causes(a,f).
+ok(a,f,Ti) :-
+    time(Ti), holds(p1,Ti), holds(neg(p2),Ti).
+
+causes(a,g).
+ok(a,g,Ti) :-
+    time(Ti), holds(q1,Ti), holds(q2,Ti).
+
+holds(Fl,Ti+1) :-
+    time(Ti), literal(Fl),
+    occ(Act,Ti), causes(Act,Fl),
+    ok(Act,Fl,Ti), exec(Act,Ti).
+```
+
+The effect is applied at the next state only when the action occurs, the action is executable, and the corresponding `ok` condition is true. Thus conditional effects are represented by conditions over the current time step.
+
+A static law such as `caused([p1, neg(p2)], f)` becomes a rule at each state:
+
+```prolog
+holds(f,Ti) :-
+    time(Ti),
+    holds(p1,Ti), holds(neg(p2),Ti).
+```
+
+Unlike a dynamic law, the rule does not refer to an action occurrence or advance time. It constrains the fluent values of a state.
+
+## One action per time step, inertia, and the goal
+
+The sequential planning model requires exactly one action at each time before the plan horizon, and prohibits actions whose preconditions fail:
+
+```prolog
+1 { occ(Act,Ti) : action(Act) } 1 :-
+    time(Ti), Ti < maxtime.
+
+:- occ(Act,Ti), action(Act),
+   time(Ti), not exec(Act,Ti).
+```
+
+The inertia rule preserves a literal to the next time unless its complement holds there:
+
+```prolog
+holds(L,T+1) :-
+    time(T), literal(L),
+    holds(L,T),
+    not holds(L1,T+1),
+    complement(L,L1).
+
+complement(F,neg(F)) :- fluent(F).
+complement(neg(F),F) :- fluent(F).
+```
+
+This is the ASP counterpart of the persistence component of the successor-state condition. It preserves positive and negative fluent literals symmetrically.
+
+If the final state must satisfy $f_1,\ldots,f_k$, the goal can be required at the last time point:
+
+```prolog
+goal :-
+    holds(f1,n), ..., holds(fk,n).
+
+:- not goal.
+```
+
+The constraint `:- not goal.` rejects every answer set whose final state fails the goal. With the transition rules and a fixed horizon, answer sets encode plans of that length.
+
+The lecture names `translatorG4.pl` as the translator from $\mathcal{B}$ to an ASP program for Gringo 4. The described workflow is to consult that translator in SWI-Prolog and call its `main` predicate with the action-description file and a plan length, optionally giving an output filename. The generated ASP file can then be run with `clingo`. The lecture states that the answer sets of the translated program are exactly the plans for the action theory. No solver run or new output is claimed here.
+
+## Constraint-programming encoding
+
+The lecture also notes that, without static causal laws, action descriptions can be mapped to finite-domain constraints for CP or SAT:
+
+- Introduce constrained variables for fluent values and action occurrences at each time.
+- Translate executability conditions into constraints on the current state and selected action.
+- Translate causal laws into constraints relating the current and next states.
+- Require the final variables to satisfy the goal.
+
+Solutions of the resulting constraint model identify plans. The point of the encoding is that the underlying state-transition problem can be solved through a finite constraint representation, while the action description remains the declarative specification.
+
+# PDDL
+
+The Planning Domain Definition Language (PDDL) is the standard functional-style action description language used by the planning community and in planning competitions. The lecture describes it as declarative, but not a logic-programming language, and traces the tradition of this style to the McCarthy school of AI. It was introduced in 1998 by a group of AI and planning researchers, including Ghallab, Howe, Knoblock, McDermott, Ram, Veloso, Weld, and Wilkins.
+
+A PDDL planning problem separates reusable **domain** information from a particular **problem instance**:
+
+- The domain defines predicates and actions.
+- The problem instance supplies objects, the initial state, and the goal.
+
+A domain has the general shape:
+
+```lisp
+(define (domain DOMAIN_NAME)
+  (:requirements :strips :equality :typing :adl)
+  (:predicates
+    (PREDICATE_1_NAME ?A1 ?A2 ... ?AN)
+    (PREDICATE_2_NAME ?A1 ?A2 ... ?AN)
+  )
+  (:action ACTION_1_NAME
+    :parameters (?P1 ?P2 ... ?PN)
+    :precondition PRECOND_FORMULA
+    :effect EFFECT_FORMULA
+  )
+)
+```
+
+The `:requirements` declaration lists the features used by the domain. The lecture lists STRIPS, equality, typing, and ADL as examples.
+
+## STRIPS and ADL formulas
+
+The formula forms permitted in a precondition and in an effect are different. STRIPS uses a restricted form; the ADL fragment of PDDL permits richer logical conditions and effects.
+
+| Part of an action | STRIPS | Additional forms in PDDL-ADL |
+|---|---|---|
+| Preconditions | One atom or a conjunction of atoms | Negation, conjunction, disjunction, and universal quantification |
+| Effects | Add an atom, delete an atom, or combine effects conjunctively | Conditional effects and universally quantified effects |
+
+Representative PDDL forms are:
+
+```lisp
+; STRIPS precondition
+(AND ATOM1 ... ATOMN)
+
+; ADL precondition forms
+(NOT CONDITION_FORMULA)
+(AND CONDITION_FORMULA1 ... CONDITION_FORMULAN)
+(OR CONDITION_FORMULA1 ... CONDITION_FORMULAN)
+(FORALL (?V1 ?V2 ...) CONDITION_FORMULA)
+```
+
+A STRIPS effect can add an atom, delete one with `(NOT (PREDICATE ...))`, or combine several effects with `AND`. The lecture notes that predicate arguments in the added atom are action parameters, or constants declared in the domain. In PDDL-ADL, effects can additionally be conditional with `(WHEN CONDITION_FORMULA EFFECT_FORMULA)` or universally quantified with `(FORALL (?V1 ?V2 ...) EFFECT_FORMULA)`.
+
+A problem instance supplies the objects, initial facts, and goal condition:
+
+```lisp
+(define (problem PROBLEM_NAME)
+  (:domain DOMAIN_NAME)
+  (:objects OBJ1 OBJ2 ... OBJ_N)
+  (:init ATOM1 ATOM2 ... ATOM_N)
+  (:goal CONDITION_FORMULA)
+)
+```
+
+Other options, such as action or plan cost, may also be specified.
+
+## The room-and-balls instance
+
+The lecture uses two rooms, four balls, and a robot with left and right grippers. The goal is to move every ball from `rooma` to `roomb`. The following material reproduces the domain predicates and the displayed problem data and action:
+
+```lisp
+(:objects rooma roomb ball1 ball2 ball3 ball4 left right)
+
+(:predicates
+  (ROOM ?x) (BALL ?x) (GRIPPER ?x) (at-robby ?x)
+  (at-ball ?x ?y) (free ?x) (carry ?x ?y)
+)
+
+(:init
+  (ROOM rooma) (ROOM roomb) (at-robby rooma)
+  (BALL ball1) (BALL ball2) (BALL ball3) (BALL ball4)
+  (GRIPPER left) (GRIPPER right) (free left) (free right)
+  (at-ball ball1 rooma) (at-ball ball2 rooma)
+  (at-ball ball3 rooma) (at-ball ball4 rooma)
+)
+
+(:goal
+  (and (at-ball ball1 roomb) (at-ball ball2 roomb)
+       (at-ball ball3 roomb) (at-ball ball4 roomb))
+)
+
+(:action pick-up
+  :parameters (?x ?y ?z)
+  :precondition
+    (and (BALL ?x) (ROOM ?y) (GRIPPER ?z)
+         (at-ball ?x ?y) (at-robby ?y) (free ?z))
+  :effect
+    (and (carry ?z ?x)
+         (not (at-ball ?x ?y))
+         (not (free ?z)))
+)
+```
+
+The action requires a ball at the robot's current room and an available gripper. It adds `carry`, deletes the ball's `at-ball` fact, and deletes the gripper's `free` fact. This fragment shows why a domain action has both parameters and conditions: the parameters bind the ball, room, and gripper for one grounded action, while the precondition prevents a pickup in the wrong location or with an occupied gripper.
+
+The displayed slide calls this an instance while combining `:predicates` and `:action` material with the `:objects`, `:init`, and `:goal` fields. These elements belong to separate PDDL domain and problem definitions in a complete file, so the excerpt should be read as a combined teaching example rather than a standalone PDDL problem file.
+
+PDDL domains can be translated into $\mathcal{B}$ and then into ASP, or solved through CP/SAT encodings. Planning competitions provide benchmark domains and instances for comparing planners.
+
+# Multi-agent planning and coordination
+
+The lecture lists several extensions to classical planning: multivalued fluents, centralized multi-agent planning, distributed multi-agent planning, and multi-agent epistemic planning. It notes that, when there are no static causal laws, representing multivalued fluents directly can be a better fit for CP. The remaining sections focus on action concurrency and coordination.
+
+## Why concurrent actions need coordination
+
+Consider disks of increasing size $1,\ldots,n$, initially all on the floor. An action `move(X,Y)` puts disk $X$ on disk $Y$ and is executable when $X<Y$ and both disks are free on top. The goal is a tower with disk $n$ on the floor, disk $n-1$ on $n$, continuing down to disk 1 on top. Sequentially, the tower can be built with $n-1$ moves.
+
+A sequential ASP encoding enforces exactly one action at each time:
+
+```prolog
+1 { occ(Act,Ti) : action(Act) } 1 :-
+    time(Ti), Ti < t.
+```
+
+The slide shows that allowing concurrent action occurrences changes the choice rule to:
+
+```prolog
+1 { occ(Act,Ti) : action(Act) } :-
+    time(Ti), Ti < t.
+```
+
+The lower bound of 1 remains, while the upper bound is removed. Thus one or more actions may occur in a step. This makes a one-step application of many moves syntactically possible, but it does not by itself establish that the combination is a valid concurrent transition. Preconditions and effects must be checked together; concurrent actions can interfere. This motivates explicit conflict handling in the multi-agent part of the lecture.
+
+## Centralized collaborative planning: Charlie and Lucy
+
+The example has three places: park (0), road (1), and Lucy's home (2). Charlie starts in the park, Lucy starts at home, and Charlie wants to play football with her. Charlie moves to the road and rings the bell. The door is heavy: Charlie must push while Lucy pulls. Once the door opens, Lucy can reach the road, and both can return to the park. Snoopy appears in the story but does not affect the model.
+
+The model has two agents, a location fluent for each, and Boolean fluents for the door and bell:
+
+```prolog
+agent(charlie).
+agent(lucy).
+
+place(0). % park
+place(1). % road
+place(2). % Lucy's home
+
+fluent(stay(X),0..2) :- agent(X).
+fluent(door,0..1).
+fluent(bell,0..1).
+```
+
+A fluent's domain is part of its declaration. In particular, `stay(X)` is multivalued, while `door` and `bell` take values 0 or 1. The lecture notes that fluents can also be declared local to agents.
+
+The possible actions are moves between adjacent places, ringing the bell, pushing, and pulling:
+
+```prolog
+action([X],move(A,B)) :-
+    agent(X),
+    place(A), place(B),
+    1 is abs(A-B).
+
+action([X],ring) :- agent(X).
+action([X],push) :- agent(X).
+action([X],pull) :- agent(X).
+```
+
+The list `[X]` identifies the acting agent. Requiring `abs(A-B)=1` makes a move connect adjacent locations.
+
+Executability rules restrict moves by current position and the door:
+
+```prolog
+executable([X],move(0,1),[stay(X) eq 0]) :-
+    agent(X).
+executable([X],move(1,0),[stay(X) eq 1]) :-
+    agent(X).
+executable([X],move(1,2),[stay(X) eq 1, door eq 1]) :-
+    agent(X).
+executable([X],move(2,1),[stay(X) eq 2, door eq 1]) :-
+    agent(X).
+
+executable([X],ring,[stay(X) eq 1]) :-
+    agent(X).
+executable([X],push,[stay(X) eq 1, bell eq 1]) :-
+    action([X],push).
+executable([X],pull,[stay(X) eq 2, bell eq 1]) :-
+    action([X],pull).
+```
+
+A person can move between the park and road freely. Passing between the road and Lucy's home requires `door eq 1`. Ringing is possible from the road. Pushing and pulling are available only after the bell has been rung, and their locations ensure the two actions are performed from opposite sides.
+
+The effects make moves change the acting agent's location, toggle the bell, and open the door only when a push and pull occur together:
+
+```prolog
+causes(stay(X) eq B, [actocc([X],move(A,B))]) :-
+    action([X],move(A,B)).
+
+causes(bell eq 1, [actocc([X],ring), bell eq 0]) :-
+    action([X],ring).
+causes(bell eq 0, [actocc([X],ring), bell eq 1]) :-
+    action([X],ring).
+
+causes(door eq 1, [actocc([X],push), actocc([Y],pull)]) :-
+    action([X],push), action([Y],pull).
+```
+
+The door law is the key cooperative condition: neither a push nor a pull alone has the stated effect. Both action occurrences must be present in the same step.
+
+The initial state and goal are:
+
+```prolog
+initially(stay(charlie) eq 0).
+initially(stay(lucy) eq 2).
+initially(bell eq 0).
+initially(door eq 0).
+
+goal(stay(charlie) eq 0).
+goal(stay(lucy) eq 0).
+```
+
+The goal returns both people to the park. The displayed plan is:
+
+| Time | Charlie | Lucy | Door | Bell | Action(s) in this step |
+|---:|---:|---:|---:|---:|---|
+| 0 | 0 | 2 | 0 | 0 | Initial state |
+| 1 | 1 | 2 | 0 | 0 | Charlie: `move(0,1)` |
+| 2 | 1 | 2 | 0 | 1 | Charlie: `ring` |
+| 3 | 1 | 2 | 1 | 1 | Charlie: `push`; Lucy: `pull` |
+| 4 | 1 | 1 | 1 | 1 | Lucy: `move(2,1)` |
+| 5 | 0 | 0 | 1 | 1 | Charlie and Lucy: `move(1,0)` |
+
+At time 2, the bell changes from 0 to 1. At time 3, the coordinated push and pull set the door to 1. Lucy then moves to the road, and both agents return to the park concurrently. The final state satisfies both goal literals. This is centralized planning because the joint plan includes actions for both agents and their coordination is resolved in one plan. The lecture labels this example collaborative, centralized multi-agent planning and points to earlier work by Dovier, Formisano, and Pontelli.
+
+## Autonomous agents and BAAC
+
+The next model, denoted $\mathcal{B}^{AAC}$ in the slides, addresses agents that plan autonomously in a shared world. Each agent has a partial view and its own goals. Fluents may be shared even when agents are unaware of the sharing; one agent's actions can affect another's view, and action effects can interfere. Consequently, executing independently generated plans concurrently can produce inconsistencies or conflicts.
+
+The language declares actions and fluents with finite domains. Its expression grammar includes integer values $n$, time-indexed fluent values $f^t$, references $f@r$, combinations $FE_1\oplus FE_2$, and the form $\operatorname{rei}(C)$, among others. A constraint $C$ is a propositional combination of primitive constraints $FE_1\ \mathrm{relop}\ FE_2$.
+
+The basic action laws have these forms:
+
+```text
+action Act
+fluent f1, ..., fh valued dom
+Act causes C_Eff if C_Prec
+executable Act if C
+initially C
+goal C
+```
+
+Each agent $Ag$ has a separate action theory. The language can also state `agent Ag [priority Val]` and declare which other agents are known, using `known agents A1, ..., Ak`.
+
+Actions can specify simple responses to conflicts or failures during execution:
+
+| Situation | Available response in the lecture |
+|---|---|
+| Conflict | Retry after time $T$, optionally provided condition $C$; or forego, optionally provided $C$ |
+| Failure | Retry after time $T$ if $C$; replan, optionally adding a goal; or fail if $C$ |
+
+The purpose is to make reactions part of an agent's action specification. A failed action may make later planned actions inapplicable; a new goal or changed world state may require a revised plan.
+
+### Supervisor, conflict resolution, and communication
+
+A supervisor controls the execution of agents' plans to preserve a consistent shared world. Agents send their intentions to execute actions. The supervisor checks the combined consequences and determines subsets of actions that conflict.
+
+```{mermaid}
+%%| fig-cap: "The supervisor checks joint intentions and resolves conflicts before execution."
+%%| fig-alt: "Agents send intended actions to a supervisor. The supervisor checks the combined effects, selects a non-conflicting subset using arbitration or cooperation, then execution changes the shared world and agents may need to revise their plans."
+flowchart LR
+  ag["Agents form plans"] --> msg["Send action intentions"]
+  msg --> sup["Supervisor checks joint effects"]
+  sup --> dec["Resolve conflicts"]
+  dec --> ex["Execute a compatible subset"]
+  ex --> world["Update shared world"]
+  world --> ag
+```
+
+The lecture gives two broad conflict-resolution protocols:
+
+1. **Supervisor arbitration**, for example by priorities or round-robin selection.
+2. **Agent cooperation**, for example through action directives or taking turns.
+
+Conflict resolution can force agents to modify their plans because planned actions may no longer be executable, new goals may have been added, or the state may no longer fit an original plan.
+
+Communication may occur during conflict resolution or during a step of concurrent execution. The language can describe broadcasting and point-to-point requests:
+
+```text
+request C1 if C2
+request C1 to agent Ag if C2
+request C1 [to agent Ag] if C2 [offering C3]
+```
+
+The first form broadcasts a request when $C_2$ holds. The second directs it to agent $Ag$. The general form can additionally offer condition $C_3$.
+
+### Volleyball coordination example
+
+The lecture's volleyball example uses several independent Prolog agents, possibly running on different machines, coordinated by Linda. Both teams aim to score. The court snapshots show how ball and player positions evolve while agents act in the shared environment.
+
+![Eight successive volleyball-court snapshots from the coordination example. X and O mark the two teams, and red dots mark the ball positions.](../assets/22-action-description-languages-and-multiagent-planning/baac-volleyball-states.png)
+
+The visual is an example of a distributed multi-agent setting: each agent can reason independently, while Linda provides coordination among processes that may run on different machines. The slide's summary characterizes $\mathcal{B}^{AAC}$ as an action description language for specifying autonomous-agent coordination, conflict-resolution strategies, and communication. It also notes a prototype combining CLP(FD) and Linda for planning, concurrent plan execution, and plan revision. The lecture associates this line of work with a 2013 paper by Dovier, Formisano, and Pontelli.
+
+# Multi-agent epistemic planning
+
+The final slides introduce **multi-agent epistemic planning** through a coin example involving Snoopy, Charlie, and Lucy. The initial description says Snoopy and Charlie are looking while Lucy is not, and no one knows the coin's position. The goal asks for Charlie to know the coin position, Lucy to know that Charlie knows it, and Snoopy not to know anything about the plan execution.
+
+This problem involves more than changing the physical world. An agent must reason about:
+
+- the state of the world;
+- the agents' awareness of the environment;
+- the agents' awareness of other agents' actions;
+- what other agents know about that agent's own knowledge or actions.
+
+Let $AG$ be a set of agents. The slide's fluent set includes `open`, `head`, and `looking_ag` for agents $ag\in AG$. The modal operator $B_{ag}$ represents agent $ag$'s beliefs about the world and about other agents' beliefs. A group operator $C_\alpha$, for $\alpha\subseteq AG$, represents common knowledge within that group. Belief formulae may therefore contain fluents, beliefs of agents, and nested beliefs.
+
+For $AG=\{\text{Snoopy},\text{Charlie},\text{Lucy}\}$, the lecture gives two examples:
+
+$$
+B_{\text{Snoopy}}\bigl(B_{\text{Charlie}}(\neg\text{open})\bigr).
+$$
+
+This says that Snoopy believes Charlie believes the box is not open.
+
+For $\alpha=AG$, the second example is
+
+$$
+C_\alpha\left(
+  \neg B_{\text{Lucy}}(\text{head})
+  \land
+  \neg B_{\text{Lucy}}(\neg\text{head})
+\right).
+$$
+
+It says that it is common knowledge that Lucy does not know whether the coin shows heads or tails: Lucy does not believe `head`, and she also does not believe `not head`.
+
+## Knowledge and belief axioms
+
+The slides emphasize that the agent modality is tied to a relation among possible worlds. Different properties of that relation give the modality different meanings. The following table writes the displayed axiom patterns using $M_i\varphi$ for the modality associated with agent $i$; the slide labels the belief/knowledge versions as $B$ and $K$. Here $\varphi$ and $\psi$ are fluent or belief formulae, and $\bot$ denotes contradiction.
+
+| Axiom | Formula pattern | Applicability shown in the lecture |
+|---|---|---|
+| D (seriality) | $\neg M_i\bot$ | Belief and knowledge |
+| K (distribution) | $(M_i\varphi\land M_i(\varphi\to\psi))\to M_i\psi$ | Belief and knowledge |
+| T (factivity) | $K_i\varphi\to\varphi$ | Knowledge |
+| 4 (positive introspection) | $M_i\varphi\to M_iM_i\varphi$ | Belief and knowledge |
+| 5 (negative introspection) | $\neg M_i\varphi\to M_i\neg M_i\varphi$ | Belief and knowledge |
+
+Axiom D expresses that the relation is serial: an agent's possible-world relation does not leave a world with no accessible alternative. K is the distribution condition for the modality. T says that knowledge is true; the slide marks this axiom for knowledge, not belief. Axioms 4 and 5 express positive and negative introspection, respectively. The important distinction in the lecture is that belief and knowledge need not use the same set of relational properties, so they need not satisfy the same axioms.
