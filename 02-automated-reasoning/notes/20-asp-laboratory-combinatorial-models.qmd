@@ -38,7 +38,7 @@ body.quarto-dark .formula-box .formal-title { color: #a8c7e5; }
 </style>
 ~~~
 
-This laboratory applies Answer Set Programming (ASP) to five problems: partitioning repeated numbers into bins, interpreting a self-referential three-wishes puzzle, coordinating electric cars, checking a truth-teller puzzle, and finding a short closed walk in a weighted graph. Each solution starts from the exercise statement and turns its requirements into choices, derived predicates, aggregates, and integrity constraints. The [complete exercise sheet](../assets/20-asp-laboratory/exercise-sheet.pdf) is available alongside the models and run outputs linked in the relevant sections.
+This laboratory applies Answer Set Programming (ASP) to five problems: partitioning repeated numbers into bins, interpreting a self-referential three-wishes puzzle, coordinating electric cars, checking a truth-teller puzzle, and finding a short closed walk in a weighted graph. Each solution starts from the exercise statement and turns its requirements into choices, derived predicates, aggregates, and integrity constraints. The original [exercise sheet (PDF)](../assets/20-asp-laboratory/exercise-sheet.pdf) is available alongside the models and run outputs linked in the relevant sections.
 
 Across the exercises, the same modelling pattern takes different forms: static assignments, interpretations of statements, time-indexed states and actions, and graph walks.
 

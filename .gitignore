@@ -35,6 +35,9 @@ Thumbs.db
 
 # PDF documents
 *.pdf
+# Course PDFs linked from public lecture pages
+!02-automated-reasoning/assets/20-asp-laboratory/exercise-sheet.pdf
+!04-deep-learning/exercises/neural-network-exercises.pdf
 # Published past exam papers
 !**/exams/papers/*.pdf
 !**/exams/papers/**/*.pdf

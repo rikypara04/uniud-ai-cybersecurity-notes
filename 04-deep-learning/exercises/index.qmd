@@ -22,4 +22,4 @@ The supplied exercise sheet contains ten questions on the neural-network topics 
 
 The sheet does not include an answer key. The exercises are linked here without altering their original content.
 
-[Open the neural-network exercise sheet](neural-network-exercises.pdf)
+[Open the neural-network exercise sheet (PDF)](neural-network-exercises.pdf)
